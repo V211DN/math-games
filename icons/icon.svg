@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#F6F1E7"/>
+  <!-- Plus tile -->
+  <rect x="64" y="73" width="180" height="180" rx="34" fill="#25221E"/>
+  <rect x="64" y="64" width="180" height="180" rx="34" fill="#D95A38" stroke="#25221E" stroke-width="8"/>
+  <path d="M116 154H192M154 116V192" stroke="#FFFDF9" stroke-width="18" stroke-linecap="round"/>
+  <!-- Minus tile -->
+  <rect x="268" y="73" width="180" height="180" rx="34" fill="#25221E"/>
+  <rect x="268" y="64" width="180" height="180" rx="34" fill="#DF9421" stroke="#25221E" stroke-width="8"/>
+  <path d="M320 154H396" stroke="#FFFDF9" stroke-width="18" stroke-linecap="round"/>
+  <!-- Times tile -->
+  <rect x="64" y="277" width="180" height="180" rx="34" fill="#25221E"/>
+  <rect x="64" y="268" width="180" height="180" rx="34" fill="#1B7A6E" stroke="#25221E" stroke-width="8"/>
+  <path d="M126 330L182 386M182 330L126 386" stroke="#FFFDF9" stroke-width="18" stroke-linecap="round"/>
+  <!-- Divide tile -->
+  <rect x="268" y="277" width="180" height="180" rx="34" fill="#25221E"/>
+  <rect x="268" y="268" width="180" height="180" rx="34" fill="#2956B8" stroke="#25221E" stroke-width="8"/>
+  <path d="M320 358H396" stroke="#FFFDF9" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="358" cy="327" r="11" fill="#FFFDF9"/>
+  <circle cx="358" cy="389" r="11" fill="#FFFDF9"/>
+</svg>

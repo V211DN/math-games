@@ -2,9 +2,16 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>有向數運算挑戰 — 互動數學小遊戲</title>
   <meta name="description" content="有向數加減、乘除與四則運算互動練習小遊戲：純算式四選一、即時回饋、限時 2 分鐘倒數挑戰與完整結算。" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="數學遊戲" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
   <style>
     /* =========================================
        Warm Tactile Math Studio — Standalone CSS
@@ -213,6 +220,14 @@
       line-height: 1.5;
     }
 
+    .menu-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
     .icon-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -224,6 +239,7 @@
       color: var(--dn-ink);
       font-size: 0.82rem;
       font-weight: 700;
+      text-decoration: none;
       cursor: pointer;
       box-shadow: 0 2px 0 var(--dn-border);
       transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
@@ -837,16 +853,20 @@
     .summary-actions {
       margin-top: 22px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
 
     .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 13px 18px;
       border-radius: 14px;
       border: 2.5px solid var(--dn-border);
       font-size: 0.96rem;
       font-weight: 800;
+      text-decoration: none;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--dn-border);
       transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
@@ -990,10 +1010,16 @@
           </div>
         </div>
 
-        <button id="menu-sound-btn" type="button" class="icon-pill-btn" aria-label="切換音效">
-          <span id="menu-sound-icon">🔊</span>
-          <span id="menu-sound-label">音效開啟</span>
-        </button>
+        <div class="menu-top-actions">
+          <a href="../../" class="icon-pill-btn" aria-label="返回合集主頁">
+            <span aria-hidden="true">←</span>
+            <span>返回主頁</span>
+          </a>
+          <button id="menu-sound-btn" type="button" class="icon-pill-btn" aria-label="切換音效">
+            <span id="menu-sound-icon">🔊</span>
+            <span id="menu-sound-label">音效開啟</span>
+          </button>
+        </div>
       </header>
 
       <div class="section-label">選擇運算模式</div>
@@ -1072,6 +1098,7 @@
     <section id="screen-play" class="play-shell hidden">
       <div class="hud-bar">
         <div class="hud-left">
+          <a href="../../" class="icon-pill-btn" style="padding: 6px 12px;" title="返回合集主頁" aria-label="返回合集主頁">← 主頁</a>
           <span id="play-mode-badge" class="mode-tag theme-addsub">有向數加減</span>
           <span id="timer-pill" class="timer-pill" title="剩餘時間">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1168,6 +1195,7 @@
       <div class="summary-actions">
         <button id="btn-replay" type="button" class="action-btn primary">再玩一次</button>
         <button id="btn-change-mode" type="button" class="action-btn secondary">返回選擇模式</button>
+        <a href="../../" class="action-btn secondary">← 返回主頁</a>
       </div>
     </section>
 

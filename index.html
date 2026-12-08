@@ -2,9 +2,16 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>數學小遊戲合集 — P1 至 S6・SEN 互動練習</title>
   <meta name="description" content="按年級分類（P1 小一至 S6 中六及 SEN）的互動數學小遊戲合集，打開網頁即可直接練習與遊玩。" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="數學遊戲" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <style>
     /* =========================================
        Warm Tactile Math Studio — Portal Styles
@@ -732,6 +739,12 @@
 
     readInitialHash();
     renderAll();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
