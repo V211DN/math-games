@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>有向數運算挑戰 — 互動數學小遊戲</title>
+  <meta name="description" content="有向數加減、乘除與四則運算互動練習小遊戲：純算式四選一、即時回饋、限時 2 分鐘倒數挑戰與完整結算。" />
+  <style>
+    /* =========================================
+       Warm Tactile Math Studio — Standalone CSS
+       Zero external dependencies, works in any browser
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      --dn-bg: #F6F1E7;
+      --dn-bg-deep: #EDE4D3;
+      --dn-surface: #FFFDF9;
+      --dn-surface-soft: #FAF6EE;
+      --dn-ink: #1F1D1A;
+      --dn-ink-muted: #655E54;
+      --dn-ink-soft: #8A8175;
+      --dn-border: #25221E;
+      --dn-border-soft: #DDD3C2;
+
+      --dn-coral: #D95A38;
+      --dn-coral-soft: #FCECE6;
+      --dn-teal: #1B7A6E;
+      --dn-teal-soft: #E5F5F1;
+      --dn-cobalt: #2956B8;
+      --dn-cobalt-soft: #E8EFFD;
+      --dn-amber: #DF9421;
+      --dn-amber-soft: #FDF3DF;
+
+      --dn-success: #1E7E5C;
+      --dn-success-bg: #E4F6EE;
+      --dn-error: #C83E3B;
+      --dn-error-bg: #FCE9E8;
+
+      --dn-shadow-sm: 0 3px 0 #25221E;
+      --dn-shadow-md: 0 5px 0 #25221E;
+      --dn-shadow-lg: 0 8px 0 #25221E;
+      --dn-radius-sm: 10px;
+      --dn-radius-md: 16px;
+      --dn-radius-lg: 22px;
+
+      min-height: 100vh;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--dn-ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(223, 148, 33, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(27, 122, 110, 0.11), transparent 38%),
+        radial-gradient(circle at 78% 90%, rgba(217, 90, 56, 0.11), transparent 40%),
+        linear-gradient(180deg, var(--dn-bg) 0%, var(--dn-bg-deep) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    /* Ambient corner decorative artwork */
+    .bg-decor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+    .bg-decor-tl {
+      top: -24px;
+      left: -24px;
+      width: 220px;
+      height: 220px;
+    }
+    .bg-decor-br {
+      bottom: -30px;
+      right: -20px;
+      width: 240px;
+      height: 240px;
+    }
+
+    /* Particle confetti canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Main container */
+    .shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-3px); }
+      85% { transform: translateX(3px); }
+    }
+    @keyframes popBadge {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-shake {
+      animation: shakeWrong 300ms ease-in-out;
+    }
+    .anim-pop-badge {
+      animation: popBadge 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       MENU SCREEN
+       ========================================= */
+    .menu-hero {
+      background: var(--dn-surface);
+      border: 2.5px solid var(--dn-border);
+      border-radius: var(--dn-radius-lg);
+      box-shadow: var(--dn-shadow-lg);
+      padding: 28px 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-emblem {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--dn-amber-soft);
+      border: 2px solid var(--dn-border);
+      box-shadow: 0 3px 0 var(--dn-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: floatGentle 4.2s ease-in-out infinite;
+    }
+
+    .brand-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      color: var(--dn-ink);
+    }
+
+    .brand-sub {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: var(--dn-ink-muted);
+      line-height: 1.5;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--dn-border);
+      background: var(--dn-surface-soft);
+      color: var(--dn-ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--dn-border);
+      transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .icon-pill-btn:hover {
+      background: var(--dn-amber-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 var(--dn-border);
+    }
+    .icon-pill-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--dn-border);
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--dn-ink-soft);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: var(--dn-border-soft);
+    }
+
+    /* 3 Mode Cards (No example equations!) */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 16px 20px;
+      border-radius: 18px;
+      border: 2.5px solid var(--dn-border);
+      background: var(--dn-surface);
+      box-shadow: var(--dn-shadow-md);
+      cursor: pointer;
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 130ms ease, background-color 160ms ease;
+      overflow: hidden;
+    }
+
+    .mode-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      border-bottom: 2px solid var(--dn-border);
+    }
+    .mode-card[data-mode="addsub"]::before { background: var(--dn-coral); }
+    .mode-card[data-mode="muldiv"]::before { background: var(--dn-teal); }
+    .mode-card[data-mode="mixed"]::before { background: var(--dn-cobalt); }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 9px 0 var(--dn-border);
+    }
+    .mode-card[data-mode="addsub"]:hover { background: var(--dn-coral-soft); }
+    .mode-card[data-mode="muldiv"]:hover { background: var(--dn-teal-soft); }
+    .mode-card[data-mode="mixed"]:hover { background: var(--dn-cobalt-soft); }
+
+    .mode-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--dn-border);
+    }
+
+    .mode-art {
+      width: 84px;
+      height: 84px;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+      border: 2px solid var(--dn-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-card:hover .mode-art {
+      transform: scale(1.06) rotate(-2deg);
+    }
+    .mode-card[data-mode="addsub"] .mode-art { background: var(--dn-coral-soft); }
+    .mode-card[data-mode="muldiv"] .mode-art { background: var(--dn-teal-soft); }
+    .mode-card[data-mode="mixed"] .mode-art { background: var(--dn-cobalt-soft); }
+
+    .mode-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--dn-ink);
+      letter-spacing: 0.02em;
+    }
+
+    .mode-desc {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--dn-ink-muted);
+      line-height: 1.45;
+      min-height: 2.9em;
+    }
+
+    .mode-cta {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--dn-border);
+      background: var(--dn-surface);
+      color: var(--dn-ink);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .mode-card[data-mode="addsub"]:hover .mode-cta { background: var(--dn-coral); color: #FFFDF9; }
+    .mode-card[data-mode="muldiv"]:hover .mode-cta { background: var(--dn-teal); color: #FFFDF9; }
+    .mode-card[data-mode="mixed"]:hover .mode-cta { background: var(--dn-cobalt); color: #FFFDF9; }
+
+    .menu-footer-notes {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1.5px dashed var(--dn-border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+      font-size: 0.82rem;
+      color: var(--dn-ink-muted);
+    }
+    .note-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================
+       GAMEPLAY SCREEN
+       ========================================= */
+    .play-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hud-bar {
+      background: var(--dn-surface);
+      border: 2.5px solid var(--dn-border);
+      border-radius: var(--dn-radius-md);
+      box-shadow: var(--dn-shadow-sm);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--dn-border);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #FFFDF9;
+    }
+    .mode-tag.theme-addsub { background: var(--dn-coral); }
+    .mode-tag.theme-muldiv { background: var(--dn-teal); }
+    .mode-tag.theme-mixed  { background: var(--dn-cobalt); }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--dn-surface-soft);
+      border: 1.5px solid var(--dn-border-soft);
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--dn-ink);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .timer-pill.urgent {
+      background: var(--dn-error-bg);
+      border-color: var(--dn-error);
+      color: var(--dn-error);
+      animation: pulseUrgent 900ms ease-in-out infinite;
+    }
+
+    .score-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--dn-border);
+    }
+    .stat-chip.ok {
+      background: var(--dn-success-bg);
+      color: var(--dn-success);
+    }
+    .stat-chip.ng {
+      background: var(--dn-error-bg);
+      color: var(--dn-error);
+    }
+    .stat-chip.streak {
+      background: var(--dn-amber-soft);
+      color: #9A5E08;
+    }
+
+    .btn-end {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--dn-border);
+      background: var(--dn-error);
+      color: #FFFDF9;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--dn-border);
+      transition: transform 100ms ease, box-shadow 100ms ease, filter 120ms ease;
+    }
+    .btn-end:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--dn-border);
+    }
+    .btn-end:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--dn-border);
+    }
+
+    /* Main Question Slate */
+    .stage-card {
+      background: var(--dn-surface);
+      border: 2.5px solid var(--dn-border);
+      border-radius: var(--dn-radius-lg);
+      box-shadow: var(--dn-shadow-lg);
+      padding: 22px 24px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-accent-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: #E7DFCF;
+      border-bottom: 2px solid var(--dn-border);
+      overflow: hidden;
+    }
+    .stage-accent-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 120ms linear, background-color 220ms ease;
+    }
+    .stage-accent-strip.theme-addsub .stage-accent-fill { background: var(--dn-coral); }
+    .stage-accent-strip.theme-muldiv .stage-accent-fill { background: var(--dn-teal); }
+    .stage-accent-strip.theme-mixed  .stage-accent-fill { background: var(--dn-cobalt); }
+    .stage-accent-fill.urgent { background: var(--dn-error) !important; }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--dn-ink-soft);
+      font-weight: 700;
+    }
+
+    .q-badge {
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--dn-surface-soft);
+      border: 1.5px solid var(--dn-border-soft);
+      color: var(--dn-ink-muted);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expr-display {
+      background: var(--dn-surface-soft);
+      border: 2px solid var(--dn-border-soft);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: clamp(1.7rem, 4.6vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--dn-ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    /* Instant Feedback Bar */
+    .feedback-box {
+      margin-top: 16px;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--dn-border-soft);
+      background: var(--dn-surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .feedback-box.state-ok {
+      background: var(--dn-success-bg);
+      border-color: var(--dn-success);
+      color: var(--dn-success);
+    }
+    .feedback-box.state-ng {
+      background: var(--dn-error-bg);
+      border-color: var(--dn-error);
+      color: var(--dn-error);
+    }
+
+    .feedback-msg {
+      flex: 1;
+      min-width: 180px;
+      line-height: 1.45;
+      color: var(--dn-ink-muted);
+      font-weight: 600;
+    }
+    .feedback-box.state-ok .feedback-msg { color: var(--dn-success); font-weight: 700; }
+    .feedback-box.state-ng .feedback-msg { color: var(--dn-error); font-weight: 700; }
+    .feedback-explain {
+      display: inline-block;
+      margin-left: 4px;
+      font-weight: 600;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      color: var(--dn-ink);
+    }
+
+    .btn-next {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--dn-border);
+      background: var(--dn-ink);
+      color: #FFFDF9;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+      transition: transform 100ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-next:active { transform: translateY(1px); }
+
+    /* 2x2 Tactile Keycap Options */
+    .options-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px;
+      border-radius: 15px;
+      border: 2.5px solid var(--dn-border);
+      background: var(--dn-surface);
+      color: var(--dn-ink);
+      box-shadow: 0 5px 0 var(--dn-border);
+      cursor: pointer;
+      transition: transform 100ms ease, box-shadow 100ms ease, background-color 140ms ease, opacity 140ms ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--dn-amber-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--dn-border);
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--dn-border);
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.opt-correct {
+      background: var(--dn-success-bg) !important;
+      border-color: var(--dn-success) !important;
+      box-shadow: 0 4px 0 var(--dn-success) !important;
+      transform: translateY(1px);
+    }
+    .opt-btn.opt-wrong {
+      background: var(--dn-error-bg) !important;
+      border-color: var(--dn-error) !important;
+      box-shadow: 0 4px 0 var(--dn-error) !important;
+      transform: translateY(1px);
+    }
+    .opt-btn.opt-dim {
+      opacity: 0.42;
+      box-shadow: 0 2px 0 var(--dn-border-soft);
+      transform: translateY(2px);
+    }
+
+    .key-cap {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--dn-border-soft);
+      background: var(--dn-surface-soft);
+      color: var(--dn-ink-soft);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-val {
+      flex: 1;
+      text-align: center;
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.3rem, 3.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .opt-mark {
+      width: 28px;
+      text-align: right;
+      font-size: 1.15rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       SUMMARY SCREEN
+       ========================================= */
+    .summary-card {
+      background: var(--dn-surface);
+      border: 2.5px solid var(--dn-border);
+      border-radius: var(--dn-radius-lg);
+      box-shadow: var(--dn-shadow-lg);
+      padding: 28px 26px 26px;
+      text-align: center;
+    }
+
+    .medal-wrap {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      border: 2.5px solid var(--dn-border);
+      background: var(--dn-amber-soft);
+      box-shadow: 0 4px 0 var(--dn-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .summary-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--dn-ink);
+    }
+
+    .summary-subtitle {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--dn-ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: var(--dn-surface-soft);
+      border: 2px solid var(--dn-border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      box-shadow: 0 3px 0 var(--dn-border);
+    }
+    .stat-tile.tile-ok { background: var(--dn-success-bg); }
+    .stat-tile.tile-ng { background: var(--dn-error-bg); }
+
+    .stat-tile-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--dn-ink-muted);
+    }
+    .stat-tile-value {
+      margin-top: 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--dn-ink);
+    }
+    .stat-tile.tile-ok .stat-tile-value { color: var(--dn-success); }
+    .stat-tile.tile-ng .stat-tile-value { color: var(--dn-error); }
+
+    /* Accuracy visual bar */
+    .acc-panel {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--dn-surface-soft);
+      border: 1.5px solid var(--dn-border-soft);
+      text-align: left;
+    }
+
+    .acc-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 0.86rem;
+      color: var(--dn-ink-muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .acc-row strong {
+      color: var(--dn-ink);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #E5DCCB;
+      border: 1.5px solid var(--dn-border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--dn-success);
+      border-radius: 999px;
+      transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .summary-actions {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .action-btn {
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 2.5px solid var(--dn-border);
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--dn-border);
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
+    }
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--dn-border);
+    }
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--dn-border);
+    }
+    .action-btn.primary {
+      background: var(--dn-ink);
+      color: #FFFDF9;
+    }
+    .action-btn.secondary {
+      background: var(--dn-surface);
+      color: var(--dn-ink);
+    }
+    .action-btn.secondary:hover {
+      background: var(--dn-amber-soft);
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (max-width: 680px) {
+      body {
+        padding: 14px 12px 24px;
+        justify-content: flex-start;
+      }
+      .menu-hero, .stage-card, .summary-card {
+        padding: 20px 16px;
+      }
+      .menu-top-row {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 18px;
+      }
+      .brand-title {
+        font-size: 1.45rem;
+      }
+      .mode-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .mode-card {
+        flex-direction: row;
+        text-align: left;
+        padding: 16px 14px 14px;
+        gap: 14px;
+      }
+      .mode-art {
+        width: 64px;
+        height: 64px;
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .mode-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .mode-desc {
+        min-height: auto;
+        margin-top: 3px;
+      }
+      .mode-cta {
+        margin-top: 8px;
+        padding: 4px 12px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .options-grid {
+        gap: 10px;
+      }
+      .opt-btn {
+        padding: 14px 12px;
+      }
+      .key-cap {
+        display: none;
+      }
+      .stage-meta .kb-hint {
+        display: none;
+      }
+      .summary-actions {
+        grid-template-columns: 1fr;
+      }
+      .bg-decor {
+        opacity: 0.3;
+        width: 150px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative geometric stationery illustrations in background corners -->
+  <svg class="bg-decor bg-decor-tl" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+    <circle cx="64" cy="64" r="52" fill="#DF9421" fill-opacity="0.18" stroke="#25221E" stroke-width="2" stroke-dasharray="6 6"/>
+    <rect x="108" y="28" width="54" height="54" rx="14" transform="rotate(14 108 28)" fill="#D95A38" fill-opacity="0.18" stroke="#25221E" stroke-width="2"/>
+    <path d="M126 52H144M135 43V61" stroke="#25221E" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="52" cy="140" r="18" fill="#1B7A6E" fill-opacity="0.2" stroke="#25221E" stroke-width="2"/>
+    <path d="M44 140H60" stroke="#25221E" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="bg-decor bg-decor-br" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+    <rect x="115" y="108" width="84" height="84" rx="22" transform="rotate(-10 115 108)" fill="#2956B8" fill-opacity="0.14" stroke="#25221E" stroke-width="2"/>
+    <path d="M148 138L168 158M168 138L148 158" stroke="#25221E" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="82" cy="176" r="32" fill="#1B7A6E" fill-opacity="0.16" stroke="#25221E" stroke-width="2"/>
+    <path d="M70 176H94" stroke="#25221E" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="82" cy="167" r="2.6" fill="#25221E"/>
+    <circle cx="82" cy="185" r="2.6" fill="#25221E"/>
+  </svg>
+
+  <!-- Lightweight celebratory particle canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="shell">
+
+    <!-- ==================== SCREEN 1: MENU ==================== -->
+    <section id="screen-menu" class="menu-hero anim-enter">
+      <header class="menu-top-row">
+        <div class="brand-block">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+              <line x1="4" y1="22" x2="32" y2="22" stroke="#25221E" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M28 18L32.5 22L28 26" stroke="#25221E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 18L3.5 22L8 26" stroke="#25221E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="18" cy="22" r="3" fill="#25221E"/>
+              <circle cx="11" cy="11" r="6" fill="#D95A38" stroke="#25221E" stroke-width="2"/>
+              <path d="M8.5 11H13.5" stroke="#FFFDF9" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="25" cy="11" r="6" fill="#1B7A6E" stroke="#25221E" stroke-width="2"/>
+              <path d="M22.5 11H27.5M25 8.5V13.5" stroke="#FFFDF9" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">有向數運算挑戰</h1>
+            <p class="brand-sub">選擇練習模式，鍛鍊正負數心算與符號直覺</p>
+          </div>
+        </div>
+
+        <button id="menu-sound-btn" type="button" class="icon-pill-btn" aria-label="切換音效">
+          <span id="menu-sound-icon">🔊</span>
+          <span id="menu-sound-label">音效開啟</span>
+        </button>
+      </header>
+
+      <div class="section-label">選擇運算模式</div>
+
+      <div class="mode-grid">
+        <!-- Mode 1: Add & Sub (Artwork only, no example equations) -->
+        <button type="button" data-mode="addsub" class="mode-card">
+          <div class="mode-art" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <rect x="6" y="10" width="22" height="22" rx="7" fill="#D95A38" stroke="#25221E" stroke-width="2.3"/>
+              <path d="M12.5 21H21.5M17 16.5V25.5" stroke="#FFFDF9" stroke-width="2.8" stroke-linecap="round"/>
+              <rect x="28" y="24" width="22" height="22" rx="7" fill="#FFFDF9" stroke="#25221E" stroke-width="2.3"/>
+              <path d="M34.5 35H43.5" stroke="#D95A38" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M14 40C16 44 20 45 24 44" stroke="#25221E" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+              <path d="M33 13C37 12 41 14 43 18" stroke="#25221E" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+            </svg>
+          </div>
+          <div class="mode-body">
+            <div class="mode-name">有向數加減</div>
+            <p class="mode-desc">正負數加減運算與去括號規則訓練</p>
+            <span class="mode-cta">開始挑戰 →</span>
+          </div>
+        </button>
+
+        <!-- Mode 2: Mul & Div (Artwork only, no example equations) -->
+        <button type="button" data-mode="muldiv" class="mode-card">
+          <div class="mode-art" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <circle cx="20" cy="20" r="12" fill="#1B7A6E" stroke="#25221E" stroke-width="2.3"/>
+              <path d="M15.8 15.8L24.2 24.2M24.2 15.8L15.8 24.2" stroke="#FFFDF9" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="37" cy="36" r="12" fill="#FFFDF9" stroke="#25221E" stroke-width="2.3"/>
+              <path d="M31.5 36H42.5" stroke="#1B7A6E" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="37" cy="31" r="2" fill="#1B7A6E"/>
+              <circle cx="37" cy="41" r="2" fill="#1B7A6E"/>
+            </svg>
+          </div>
+          <div class="mode-body">
+            <div class="mode-name">有向數乘除</div>
+            <p class="mode-desc">整除運算，熟練同號得正、異號得負</p>
+            <span class="mode-cta">開始挑戰 →</span>
+          </div>
+        </button>
+
+        <!-- Mode 3: Mixed 4-Operations (Artwork only, no example equations) -->
+        <button type="button" data-mode="mixed" class="mode-card">
+          <div class="mode-art" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <rect x="8" y="8" width="18" height="18" rx="6" fill="#2956B8" stroke="#25221E" stroke-width="2.2"/>
+              <path d="M13.5 17H20.5M17 13.5V20.5" stroke="#FFFDF9" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="30" y="8" width="18" height="18" rx="6" fill="#DF9421" stroke="#25221E" stroke-width="2.2"/>
+              <path d="M35.5 17H42.5" stroke="#FFFDF9" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="8" y="30" width="18" height="18" rx="6" fill="#FFFDF9" stroke="#25221E" stroke-width="2.2"/>
+              <path d="M13.8 35.8L20.2 42.2M20.2 35.8L13.8 42.2" stroke="#2956B8" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="30" y="30" width="18" height="18" rx="6" fill="#FFFDF9" stroke="#25221E" stroke-width="2.2"/>
+              <path d="M35 39H43" stroke="#DF9421" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="39" cy="34.8" r="1.6" fill="#DF9421"/>
+              <circle cx="39" cy="43.2" r="1.6" fill="#DF9421"/>
+            </svg>
+          </div>
+          <div class="mode-body">
+            <div class="mode-name">有向數四則運算</div>
+            <p class="mode-desc">括號與先乘除後加減綜合實戰</p>
+            <span class="mode-cta">開始挑戰 →</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="menu-footer-notes">
+        <span class="note-item">✦ 純算式四選一</span>
+        <span class="note-item">✦ 即時回饋與錯題拆解</span>
+        <span class="note-item">✦ 限時 2 分鐘倒數挑戰（可隨時結束結算）</span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: PLAY ==================== -->
+    <section id="screen-play" class="play-shell hidden">
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span id="play-mode-badge" class="mode-tag theme-addsub">有向數加減</span>
+          <span id="timer-pill" class="timer-pill" title="剩餘時間">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2.5 1.5"/>
+              <path d="M9 2h6"/>
+            </svg>
+            <span id="play-timer">02:00</span>
+          </span>
+        </div>
+
+        <div class="hud-right">
+          <div class="score-group">
+            <span class="stat-chip ok" title="答對題數">✓ <span id="stat-correct">0</span></span>
+            <span class="stat-chip ng" title="答錯題數">✗ <span id="stat-wrong">0</span></span>
+            <span id="streak-pill" class="stat-chip streak hidden"></span>
+          </div>
+          <button id="play-sound-btn" type="button" class="icon-pill-btn" style="padding: 6px 10px;" title="開關音效" aria-label="開關音效">
+            🔊
+          </button>
+          <button id="btn-end" type="button" class="btn-end">
+            結束遊戲
+          </button>
+        </div>
+      </div>
+
+      <div id="stage-card" class="stage-card">
+        <div id="stage-accent" class="stage-accent-strip theme-addsub">
+          <div id="stage-accent-fill" class="stage-accent-fill"></div>
+        </div>
+
+        <div class="stage-meta">
+          <span id="q-index-label" class="q-badge">第 1 題</span>
+          <span class="kb-hint">鍵盤 1–4 作答・Enter 下一題</span>
+        </div>
+
+        <div id="q-expr" class="expr-display" aria-live="polite">
+          <!-- Expression injected here -->
+        </div>
+
+        <div id="feedback-box" class="feedback-box">
+          <div id="feedback-msg" class="feedback-msg">請選出正確的計算結果</div>
+          <button id="btn-next" type="button" class="btn-next hidden">下一題 →</button>
+        </div>
+
+        <div id="options-grid" class="options-grid" role="group" aria-label="四個答案選項">
+          <!-- 4 buttons injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: SUMMARY ==================== -->
+    <section id="screen-summary" class="summary-card hidden anim-enter">
+      <div id="medal-wrap" class="medal-wrap" aria-hidden="true">
+        <!-- Dynamic SVG medal injected here -->
+      </div>
+
+      <h2 id="sum-title" class="summary-title">練習結算</h2>
+      <div class="summary-subtitle">
+        <span id="sum-mode-badge" class="mode-tag theme-addsub" style="font-size: 0.78rem; padding: 3px 10px;"></span>
+        <span id="sum-comment"></span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div class="stat-tile-label">所用時間</div>
+          <div id="sum-time" class="stat-tile-value">0 秒</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">總答題數</div>
+          <div id="sum-total" class="stat-tile-value">0 題</div>
+        </div>
+        <div class="stat-tile tile-ok">
+          <div class="stat-tile-label">答對題數</div>
+          <div id="sum-correct" class="stat-tile-value">0 題</div>
+        </div>
+        <div class="stat-tile tile-ng">
+          <div class="stat-tile-label">答錯題數</div>
+          <div id="sum-wrong" class="stat-tile-value">0 題</div>
+        </div>
+      </div>
+
+      <div class="acc-panel">
+        <div class="acc-row">
+          <span>正確率：<strong id="sum-acc">—</strong></span>
+          <span>平均每題：<strong id="sum-avg">—</strong></span>
+          <span>最高連對：<strong id="sum-streak">0 題</strong></span>
+        </div>
+        <div class="progress-track">
+          <div id="sum-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="summary-actions">
+        <button id="btn-replay" type="button" class="action-btn primary">再玩一次</button>
+        <button id="btn-change-mode" type="button" class="action-btn secondary">返回選擇模式</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const TIME_LIMIT_MS = 2 * 60 * 1000; // 2 minutes countdown
+
+      const MODE_META = {
+        addsub: { label: '有向數加減', themeClass: 'theme-addsub' },
+        muldiv: { label: '有向數乘除', themeClass: 'theme-muldiv' },
+        mixed:  { label: '有向數四則運算', themeClass: 'theme-mixed' }
+      };
+
+      const state = {
+        screen: 'menu',
+        mode: 'addsub',
+        soundOn: true,
+        startTime: 0,
+        elapsedMs: 0,
+        lastBeepSec: -1,
+        timerId: null,
+        nextTimerId: null,
+        questionNum: 0,
+        answered: 0,
+        correct: 0,
+        wrong: 0,
+        streak: 0,
+        maxStreak: 0,
+        locked: false,
+        currentQ: null,
+        lastExpr: ''
+      };
+
+      // --- DOM references ---
+      const $menu = document.getElementById('screen-menu');
+      const $play = document.getElementById('screen-play');
+      const $summary = document.getElementById('screen-summary');
+
+      const $menuSoundBtn = document.getElementById('menu-sound-btn');
+      const $menuSoundIcon = document.getElementById('menu-sound-icon');
+      const $menuSoundLabel = document.getElementById('menu-sound-label');
+      const $playSoundBtn = document.getElementById('play-sound-btn');
+
+      const $playModeBadge = document.getElementById('play-mode-badge');
+      const $timerPill = document.getElementById('timer-pill');
+      const $stageAccent = document.getElementById('stage-accent');
+      const $stageAccentFill = document.getElementById('stage-accent-fill');
+      const $stageCard = document.getElementById('stage-card');
+      const $playTimer = document.getElementById('play-timer');
+      const $statCorrect = document.getElementById('stat-correct');
+      const $statWrong = document.getElementById('stat-wrong');
+      const $streakPill = document.getElementById('streak-pill');
+      const $qIndexLabel = document.getElementById('q-index-label');
+      const $qExpr = document.getElementById('q-expr');
+      const $feedbackBox = document.getElementById('feedback-box');
+      const $feedbackMsg = document.getElementById('feedback-msg');
+      const $btnNext = document.getElementById('btn-next');
+      const $btnEnd = document.getElementById('btn-end');
+      const $optionsGrid = document.getElementById('options-grid');
+
+      const $medalWrap = document.getElementById('medal-wrap');
+      const $sumTitle = document.getElementById('sum-title');
+      const $sumModeBadge = document.getElementById('sum-mode-badge');
+      const $sumComment = document.getElementById('sum-comment');
+      const $sumTime = document.getElementById('sum-time');
+      const $sumTotal = document.getElementById('sum-total');
+      const $sumCorrect = document.getElementById('sum-correct');
+      const $sumWrong = document.getElementById('sum-wrong');
+      const $sumAcc = document.getElementById('sum-acc');
+      const $sumAvg = document.getElementById('sum-avg');
+      const $sumStreak = document.getElementById('sum-streak');
+      const $sumProgressFill = document.getElementById('sum-progress-fill');
+      const $btnReplay = document.getElementById('btn-replay');
+      const $btnChangeMode = document.getElementById('btn-change-mode');
+
+      // --- Lightweight Celebration Particles ---
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        if (!ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function spawnBurst(x, y) {
+        if (!ctx) return;
+        const colors = ['#D95A38', '#1B7A6E', '#DF9421', '#2956B8', '#1E7E5C'];
+        for (let i = 0; i < 18; i++) {
+          const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+          const speed = 2.4 + Math.random() * 4.2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.8,
+            size: 4 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            color: colors[i % colors.length],
+            shape: i % 2 === 0 ? 'rect' : 'circle'
+          });
+        }
+        if (!rafId) animateParticles();
+      }
+
+      function animateParticles() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.rot += p.vrot;
+          p.life -= 0.028;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animateParticles);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          rafId = null;
+        }
+      }
+
+      // --- Web Audio API Sound Effects ---
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.065);
+            osc.frequency.setValueAtTime(783.99, now + 0.13);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else if (type === 'wrong') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(235, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.15);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          } else if (type === 'tick') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          } else if (type === 'finish') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.08);
+            osc.frequency.setValueAtTime(659.25, now + 0.16);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.33);
+          }
+        } catch (_) {}
+      }
+
+      function syncSoundUI() {
+        $menuSoundIcon.textContent = state.soundOn ? '🔊' : '🔇';
+        $menuSoundLabel.textContent = state.soundOn ? '音效開啟' : '音效關閉';
+        $playSoundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+      }
+
+      function toggleSound() {
+        state.soundOn = !state.soundOn;
+        syncSoundUI();
+      }
+
+      // --- Math & Random Utilities ---
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randNonZero(min, max) {
+        let v = 0;
+        while (v === 0) v = randInt(min, max);
+        return v;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function fmtTerm(n, showPlusProb = 0.45) {
+        if (n < 0) return `(${n})`;
+        if (n > 0 && Math.random() < showPlusProb) return `(+${n})`;
+        return `${n}`;
+      }
+
+      function fmtSignedSimple(n) {
+        return n < 0 ? `(${n})` : `${n}`;
+      }
+
+      function buildOptions(answer, candidates = []) {
+        const set = new Set([answer]);
+        const clean = candidates.filter(
+          (v) => Number.isInteger(v) && Number.isFinite(v) && v !== answer
+        );
+
+        if (answer !== 0 && !set.has(-answer)) {
+          clean.unshift(-answer);
+        }
+
+        for (const c of clean) {
+          if (set.size >= 4) break;
+          set.add(c);
+        }
+
+        const deltas = [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6, -10, 10];
+        let guard = 0;
+        while (set.size < 4 && guard < 100) {
+          guard++;
+          const v = answer + pick(deltas);
+          if (!set.has(v)) set.add(v);
+        }
+        while (set.size < 4) {
+          set.add(answer + set.size + 11);
+        }
+
+        return shuffle(Array.from(set));
+      }
+
+      // --- 3 Mode Question Generators ---
+      function genAddSub() {
+        const threeTerm = Math.random() < 0.38;
+        if (!threeTerm) {
+          let a = randNonZero(-20, 20);
+          let b = randNonZero(-20, 20);
+          const op = pick(['+', '−']);
+          if (a > 0 && b > 0 && op === '+') {
+            if (Math.random() < 0.5) a = -a;
+            else b = -b;
+          } else if (a > 0 && b > 0 && op === '−' && a >= b) {
+            if (Math.random() < 0.5) {
+              const t = a; a = b; b = t;
+              if (a === b) b += randInt(2, 9);
+            } else {
+              b = -b;
+            }
+          }
+          const ans = op === '+' ? a + b : a - b;
+          const expr = `${fmtTerm(a, 0.45)} ${op} ${fmtTerm(b, 0.45)}`;
+          const secondSign = op === '+' ? b : -b;
+          const simp = secondSign >= 0 ? `${a} + ${secondSign}` : `${a} − ${Math.abs(secondSign)}`;
+          const explain = `${simp} = ${ans}`;
+          const distractors = [
+            -ans,
+            op === '+' ? a - b : a + b,
+            -a + (op === '+' ? b : -b),
+            Math.abs(a) + Math.abs(b),
+            -(Math.abs(a) + Math.abs(b)),
+            ans + pick([-2, -1, 1, 2])
+          ];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+
+        let a = randNonZero(-15, 15);
+        let b = randNonZero(-15, 15);
+        let c = randNonZero(-15, 15);
+        if (a > 0 && b > 0 && c > 0) {
+          const idx = randInt(0, 2);
+          if (idx === 0) a = -a;
+          else if (idx === 1) b = -b;
+          else c = -c;
+        }
+        const op1 = pick(['+', '−']);
+        const op2 = pick(['+', '−']);
+        const step1 = op1 === '+' ? a + b : a - b;
+        const ans = op2 === '+' ? step1 + c : step1 - c;
+        const expr = `${fmtTerm(a, 0.35)} ${op1} ${fmtTerm(b, 0.35)} ${op2} ${fmtTerm(c, 0.35)}`;
+        const explain = `前兩項得 ${step1}，再算得 ${ans}`;
+        const distractors = [
+          -ans,
+          op2 === '+' ? step1 - c : step1 + c,
+          (op1 === '+' ? a - b : a + b) + (op2 === '+' ? c : -c),
+          ans + pick([-2, 2, -4, 4])
+        ];
+        return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+      }
+
+      function genMulDiv() {
+        const r = Math.random();
+        if (r < 0.36) {
+          let a = randNonZero(-12, 12);
+          let b = randNonZero(-12, 12);
+          if (a > 0 && b > 0) {
+            if (Math.random() < 0.5) a = -a;
+            else b = -b;
+          }
+          const ans = a * b;
+          const expr = `${fmtTerm(a, 0.45)} × ${fmtTerm(b, 0.45)}`;
+          const rule = (a < 0 && b < 0) ? '負負得正' : '異號得負';
+          const explain = `${rule}：${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(ans)} → ${ans}`;
+          const distractors = [
+            -ans,
+            a + b,
+            (a + (a > 0 ? 1 : -1)) * b,
+            a * (b + (b > 0 ? -1 : 1)),
+            ans + pick([-a, a, -b, b])
+          ];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+        if (r < 0.72) {
+          let divisor = randNonZero(-12, 12);
+          let quotient = randNonZero(-12, 12);
+          if (divisor > 0 && quotient > 0) {
+            if (Math.random() < 0.5) divisor = -divisor;
+            else quotient = -quotient;
+          }
+          const dividend = divisor * quotient;
+          const expr = `${fmtTerm(dividend, 0.45)} ÷ ${fmtTerm(divisor, 0.45)}`;
+          const rule = (dividend < 0 && divisor < 0) ? '負負得正' : '異號得負';
+          const explain = `${rule}：${Math.abs(dividend)} ÷ ${Math.abs(divisor)} = ${Math.abs(quotient)} → ${quotient}`;
+          const distractors = [
+            -quotient,
+            quotient + 1,
+            quotient - 1,
+            -(quotient + 1),
+            quotient + pick([-2, 2])
+          ];
+          return { expr, answer: quotient, options: buildOptions(quotient, distractors), explain };
+        }
+        if (r < 0.86) {
+          let a = randNonZero(-6, 6);
+          let b = randNonZero(-6, 6);
+          let c = randNonZero(-5, 5);
+          if (a > 0 && b > 0 && c > 0) a = -a;
+          const step1 = a * b;
+          const ans = step1 * c;
+          const expr = `${fmtTerm(a, 0.3)} × ${fmtTerm(b, 0.3)} × ${fmtTerm(c, 0.3)}`;
+          const explain = `由左至右：${fmtSignedSimple(step1)} × ${fmtSignedSimple(c)} = ${ans}`;
+          const distractors = [-ans, step1 + c, ans + Math.abs(c), ans - Math.abs(c)];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+
+        let d = randNonZero(-9, 9);
+        let q = randNonZero(-9, 9);
+        let c = randNonZero(-7, 7);
+        if (d > 0 && q > 0 && c > 0) {
+          if (Math.random() < 0.5) d = -d;
+          else c = -c;
+        }
+        const dividend = d * q;
+        const ans = q * c;
+        const expr = `${fmtTerm(dividend, 0.3)} ÷ ${fmtTerm(d, 0.3)} × ${fmtTerm(c, 0.3)}`;
+        const explain = `由左至右：${fmtSignedSimple(q)} × ${fmtSignedSimple(c)} = ${ans}`;
+        const distractors = [-ans, q + c, ans + pick([-d, d, -c, c])];
+        return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+      }
+
+      function genMixed() {
+        const pattern = randInt(1, 7);
+
+        if (pattern === 1) {
+          let a = randNonZero(-15, 15);
+          let b = randNonZero(-9, 9);
+          let c = randNonZero(-9, 9);
+          if (a > 0 && b > 0 && c > 0) b = -b;
+          const op = pick(['+', '−']);
+          const prod = b * c;
+          const ans = op === '+' ? a + prod : a - prod;
+          const expr = `${fmtTerm(a, 0.3)} ${op} ${fmtTerm(b, 0.3)} × ${fmtTerm(c, 0.3)}`;
+          const naive = (op === '+' ? a + b : a - b) * c;
+          const explain = `先乘除後加減：${fmtSignedSimple(a)} ${op} ${fmtSignedSimple(prod)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [naive, -ans, op === '+' ? a - prod : a + prod, a + b + c]), explain };
+        }
+
+        if (pattern === 2) {
+          let a = randNonZero(-9, 9);
+          let b = randNonZero(-9, 9);
+          let c = randNonZero(-15, 15);
+          if (a > 0 && b > 0 && c > 0) a = -a;
+          const op = pick(['+', '−']);
+          const prod = a * b;
+          const ans = op === '+' ? prod + c : prod - c;
+          const expr = `${fmtTerm(a, 0.3)} × ${fmtTerm(b, 0.3)} ${op} ${fmtTerm(c, 0.3)}`;
+          const naive = a * (op === '+' ? b + c : b - c);
+          const explain = `先乘除後加減：${fmtSignedSimple(prod)} ${op} ${fmtSignedSimple(c)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [naive, -ans, op === '+' ? prod - c : prod + c, -prod + (op === '+' ? c : -c)]), explain };
+        }
+
+        if (pattern === 3) {
+          let a = randNonZero(-15, 15);
+          let d = randNonZero(-9, 9);
+          let q = randNonZero(-10, 10);
+          if (a > 0 && d > 0 && q > 0) d = -d;
+          const dividend = d * q;
+          const op = pick(['+', '−']);
+          const ans = op === '+' ? a + q : a - q;
+          const expr = `${fmtTerm(a, 0.3)} ${op} ${fmtTerm(dividend, 0.3)} ÷ ${fmtTerm(d, 0.3)}`;
+          const explain = `先算除法：${fmtSignedSimple(a)} ${op} ${fmtSignedSimple(q)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? a - q : a + q, -a + (op === '+' ? q : -q), ans + pick([-2, 2])]), explain };
+        }
+
+        if (pattern === 4) {
+          let d = randNonZero(-9, 9);
+          let q = randNonZero(-10, 10);
+          let c = randNonZero(-15, 15);
+          if (d > 0 && q > 0 && c > 0) q = -q;
+          const dividend = d * q;
+          const op = pick(['+', '−']);
+          const ans = op === '+' ? q + c : q - c;
+          const expr = `${fmtTerm(dividend, 0.3)} ÷ ${fmtTerm(d, 0.3)} ${op} ${fmtTerm(c, 0.3)}`;
+          const explain = `先算除法：${fmtSignedSimple(q)} ${op} ${fmtSignedSimple(c)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? q - c : q + c, -q + (op === '+' ? c : -c), ans + pick([-3, 3])]), explain };
+        }
+
+        if (pattern === 5) {
+          let a = randNonZero(-12, 12);
+          let b = randNonZero(-12, 12);
+          const op = pick(['+', '−']);
+          let inner = op === '+' ? a + b : a - b;
+          if (inner === 0) {
+            b = b > 0 ? b + 2 : b - 2;
+            inner = op === '+' ? a + b : a - b;
+          }
+          let c = randNonZero(-8, 8);
+          if (a > 0 && b > 0 && c > 0) c = -c;
+          const ans = inner * c;
+          const expr = `[${fmtTerm(a, 0.25)} ${op} ${fmtTerm(b, 0.25)}] × ${fmtTerm(c, 0.3)}`;
+          const noBracket = op === '+' ? a + b * c : a - b * c;
+          const explain = `先算括號：${fmtSignedSimple(inner)} × ${fmtSignedSimple(c)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [noBracket, -ans, (op === '+' ? a - b : a + b) * c, inner + c]), explain };
+        }
+
+        if (pattern === 6) {
+          let d = randNonZero(-8, 8);
+          let q = randNonZero(-9, 9);
+          if (d > 0 && q > 0) d = -d;
+          const target = d * q;
+          let a = randNonZero(-15, 15);
+          const op = pick(['+', '−']);
+          let b = op === '+' ? target - a : a - target;
+          if (b === 0) {
+            a += 3;
+            b = op === '+' ? target - a : a - target;
+          }
+          const expr = `[${fmtTerm(a, 0.25)} ${op} ${fmtTerm(b, 0.25)}] ÷ ${fmtTerm(d, 0.3)}`;
+          const explain = `先算括號：${fmtSignedSimple(target)} ÷ ${fmtSignedSimple(d)} = ${q}`;
+          return { expr, answer: q, options: buildOptions(q, [-q, q + 1, q - 1, -(q + 1)]), explain };
+        }
+
+        let a = randNonZero(-7, 7);
+        let b = randNonZero(-6, 6);
+        let c = randNonZero(-7, 7);
+        let d = randNonZero(-6, 6);
+        if (a > 0 && b > 0 && c > 0 && d > 0) b = -b;
+        const op = pick(['+', '−']);
+        const p1 = a * b;
+        const p2 = c * d;
+        const ans = op === '+' ? p1 + p2 : p1 - p2;
+        const expr = `${fmtTerm(a, 0.2)} × ${fmtTerm(b, 0.2)} ${op} ${fmtTerm(c, 0.2)} × ${fmtTerm(d, 0.2)}`;
+        const explain = `分別先乘：${fmtSignedSimple(p1)} ${op} ${fmtSignedSimple(p2)} = ${ans}`;
+        return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? p1 - p2 : p1 + p2, -p1 + (op === '+' ? p2 : -p2), ans + pick([-2, 2])]), explain };
+      }
+
+      function generateQuestion(mode) {
+        let q;
+        for (let tries = 0; tries < 6; tries++) {
+          if (mode === 'addsub') q = genAddSub();
+          else if (mode === 'muldiv') q = genMulDiv();
+          else q = genMixed();
+          if (q.expr !== state.lastExpr) break;
+        }
+        state.lastExpr = q.expr;
+        return q;
+      }
+
+      // --- Time Formatting ---
+      function formatCountdown(ms) {
+        const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function formatDurationText(ms) {
+        const totalSec = Math.max(0, Math.round(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        if (mins > 0) return `${mins} 分 ${secs} 秒`;
+        return `${secs} 秒`;
+      }
+
+      // --- Medal SVG artwork for summary ---
+      function getMedalSVG(tier) {
+        if (tier === 'gold') {
+          return `<svg width="52" height="52" viewBox="0 0 56 56" fill="none">
+            <path d="M18 32L13 50L23 44L28 50V32" fill="#D95A38" stroke="#25221E" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M38 32L43 50L33 44L28 50V32" fill="#2956B8" stroke="#25221E" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="28" cy="22" r="15" fill="#DF9421" stroke="#25221E" stroke-width="2.4"/>
+            <circle cx="28" cy="22" r="10.5" fill="#F8C95B" stroke="#25221E" stroke-width="1.6"/>
+            <path d="M28 14.5L30.2 19L35.2 19.7L31.6 23.2L32.4 28.2L28 25.8L23.6 28.2L24.4 23.2L20.8 19.7L25.8 19L28 14.5Z" fill="#FFFDF9" stroke="#25221E" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>`;
+        }
+        if (tier === 'silver') {
+          return `<svg width="52" height="52" viewBox="0 0 56 56" fill="none">
+            <path d="M18 32L14 49L23 44L28 49V32" fill="#1B7A6E" stroke="#25221E" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M38 32L42 49L33 44L28 49V32" fill="#1B7A6E" stroke="#25221E" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="28" cy="22" r="15" fill="#E6ECF5" stroke="#25221E" stroke-width="2.4"/>
+            <path d="M22 22L26.2 26.2L34.5 17.8" stroke="#1B7A6E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        }
+        return `<svg width="52" height="52" viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="18" fill="#E5F5F1" stroke="#25221E" stroke-width="2.4"/>
+          <path d="M28 38V24" stroke="#1B7A6E" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M28 26C28 20 34 17 38 18C38 23 34 27 28 26Z" fill="#1B7A6E" stroke="#25221E" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M28 29C28 23 22 20 18 21C18 26 22 30 28 29Z" fill="#DF9421" stroke="#25221E" stroke-width="2" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      // --- Screen Control ---
+      function showScreen(name) {
+        state.screen = name;
+        $menu.classList.toggle('hidden', name !== 'menu');
+        $play.classList.toggle('hidden', name !== 'play');
+        $summary.classList.toggle('hidden', name !== 'summary');
+      }
+
+      function stopTimers() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (state.nextTimerId) {
+          clearTimeout(state.nextTimerId);
+          state.nextTimerId = null;
+        }
+      }
+
+      function applyModeTheme(el, mode) {
+        el.classList.remove('theme-addsub', 'theme-muldiv', 'theme-mixed');
+        el.classList.add(MODE_META[mode].themeClass);
+      }
+
+      // --- Game Lifecycle ---
+      function updateCountdownUI(remainingMs) {
+        $playTimer.textContent = formatCountdown(remainingMs);
+        const pct = Math.max(0, Math.min(100, (remainingMs / TIME_LIMIT_MS) * 100));
+        $stageAccentFill.style.width = `${pct}%`;
+
+        const isUrgent = remainingMs <= 15000;
+        $timerPill.classList.toggle('urgent', isUrgent);
+        $stageAccentFill.classList.toggle('urgent', isUrgent);
+
+        const secLeft = Math.ceil(remainingMs / 1000);
+        if (secLeft >= 1 && secLeft <= 5 && secLeft !== state.lastBeepSec) {
+          state.lastBeepSec = secLeft;
+          playTone('tick');
+        }
+      }
+
+      function startGame(mode) {
+        stopTimers();
+        state.mode = mode;
+        state.startTime = Date.now();
+        state.elapsedMs = 0;
+        state.lastBeepSec = -1;
+        state.questionNum = 0;
+        state.answered = 0;
+        state.correct = 0;
+        state.wrong = 0;
+        state.streak = 0;
+        state.maxStreak = 0;
+        state.locked = false;
+        state.lastExpr = '';
+
+        $playModeBadge.textContent = MODE_META[mode].label;
+        applyModeTheme($playModeBadge, mode);
+        applyModeTheme($stageAccent, mode);
+
+        updateCountdownUI(TIME_LIMIT_MS);
+        updateCounters();
+        showScreen('play');
+
+        state.timerId = setInterval(() => {
+          const elapsed = Date.now() - state.startTime;
+          const remaining = Math.max(0, TIME_LIMIT_MS - elapsed);
+          state.elapsedMs = Math.min(TIME_LIMIT_MS, elapsed);
+          updateCountdownUI(remaining);
+          if (remaining <= 0) {
+            endGame(true);
+          }
+        }, 100);
+
+        nextQuestion();
+      }
+
+      function updateCounters() {
+        $statCorrect.textContent = state.correct;
+        $statWrong.textContent = state.wrong;
+        if (state.streak >= 2) {
+          $streakPill.textContent = `🔥 ${state.streak}`;
+          $streakPill.classList.remove('hidden', 'anim-pop-badge');
+          void $streakPill.offsetWidth;
+          $streakPill.classList.add('anim-pop-badge');
+        } else {
+          $streakPill.classList.add('hidden');
+        }
+      }
+
+      function nextQuestion() {
+        if (state.nextTimerId) {
+          clearTimeout(state.nextTimerId);
+          state.nextTimerId = null;
+        }
+        state.locked = false;
+        state.questionNum += 1;
+        state.currentQ = generateQuestion(state.mode);
+
+        $qIndexLabel.textContent = `第 ${state.questionNum} 題`;
+        $qExpr.textContent = `${state.currentQ.expr} = ?`;
+
+        $stageCard.classList.remove('anim-enter', 'anim-shake');
+        void $stageCard.offsetWidth;
+        $stageCard.classList.add('anim-enter');
+
+        $feedbackBox.className = 'feedback-box';
+        $feedbackMsg.textContent = '請選出正確的計算結果';
+        $btnNext.classList.add('hidden');
+
+        renderOptions();
+      }
+
+      function renderOptions() {
+        $optionsGrid.innerHTML = '';
+        state.currentQ.options.forEach((val, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.value = String(val);
+          btn.className = 'opt-btn';
+          btn.innerHTML = `
+            <span class="key-cap">${idx + 1}</span>
+            <span class="opt-val">${val}</span>
+            <span class="opt-mark"></span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(val, btn));
+          $optionsGrid.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedVal, clickedBtn) {
+        if (state.locked || state.screen !== 'play') return;
+        state.locked = true;
+        state.answered += 1;
+
+        const isCorrect = selectedVal === state.currentQ.answer;
+        const buttons = $optionsGrid.querySelectorAll('button');
+
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          const v = Number(btn.dataset.value);
+          const mark = btn.querySelector('.opt-mark');
+          if (v === state.currentQ.answer) {
+            btn.classList.add('opt-correct');
+            mark.textContent = '✓';
+            mark.style.color = 'var(--dn-success)';
+          } else if (btn === clickedBtn && !isCorrect) {
+            btn.classList.add('opt-wrong');
+            mark.textContent = '✗';
+            mark.style.color = 'var(--dn-error)';
+          } else {
+            btn.classList.add('opt-dim');
+          }
+        });
+
+        if (isCorrect) {
+          state.correct += 1;
+          state.streak += 1;
+          if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+          playTone('correct');
+
+          const rect = clickedBtn.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+          $feedbackBox.className = 'feedback-box state-ok';
+          $feedbackMsg.textContent = state.streak >= 3
+            ? `✓ 太棒了！已經連對 ${state.streak} 題！`
+            : '✓ 答對了！計算精準';
+        } else {
+          state.wrong += 1;
+          state.streak = 0;
+          playTone('wrong');
+
+          $stageCard.classList.remove('anim-enter', 'anim-shake');
+          void $stageCard.offsetWidth;
+          $stageCard.classList.add('anim-shake');
+
+          $feedbackBox.className = 'feedback-box state-ng';
+          $feedbackMsg.innerHTML = `✗ 答錯了，正確答案是 ${state.currentQ.answer}<span class="feedback-explain">（${state.currentQ.explain}）</span>`;
+        }
+
+        updateCounters();
+        $btnNext.classList.remove('hidden');
+
+        const delay = isCorrect ? 720 : 1850;
+        state.nextTimerId = setTimeout(() => {
+          if (state.screen === 'play') nextQuestion();
+        }, delay);
+      }
+
+      function endGame(isTimeUp = false) {
+        if (state.screen !== 'play') return;
+        state.elapsedMs = isTimeUp
+          ? TIME_LIMIT_MS
+          : Math.min(TIME_LIMIT_MS, Date.now() - state.startTime);
+        stopTimers();
+        playTone('finish');
+
+        $sumTitle.textContent = isTimeUp ? '時間到！結算成績' : '練習結算';
+        $sumModeBadge.textContent = MODE_META[state.mode].label;
+        applyModeTheme($sumModeBadge, state.mode);
+
+        $sumTime.textContent = formatDurationText(state.elapsedMs);
+        $sumTotal.textContent = `${state.answered} 題`;
+        $sumCorrect.textContent = `${state.correct} 題`;
+        $sumWrong.textContent = `${state.wrong} 題`;
+        $sumStreak.textContent = `${state.maxStreak} 題`;
+
+        let acc = 0;
+        if (state.answered > 0) {
+          acc = Math.round((state.correct / state.answered) * 100);
+          const avgSec = (state.elapsedMs / 1000 / state.answered).toFixed(1);
+          $sumAcc.textContent = `${acc}%`;
+          $sumAvg.textContent = `${avgSec} 秒`;
+
+          if (acc >= 90 && state.answered >= 3) {
+            $medalWrap.innerHTML = getMedalSVG('gold');
+            $sumComment.textContent = acc === 100 ? '完美全對！正負號掌握爐火純青' : '表現極佳，準確率超高！';
+          } else if (acc >= 70) {
+            $medalWrap.innerHTML = getMedalSVG('silver');
+            $sumComment.textContent = '表現很穩定，繼續保持手感！';
+          } else {
+            $medalWrap.innerHTML = getMedalSVG('seed');
+            $sumComment.textContent = '很棒的暖身練習，多算幾回會更順手！';
+          }
+        } else {
+          $medalWrap.innerHTML = getMedalSVG('seed');
+          $sumAcc.textContent = '—';
+          $sumAvg.textContent = '—';
+          $sumComment.textContent = '本次尚未作答題目';
+        }
+
+        $sumProgressFill.style.width = '0%';
+        showScreen('summary');
+        requestAnimationFrame(() => {
+          $sumProgressFill.style.width = `${acc}%`;
+        });
+      }
+
+      // --- Event Wiring ---
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => startGame(btn.dataset.mode));
+      });
+
+      $menuSoundBtn.addEventListener('click', toggleSound);
+      $playSoundBtn.addEventListener('click', toggleSound);
+      $btnNext.addEventListener('click', nextQuestion);
+      $btnEnd.addEventListener('click', () => endGame(false));
+      $btnReplay.addEventListener('click', () => startGame(state.mode));
+      $btnChangeMode.addEventListener('click', () => {
+        stopTimers();
+        showScreen('menu');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.screen !== 'play') return;
+        if (['1', '2', '3', '4'].includes(e.key) && !state.locked) {
+          const btn = $optionsGrid.children[Number(e.key) - 1];
+          if (btn) btn.click();
+        } else if ((e.key === 'Enter' || e.key === ' ') && state.locked) {
+          e.preventDefault();
+          nextQuestion();
+        }
+      });
+
+      syncSoundUI();
+    })();
+  </script>
+</body>
+</html>
