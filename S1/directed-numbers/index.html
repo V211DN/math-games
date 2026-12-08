@@ -165,6 +165,16 @@
     }
 
     /* =========================================
+       TOPBAR (OUTSIDE GAME CARD)
+       ========================================= */
+    .page-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 14px;
+    }
+
+    /* =========================================
        MENU SCREEN
        ========================================= */
     .menu-hero {
@@ -1071,6 +1081,9 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <main class="shell">
+    <div class="page-topbar">
+      <a href="../../" class="icon-pill-btn" aria-label="返回主頁">← 返回主頁</a>
+    </div>
 
     <!-- ==================== SCREEN 1: MENU ==================== -->
     <section id="screen-menu" class="menu-hero anim-enter">
@@ -1094,16 +1107,10 @@
           </div>
         </div>
 
-        <div class="menu-top-actions">
-          <a href="../../" class="icon-pill-btn" aria-label="返回合集主頁">
-            <span aria-hidden="true">←</span>
-            <span>返回主頁</span>
-          </a>
-          <button id="menu-sound-btn" type="button" class="icon-pill-btn" aria-label="切換音效">
-            <span id="menu-sound-icon">🔊</span>
-            <span id="menu-sound-label">音效開啟</span>
-          </button>
-        </div>
+        <button id="menu-sound-btn" type="button" class="icon-pill-btn" aria-label="切換音效">
+          <span id="menu-sound-icon">🔊</span>
+          <span id="menu-sound-label">音效開啟</span>
+        </button>
       </header>
 
       <div class="section-label">選擇難度</div>
@@ -1198,7 +1205,6 @@
     <section id="screen-play" class="play-shell hidden">
       <div class="hud-bar">
         <div class="hud-left">
-          <a href="../../" class="icon-pill-btn" style="padding: 6px 12px;" title="返回合集主頁" aria-label="返回合集主頁">← 主頁</a>
           <span id="play-mode-badge" class="mode-tag theme-addsub">有向數加減</span>
           <span id="play-diff-badge" class="diff-tag diff-normal">正常</span>
           <span id="timer-pill" class="timer-pill" title="剩餘時間">
