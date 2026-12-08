@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>十格陣合十與加減 — 小一數學小遊戲</title>
+<meta name="description" content="小一 20 以內加減及合十：拖拉圓球到十格陣，直觀學習合十與加減。" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF;
+    --cream: #FFF8EE;
+    --ink: #5A4A42;
+    --ink-soft: #8C7B72;
+    --line: #EBD3C6;
+    --pink: #F6C9C9;
+    --pink-soft: #FCEBEA;
+    --peach: #F7BE93;
+    --terracotta: #DE6B4E;
+    --yellow: #F9E38C;
+    --yellow-soft: #FFF6CF;
+    --sage: #A9BDBB;
+    --sage-soft: #E8F0EF;
+    /* 顏色 A：原本有的（橙紅）  顏色 B：自己放的（藍） */
+    --dotA: #E4704F;
+    --dotA-dark: #B94C31;
+    --dotB: #3F94C9;
+    --dotB-dark: #2A6F9C;
+    --good: #5FA77A;
+    --radius: 26px;
+    --cell: clamp(46px, 14.5vw, 84px);
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a { font: inherit; color: inherit; touch-action: manipulation; }
+  button { cursor: pointer; border: none; background: none; }
+
+  /* ---------- 背景裝飾（參考圖：粉彩塗鴉邊框） ---------- */
+  .deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .deco svg { position: absolute; display: block; }
+  .d-cat1 { width: clamp(70px, 11vw, 130px); left: 1%; top: 1%; color: #F6B865; }
+  .d-cat2 { width: clamp(64px, 10vw, 120px); right: 1%; bottom: 1%; color: #BBA9A6; }
+  .d-rain1 { width: clamp(90px, 15vw, 190px); right: -2%; top: -2%; transform: rotate(180deg); }
+  .d-rain2 { width: clamp(80px, 12vw, 150px); right: 12%; bottom: -3%; }
+  .d-bunt { width: clamp(150px, 26vw, 300px); left: 50%; top: -4px; transform: translateX(-50%); }
+  .d-f1 { width: clamp(30px, 4.5vw, 54px); left: 15%; top: 3%; color: #D9684D; }
+  .d-f2 { width: clamp(26px, 4vw, 48px); left: 22%; top: 0.5%; color: #A9BDBB; }
+  .d-f3 { width: clamp(24px, 3.4vw, 40px); left: 2%; top: 24%; color: #F3C4C4; }
+  .d-f4 { width: clamp(24px, 3.4vw, 40px); left: 6.5%; top: 26%; color: #A9BDBB; }
+  .d-f5 { width: clamp(24px, 3.4vw, 40px); left: 3%; top: 31%; color: #D9684D; }
+  .d-f6 { width: clamp(28px, 4vw, 48px); right: 2%; top: 60%; color: #F3C4C4; }
+  .d-f7 { width: clamp(28px, 4vw, 48px); right: 2.5%; top: 70%; color: #D9684D; }
+  .d-f8 { width: clamp(24px, 3.4vw, 40px); left: 46%; bottom: 1%; color: #F3C4C4; }
+  .d-f9 { width: clamp(24px, 3.4vw, 40px); left: 51%; bottom: 0.5%; color: #A9BDBB; }
+  .d-o1 { width: clamp(60px, 10vw, 120px); left: 44%; top: 22%; color: #F9DCDC; }
+  .d-o2 { width: clamp(60px, 9vw, 110px); left: 14%; bottom: -1%; color: #F6D0D0; }
+  .d-o3 { width: clamp(50px, 7vw, 90px); right: -1%; top: 42%; color: #F6D0D0; }
+  .d-bean1 { width: clamp(50px, 8vw, 100px); left: 30%; top: 0; }
+  .d-bean2 { width: clamp(40px, 6vw, 70px); right: 1%; top: 24%; }
+  .d-bean3 { width: clamp(50px, 8vw, 100px); left: 58%; bottom: -4px; }
+  .d-env { width: clamp(70px, 11vw, 130px); left: 27%; bottom: -10px; transform: rotate(-8deg); }
+  .d-phone { width: clamp(44px, 7vw, 86px); left: -1.5%; top: 40%; transform: rotate(-8deg); }
+  .d-drink { width: clamp(50px, 8vw, 96px); left: 0; bottom: 0; }
+  @media (max-width: 700px) {
+    .d-o1, .d-phone, .d-env, .d-bean2, .d-f6, .d-f7, .d-o3, .d-f3, .d-f4, .d-f5 { display: none; }
+    .d-drink { width: 52px; }
+  }
+
+  /* ---------- 版面 ---------- */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 980px; margin: 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) clamp(12px, 3vw, 28px) max(18px, env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; animation: fadeIn .35s ease; }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 0 rgba(222, 107, 78, 0.12), 0 14px 30px rgba(140, 100, 80, 0.08);
+  }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 48px; padding: 8px 16px;
+    border-radius: 999px; background: #fff; border: 3px solid var(--line);
+    font-weight: 700; font-size: 1rem; text-decoration: none; color: var(--ink);
+    box-shadow: 0 4px 0 var(--line);
+    transition: transform .12s, box-shadow .12s;
+    white-space: nowrap;
+  }
+  .pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .icon-btn { width: 52px; height: 52px; padding: 0; justify-content: center; }
+  .icon-btn svg { width: 26px; height: 26px; }
+
+  /* ---------- 首頁 ---------- */
+  .hero { text-align: center; padding: clamp(18px, 4vw, 34px) clamp(14px, 4vw, 40px); margin-top: 6px; }
+  .hero .tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--yellow-soft); border: 2px solid var(--yellow); font-weight: 800; font-size: .95rem; color: #9A7B1E; }
+  .hero h1 { font-size: clamp(1.9rem, 6.4vw, 3rem); letter-spacing: 2px; margin: 10px 0 4px; color: var(--terracotta); text-shadow: 0 3px 0 var(--pink-soft); }
+  .hero p { font-size: clamp(1rem, 3.4vw, 1.2rem); color: var(--ink-soft); font-weight: 600; }
+  .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; font-weight: 700; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .mini-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; position: relative; flex: none; }
+
+  .section-title { font-size: 1.15rem; font-weight: 800; margin: 20px 4px 10px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--peach); }
+
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-btn {
+    min-height: 64px; padding: 10px 12px; border-radius: 20px; border: 3px solid var(--line); background: #fff;
+    font-weight: 800; font-size: clamp(1rem, 3.4vw, 1.15rem); line-height: 1.25;
+    box-shadow: 0 4px 0 var(--line); transition: transform .12s;
+  }
+  .mode-btn small { display: block; font-weight: 600; font-size: .82rem; color: var(--ink-soft); }
+  .mode-btn[aria-pressed="true"] { background: var(--yellow-soft); border-color: #E9C94F; box-shadow: 0 4px 0 #E9C94F; }
+  .mode-btn:active { transform: translateY(3px); }
+
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .levels { grid-template-columns: 1fr; } }
+  .level-card {
+    text-align: left; padding: 16px; border-radius: 24px; border: 3px solid var(--line); background: #fff;
+    box-shadow: 0 6px 0 var(--line); display: flex; flex-direction: column; gap: 8px;
+    transition: transform .14s, box-shadow .14s;
+  }
+  .level-card:hover { transform: translateY(-2px); }
+  .level-card:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line); }
+  .level-card .lv { display: inline-flex; align-self: flex-start; padding: 2px 12px; border-radius: 999px; font-weight: 800; font-size: .9rem; color: #fff; }
+  .level-card h3 { font-size: 1.35rem; }
+  .level-card p { color: var(--ink-soft); font-weight: 600; font-size: .98rem; }
+  .level-card .best { font-size: 1.3rem; letter-spacing: 2px; color: #E7C24A; }
+  .level-card .best .off { color: #EDE3DC; }
+  .lv1 .lv { background: var(--terracotta); }
+  .lv2 .lv { background: #7FA9A6; }
+  .lv3 .lv { background: #E3A23F; }
+  @media (max-width: 760px) {
+    .level-card { flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .level-card .txt { flex: 1 1 200px; }
+  }
+  .preview-frame { display: grid; grid-template-columns: repeat(5, 18px); gap: 3px; padding: 5px; background: var(--cream); border: 2px solid var(--peach); border-radius: 8px; align-self: flex-start; }
+  .preview-frame i { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1.5px dashed #EACFC0; }
+  .preview-frame i.a { background: var(--dotA); border: none; }
+  .preview-frame i.b { background: var(--dotB); border: none; }
+  .pf-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hint-foot { text-align: center; margin: 18px 0 4px; color: var(--ink-soft); font-weight: 600; font-size: .95rem; }
+
+  /* ---------- 遊戲畫面 ---------- */
+  .g-top { flex-wrap: wrap; }
+  .g-title { flex: 1; text-align: center; font-weight: 800; font-size: clamp(1rem, 3.6vw, 1.25rem); min-width: 120px; }
+  .g-title small { display: block; font-size: .85rem; color: var(--ink-soft); font-weight: 700; }
+  .g-right { display: flex; gap: 8px; align-items: center; }
+  .timer { min-height: 48px; padding: 8px 14px; border-radius: 999px; background: var(--yellow-soft); border: 3px solid #EBCB57; font-weight: 800; font-variant-numeric: tabular-nums; display: none; align-items: center; gap: 4px; }
+  .timer.show { display: inline-flex; }
+
+  .progress { display: flex; justify-content: center; gap: clamp(4px, 1.4vw, 8px); margin: 2px 0 12px; }
+  .progress i { width: clamp(16px, 4vw, 22px); height: clamp(16px, 4vw, 22px); border-radius: 50%; background: #fff; border: 3px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: .7rem; color: #fff; transition: all .25s; }
+  .progress i.cur { border-color: var(--terracotta); transform: scale(1.2); background: var(--pink-soft); }
+  .progress i.done { background: var(--sage); border-color: var(--sage); }
+  .progress i.star { background: #F2C94C; border-color: #E2B435; }
+
+  .play { padding: clamp(14px, 3vw, 26px); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vw, 16px); flex: 1; }
+  .equation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(6px, 1.6vw, 14px); font-weight: 900; font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .equation .n { min-width: .8em; text-align: center; }
+  .equation .n.a { color: var(--dotA); }
+  .equation .n.b { color: var(--dotB); }
+  .equation .n.x { color: var(--dotA); }
+  .equation .op { color: var(--ink-soft); font-weight: 800; }
+  .equation .box { min-width: 1.4em; height: 1.35em; padding: 0 .15em; display: inline-grid; place-items: center; border-radius: 16px; border: 4px dashed var(--line); background: var(--cream); color: var(--ink-soft); transition: all .25s; }
+  .equation .box.b { border-color: rgba(63,148,201,.5); color: var(--dotB); background: #EEF6FC; }
+  .equation .box.solved { border-style: solid; border-color: var(--good); background: #EAF6EE; color: var(--good); animation: pop .4s ease; }
+  @keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+  .instr { text-align: center; font-weight: 700; font-size: clamp(1rem, 3.4vw, 1.2rem); color: var(--ink); max-width: 640px; }
+  .instr .cA { color: var(--dotA-dark); }
+  .instr .cB { color: var(--dotB-dark); }
+
+  .board { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+  .frames { display: flex; gap: clamp(12px, 3vw, 28px); justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .frames.double { --cell: clamp(44px, 14vw, 72px); }
+  @media (min-width: 820px) { .frames.double { --cell: clamp(44px, 6.4vw, 66px); flex-wrap: nowrap; } }
+  @media (max-height: 560px) and (orientation: landscape) { :root { --cell: clamp(38px, 10vh, 60px); } .frames.double { --cell: clamp(36px, 9.5vh, 56px); flex-wrap: nowrap; } }
+  .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .frame-label { font-weight: 800; font-size: .95rem; color: var(--ink-soft); background: var(--cream); border: 2px solid var(--line); padding: 1px 12px; border-radius: 999px; }
+  .frame-label.full { color: var(--good); border-color: #B9DEC6; background: #EEF8F1; }
+  .frame {
+    display: grid; grid-template-columns: repeat(5, var(--cell)); grid-template-rows: repeat(2, var(--cell));
+    gap: 0; padding: 8px; border-radius: 18px;
+    background: var(--cream); border: 4px solid #E8AE8E;
+    box-shadow: 0 5px 0 #EFC7AF;
+    touch-action: none;
+    position: relative;
+  }
+  .frame.drop-ok { box-shadow: 0 5px 0 #EFC7AF, 0 0 0 6px rgba(249, 227, 140, .7); }
+  .cell { position: relative; border: 2px solid #F0D5C4; display: grid; place-items: center; touch-action: none; cursor: pointer; background: #fff; }
+  .cell:nth-child(-n+5) { border-bottom-width: 1px; }
+  .cell:nth-child(n+6) { border-top-width: 1px; }
+  .cell:nth-child(1) { border-top-left-radius: 10px; }
+  .cell:nth-child(5) { border-top-right-radius: 10px; }
+  .cell:nth-child(6) { border-bottom-left-radius: 10px; }
+  .cell:nth-child(10) { border-bottom-right-radius: 10px; }
+  .cell::before { content: ""; position: absolute; width: 74%; height: 74%; border-radius: 50%; border: 2px dashed #F1DCCF; }
+  .cell.over { background: var(--yellow-soft); }
+  .cell.hint { animation: hintPulse 1s ease-in-out 3; }
+  @keyframes hintPulse { 0%,100% { background: #fff; } 50% { background: #FFEB9C; } }
+
+  .dot, .ghost {
+    width: calc(var(--cell) * 0.74); height: calc(var(--cell) * 0.74); border-radius: 50%;
+    position: relative; z-index: 1; display: grid; place-items: center;
+  }
+  .dot { transform: scale(0); opacity: 0; transition: transform .22s cubic-bezier(.3,1.6,.5,1), opacity .15s; pointer-events: none; }
+  .cell.A .dot, .cell.B .dot, .cell.X .dot { transform: scale(1); opacity: 1; }
+  .dA, .dB { border-radius: 50%; display: grid; place-items: center; }
+  .dA, .cell.A .dot { background: radial-gradient(circle at 32% 28%, #FFD0BE 0%, #F59476 24%, var(--dotA) 56%, var(--dotA-dark) 100%); box-shadow: inset 0 -3px 6px rgba(130, 42, 22, .25), 0 3px 0 rgba(150, 60, 35, .32); }
+  .dB, .cell.B .dot { background: radial-gradient(circle at 32% 28%, #C4E6FA 0%, #7CC1E8 24%, var(--dotB) 56%, var(--dotB-dark) 100%); box-shadow: inset 0 -3px 6px rgba(20, 62, 94, .28), 0 3px 0 rgba(30, 80, 120, .32); }
+  /* 顏色 B 額外加上白色小愛心，色弱學生亦可分辨 */
+  .dB::after, .cell.B .dot::after {
+    content: ""; width: 34%; height: 34%;
+    background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.8 6.6 4.8c2.2 0 3.8 1.3 5.4 3.2 1.6-1.9 3.2-3.2 5.4-3.2 3.6 0 5.7 3.6 4.2 7C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
+    opacity: .92;
+  }
+  .cell.X .dot { background: transparent; border: 3px dashed rgba(222, 107, 78, .55); box-shadow: none; }
+  .cell.X .dot::after { content: "✕"; color: rgba(222, 107, 78, .7); font-weight: 900; font-size: calc(var(--cell) * .34); line-height: 1; }
+  .cell.A.removable, .cell.B.movable { cursor: grab; }
+  .cell.lifting .dot { opacity: .25; transform: scale(.85); }
+  .cell.flash .dot { animation: dotFlash .5s ease 3; }
+  @keyframes dotFlash { 50% { transform: scale(1.18); filter: brightness(1.15); } }
+  .frame.locked .cell { cursor: default; }
+
+  .ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; display: none; box-shadow: 0 10px 18px rgba(0,0,0,.18); will-change: transform; }
+  .ghost.show { display: grid; }
+
+  .tray { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
+  .source {
+    touch-action: none; cursor: grab;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 22px 10px 14px; border-radius: 999px;
+    background: #EEF6FC; border: 3px dashed rgba(63,148,201,.55);
+    font-weight: 800; color: var(--dotB-dark); font-size: 1.05rem;
+  }
+  .source .ball {
+    width: 52px; height: 52px; border-radius: 50%; flex: none;
+    animation: bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .source small { display: block; font-size: .82rem; color: var(--ink-soft); font-weight: 700; }
+  .takebox {
+    display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 22px;
+    background: var(--pink-soft); border: 3px dashed #EBA9A0; font-weight: 800; color: var(--dotA-dark); min-height: 72px; touch-action: none;
+  }
+  .takebox.over { background: #FFE0DA; transform: scale(1.04); }
+  .takebox svg { width: 40px; height: 40px; flex: none; }
+  .takebox small { display: block; font-size: .82rem; color: var(--ink-soft); font-weight: 700; }
+  .counter { font-weight: 800; padding: 6px 14px; border-radius: 999px; background: #fff; border: 2px solid var(--line); font-size: 1rem; }
+  .counter b { font-size: 1.2rem; }
+  .ans-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: #fff; border: 3px solid var(--line);
+    font-weight: 800; font-size: 1.05rem;
+    box-shadow: 0 3px 0 var(--line);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .ans-pill.ready {
+    border-color: var(--dotB); background: #EEF6FC;
+    box-shadow: 0 3px 0 rgba(63,148,201,.3), 0 0 0 5px rgba(169, 215, 243, .45);
+  }
+  .ans-pill.shake { animation: shake .4s; border-color: var(--terracotta); }
+  .ans-val {
+    min-width: 48px; height: 44px; padding: 0 8px; border-radius: 14px;
+    border: 3px dashed rgba(63,148,201,.55); background: #EEF6FC;
+    display: inline-grid; place-items: center;
+    font-size: 1.55rem; font-weight: 900; color: var(--dotB-dark);
+    transition: all .18s;
+  }
+  .ans-val.filled { border-style: solid; border-color: var(--dotB); background: #fff; }
+  .ans-val.solved { border-style: solid; border-color: var(--good); background: #EAF6EE; color: var(--good); }
+
+  .numpad {
+    display: none; gap: 8px; justify-content: center;
+    padding: 10px 12px; border-radius: 22px;
+    background: var(--cream); border: 2px dashed var(--line);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .numpad.show { display: grid; grid-template-columns: repeat(9, minmax(46px, 56px)); }
+  @media (max-width: 600px) {
+    .numpad.show { grid-template-columns: repeat(5, minmax(48px, 58px)); }
+  }
+  .numpad.ready {
+    border-color: var(--dotB); background: #F4FAFE;
+    box-shadow: 0 0 0 5px rgba(169, 215, 243, .4);
+  }
+  .numpad .key {
+    height: 52px; border-radius: 16px;
+    background: #fff; border: 3px solid var(--line);
+    box-shadow: 0 4px 0 var(--line);
+    font-size: 1.5rem; font-weight: 900; color: var(--ink);
+    display: grid; place-items: center;
+    transition: transform .12s, box-shadow .12s, background .15s, border-color .15s;
+  }
+  .numpad .key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .numpad .key.selected {
+    background: #EEF6FC; border-color: var(--dotB);
+    box-shadow: 0 4px 0 rgba(63,148,201,.45); color: var(--dotB-dark);
+    transform: translateY(-2px);
+  }
+  .numpad .key.wrong-try { animation: shake .4s; border-color: var(--terracotta); }
+  .numpad .key.right {
+    background: #EAF6EE; border-color: var(--good);
+    box-shadow: 0 4px 0 var(--good); color: var(--good);
+  }
+  .numpad.locked .key { pointer-events: none; }
+
+  .feedback { min-height: 56px; display: flex; align-items: center; gap: 10px; max-width: 640px; width: 100%; }
+  .feedback .bubble { flex: 1; padding: 10px 16px; border-radius: 20px; font-weight: 700; font-size: clamp(.98rem, 3.2vw, 1.1rem); background: var(--sage-soft); border: 2px solid #CCDAD8; position: relative; transition: background .2s; }
+  .feedback .bubble::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: #CCDAD8; border-left: 0; }
+  .feedback.warn .bubble { background: var(--yellow-soft); border-color: #F0DA86; }
+  .feedback.warn .bubble::before { border-right-color: #F0DA86; }
+  .feedback.good .bubble { background: #EAF6EE; border-color: #B9DEC6; color: #3F7D57; }
+  .feedback.good .bubble::before { border-right-color: #B9DEC6; }
+  .feedback .mascot { width: 52px; height: 52px; flex: none; color: #F6B865; }
+  .feedback.show .bubble { animation: pop .35s ease; }
+
+  .choices { display: none; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .choices.show { display: flex; }
+  .choice {
+    width: clamp(76px, 20vw, 104px); height: clamp(76px, 20vw, 104px); border-radius: 26px;
+    background: #fff; border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line);
+    font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 900; color: var(--ink);
+    transition: transform .12s;
+  }
+  .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line); }
+  .choice.wrong { opacity: .35; animation: shake .4s; pointer-events: none; }
+  .choice.right { background: #EAF6EE; border-color: var(--good); box-shadow: 0 6px 0 var(--good); color: var(--good); }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  .choose-q { font-weight: 800; font-size: clamp(1.05rem, 3.6vw, 1.25rem); text-align: center; display: none; }
+  .choose-q.show { display: block; }
+  .split { display: none; font-weight: 800; font-size: clamp(1.05rem, 3.8vw, 1.35rem); background: var(--cream); border: 2px dashed var(--line); border-radius: 16px; padding: 8px 16px; text-align: center; }
+  .split.show { display: block; }
+  .split .cA { color: var(--dotA); } .split .cB { color: var(--dotB); }
+
+  .controls { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+  .big-btn {
+    min-width: 150px; min-height: 64px; padding: 10px 26px; border-radius: 22px;
+    font-size: clamp(1.15rem, 4vw, 1.35rem); font-weight: 900; letter-spacing: 1px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s, box-shadow .12s; text-decoration: none;
+  }
+  .big-btn:active { transform: translateY(4px); }
+  .btn-main { background: var(--terracotta); color: #fff; box-shadow: 0 6px 0 #B65038; }
+  .btn-main:active { box-shadow: 0 2px 0 #B65038; }
+  .btn-soft { background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: 0 6px 0 var(--line); }
+  .btn-soft:active { box-shadow: 0 2px 0 var(--line); }
+  .btn-go { background: var(--good); color: #fff; box-shadow: 0 6px 0 #45845D; }
+  .btn-go:active { box-shadow: 0 2px 0 #45845D; }
+  .hidden { display: none !important; }
+
+  /* ---------- 結算 ---------- */
+  .result { text-align: center; padding: clamp(22px, 5vw, 44px) clamp(16px, 4vw, 40px); margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .result h2 { font-size: clamp(1.7rem, 6vw, 2.4rem); color: var(--terracotta); }
+  .stars { display: flex; gap: clamp(8px, 3vw, 18px); margin: 6px 0; }
+  .stars svg { width: clamp(70px, 18vw, 110px); height: auto; transform: scale(0); }
+  .stars svg.in { animation: starIn .5s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes starIn { to { transform: scale(1) rotate(0deg); } from { transform: scale(0) rotate(-40deg); } }
+  .result .msg { font-size: clamp(1.1rem, 4vw, 1.35rem); font-weight: 800; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .stat { background: var(--cream); border: 2px solid var(--line); border-radius: 18px; padding: 10px 18px; font-weight: 700; }
+  .stat b { display: block; font-size: 1.6rem; color: var(--ink); }
+  .stat .new { color: var(--terracotta); font-size: .85rem; }
+
+  .petal { position: fixed; top: -40px; z-index: 60; pointer-events: none; width: 26px; height: 26px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<!-- SVG 圖案庫 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flower" viewBox="0 0 100 100">
+      <g fill="currentColor" stroke="rgba(0,0,0,.08)" stroke-width="2">
+        <circle cx="50" cy="24" r="20"/><circle cx="75" cy="42" r="20"/><circle cx="66" cy="72" r="20"/><circle cx="34" cy="72" r="20"/><circle cx="25" cy="42" r="20"/>
+      </g>
+      <circle cx="50" cy="50" r="15" fill="#F8E27A"/>
+      <path d="M40 30 q4 -3 7 0 M70 50 q2 3 0 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+    <symbol id="flowerLine" viewBox="0 0 100 100">
+      <path fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M50 12c8 0 12 10 10 20 8-7 20-6 23 2 3 9-6 15-16 17 9 4 14 15 8 21-6 7-17 3-22-5-1 10-7 19-15 18-9-2-9-13-4-21-9 5-21 4-23-4-2-9 8-14 18-15-9-5-13-15-7-21 6-6 16-2 21 6-1-10 0-18 7-18z"/>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 120 110">
+      <path d="M18 40 L22 6 L48 26 Z M102 40 L98 6 L72 26 Z" fill="currentColor"/>
+      <path d="M24 34 L26 16 L40 28 Z M96 34 L94 16 L80 28 Z" fill="#F6C9C9"/>
+      <ellipse cx="60" cy="62" rx="50" ry="42" fill="currentColor"/>
+      <path d="M52 26 q-2 10 0 14 M60 24 q0 10 0 16 M68 26 q2 10 0 14" stroke="rgba(0,0,0,.18)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="62" r="5" fill="#6B4E45"/><circle cx="80" cy="62" r="5" fill="#6B4E45"/>
+      <ellipse cx="30" cy="74" rx="8" ry="5" fill="#F3A5A0" opacity=".7"/><ellipse cx="90" cy="74" rx="8" ry="5" fill="#F3A5A0" opacity=".7"/>
+      <path d="M55 70 q5 4 10 0 M60 72 v4 q-4 5 -8 2 M60 76 q4 5 8 2" stroke="#6B4E45" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="rainbow" viewBox="0 0 200 110">
+      <g fill="none" stroke-width="13">
+        <path d="M10 108 a90 90 0 0 1 180 0" stroke="#F3CFCF"/>
+        <path d="M24 108 a76 76 0 0 1 152 0" stroke="#DD6C50"/>
+        <path d="M38 108 a62 62 0 0 1 124 0" stroke="#A9BDBB"/>
+        <path d="M52 108 a48 48 0 0 1 96 0" stroke="#F8E08A"/>
+        <path d="M66 108 a34 34 0 0 1 68 0" stroke="#F3CFCF"/>
+      </g>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.8 6.6 4.8c2.2 0 3.8 1.3 5.4 3.2 1.6-1.9 3.2-3.2 5.4-3.2 3.6 0 5.7 3.6 4.2 7C19.5 16.4 12 21 12 21z"/></symbol>
+    <symbol id="star" viewBox="0 0 100 100"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" stroke-linejoin="round"/></symbol>
+    <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="spkOff" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="deco" aria-hidden="true">
+  <svg class="d-cat1" viewBox="0 0 120 110"><use href="#cat"/></svg>
+  <svg class="d-cat2" viewBox="0 0 120 110"><use href="#cat"/></svg>
+  <svg class="d-rain1" viewBox="0 0 200 110"><use href="#rainbow"/></svg>
+  <svg class="d-rain2" viewBox="0 0 200 110"><use href="#rainbow"/></svg>
+  <svg class="d-bunt" viewBox="0 0 300 70">
+    <path d="M5 6 Q150 30 295 6" stroke="#8C7B72" stroke-width="2.5" fill="none"/>
+    <g fill="#F2A57E" stroke="#8C7B72" stroke-width="1.6">
+      <use href="#heart" x="22" y="12" width="26" height="26"/><use href="#heart" x="58" y="20" width="26" height="26"/>
+      <use href="#heart" x="95" y="25" width="26" height="26"/><use href="#heart" x="135" y="27" width="26" height="26"/>
+      <use href="#heart" x="175" y="25" width="26" height="26"/><use href="#heart" x="213" y="20" width="26" height="26"/>
+      <use href="#heart" x="250" y="12" width="26" height="26"/>
+    </g>
+  </svg>
+  <svg class="d-f1" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f2" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f3" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f4" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f5" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f6" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f7" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f8" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-f9" viewBox="0 0 100 100"><use href="#flower"/></svg>
+  <svg class="d-o1" viewBox="0 0 100 100"><use href="#flowerLine"/></svg>
+  <svg class="d-o2" viewBox="0 0 100 100"><use href="#flowerLine"/></svg>
+  <svg class="d-o3" viewBox="0 0 100 100"><use href="#flowerLine"/></svg>
+  <svg class="d-bean1" viewBox="0 0 100 60"><ellipse cx="26" cy="34" rx="18" ry="24" fill="#E3A57E" transform="rotate(-20 26 34)"/><ellipse cx="66" cy="38" rx="16" ry="20" fill="#F9CDB0" transform="rotate(30 66 38)"/><circle cx="62" cy="10" r="7" fill="#F2A57E"/></svg>
+  <svg class="d-bean2" viewBox="0 0 60 100"><ellipse cx="30" cy="24" rx="20" ry="15" fill="#E3A57E" transform="rotate(-25 30 24)"/><ellipse cx="26" cy="74" rx="14" ry="20" fill="#F9CDB0"/><circle cx="48" cy="50" r="7" fill="#F2A57E"/></svg>
+  <svg class="d-bean3" viewBox="0 0 100 60"><ellipse cx="24" cy="36" rx="16" ry="14" fill="#F9CDB0"/><ellipse cx="66" cy="22" rx="20" ry="13" fill="#E3A57E" transform="rotate(-10 66 22)"/><circle cx="58" cy="48" r="8" fill="#F2A57E"/></svg>
+  <svg class="d-env" viewBox="0 0 130 90"><rect x="4" y="10" width="122" height="78" rx="8" fill="#F7A3A0" stroke="#E57F7B" stroke-width="3"/><path d="M6 14 L65 54 L124 14" fill="none" stroke="#E57F7B" stroke-width="3"/><use href="#heart" x="52" y="40" width="26" height="26" fill="#fff"/></svg>
+  <svg class="d-phone" viewBox="0 0 70 130"><rect x="4" y="4" width="62" height="122" rx="14" fill="#F8E58E" stroke="#F2A15E" stroke-width="5"/><rect x="24" y="12" width="22" height="5" rx="2.5" fill="#F2A15E"/><text x="35" y="74" text-anchor="middle" font-size="16" font-family="sans-serif" fill="#A9BDBB" transform="rotate(-70 35 70)">Hello</text></svg>
+  <svg class="d-drink" viewBox="0 0 100 120"><rect x="44" y="0" width="8" height="70" rx="3" fill="#F3CFCF" transform="rotate(-12 48 35)"/><path d="M14 46 h70 l-8 70 h-54 z" fill="#F8E58E" stroke="#8C7B72" stroke-width="2.5"/><rect x="10" y="40" width="78" height="10" rx="4" fill="#A9BDBB"/><path d="M22 80 q26 12 54 0" stroke="#8C7B72" stroke-width="2.5" fill="none"/><path d="M84 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="none" stroke="#8C7B72" stroke-width="2"/></svg>
+</div>
+
+<main class="app">
+  <!-- ================= 首頁 ================= -->
+  <section class="screen active" id="screen-home" aria-labelledby="title">
+    <div class="topbar">
+      <a class="pill-btn" href="../../">← 返回合集首頁</a>
+      <button class="pill-btn icon-btn mute-btn" aria-label="靜音開關"><svg><use href="#spk"/></svg></button>
+    </div>
+
+    <div class="card hero">
+      <span class="tag">小一・20 以內加減</span>
+      <h1 id="title">十格陣合十與加減</h1>
+      <p>拖拉圓球放進十格陣，一起數一數、合個十！</p>
+      <div class="legend">
+        <span><i class="mini-dot dA"></i>橙色：原本有的</span>
+        <span><i class="mini-dot dB"></i>藍色：可以移動的</span>
+      </div>
+    </div>
+
+    <div class="section-title">選擇模式</div>
+    <div class="mode-switch" role="group" aria-label="遊戲模式">
+      <button class="mode-btn" data-mode="relax" aria-pressed="true">🌼 輕鬆練習<small>不限時，慢慢想</small></button>
+      <button class="mode-btn" data-mode="timed" aria-pressed="false">⏱️ 計時挑戰<small>看看用了多少時間</small></button>
+    </div>
+
+    <div class="section-title">選擇關卡（每回合 10 題）</div>
+    <div class="levels">
+      <button class="level-card lv1" data-level="1">
+        <span class="lv">關卡 1</span>
+        <div class="txt"><h3>10 以內加減</h3><p>放入藍球做加法，拿走橙球做減法，再選出答案。</p></div>
+        <div class="preview-frame"><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="best" data-best="1"></div>
+      </button>
+      <button class="level-card lv2" data-level="2">
+        <span class="lv">關卡 2</span>
+        <div class="txt"><h3>合十小幫手</h3><p>放入藍球補滿十格陣，再點選放了幾顆，練習合十！</p></div>
+        <div class="preview-frame"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></div>
+        <div class="best" data-best="2"></div>
+      </button>
+      <button class="level-card lv3" data-level="3">
+        <span class="lv">關卡 3</span>
+        <div class="txt"><h3>20 以內合十加法</h3><p>把第二個十格陣的藍球搬去第一個先合十，再算出總數。</p></div>
+        <div class="pf-wrap">
+          <div class="preview-frame"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="b"></i></div>
+          <div class="preview-frame"><i class="b"></i><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="best" data-best="3"></div>
+      </button>
+    </div>
+    <p class="hint-foot">小貼士：可以「按住拖拉」圓球，也可以直接「點一下」空格或圓球操作。</p>
+  </section>
+
+  <!-- ================= 遊戲 ================= -->
+  <section class="screen" id="screen-game">
+    <div class="topbar g-top">
+      <button class="pill-btn" id="btn-levels">← 選關卡</button>
+      <div class="g-title"><span id="g-level-name">關卡 1</span><small id="g-qnum">第 1 / 10 題</small></div>
+      <div class="g-right">
+        <span class="timer" id="timer">⏱️ <span id="timer-text">00:00</span></span>
+        <button class="pill-btn icon-btn mute-btn" aria-label="靜音開關"><svg><use href="#spk"/></svg></button>
+      </div>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <div class="card play">
+      <div class="equation" id="equation" aria-live="polite"></div>
+      <div class="instr" id="instr"></div>
+
+      <div class="board">
+        <div class="frames" id="frames"></div>
+        <div class="tray" id="tray"></div>
+        <div class="numpad" id="numpad" role="group" aria-label="數字鍵盤 1 至 9"></div>
+      </div>
+
+      <div class="split" id="split"></div>
+      <div class="choose-q" id="choose-q">答案是多少？點一下正確的數字：</div>
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback">
+        <svg class="mascot" viewBox="0 0 120 110"><use href="#cat"/></svg>
+        <div class="bubble" id="bubble">一起來試試吧！</div>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="big-btn btn-soft" id="btn-reset">↺ 重擺</button>
+        <button class="big-btn btn-main" id="btn-submit">✓ 送出</button>
+        <button class="big-btn btn-go hidden" id="btn-next">下一題 ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 結算 ================= -->
+  <section class="screen" id="screen-result">
+    <div class="card result">
+      <h2 id="r-title">完成啦！</h2>
+      <div class="stars" id="r-stars"></div>
+      <p class="msg" id="r-msg"></p>
+      <div class="stats" id="r-stats"></div>
+      <div class="controls" style="margin-top:10px">
+        <button class="big-btn btn-main" id="btn-again">↻ 再玩一次</button>
+        <button class="big-btn btn-soft" id="btn-choose">選其他關卡</button>
+        <a class="big-btn btn-soft" href="../../">🏠 返回合集首頁</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ghost dB" id="ghost"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- 工具 ----------
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------- 音效（Web Audio API） ----------
+  let muted = store.get("tfm-muted", false);
+  let actx = null;
+  function ac() {
+    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur, opt = {}) {
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + (opt.delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = opt.type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t0 + dur);
+    const v = opt.vol || 0.12;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const sfx = {
+    pick() { tone(520, 0.08, { to: 640, vol: 0.06 }); },
+    place() { tone(620, 0.12, { to: 900, vol: 0.12 }); },
+    remove() { tone(560, 0.14, { to: 340, vol: 0.1, type: "triangle" }); },
+    nope() { tone(300, 0.16, { vol: 0.07, type: "triangle" }); },
+    soft() { tone(440, 0.18, { vol: 0.08, type: "triangle" }); tone(370, 0.24, { vol: 0.07, type: "triangle", delay: 0.16 }); },
+    good() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { vol: 0.1, delay: i * 0.09 })); },
+    step() { tone(660, 0.12, { vol: 0.09 }); tone(880, 0.16, { vol: 0.09, delay: 0.1 }); },
+    finish() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, 0.26, { vol: 0.1, delay: i * 0.13 })); },
+    star(i) { tone(700 + i * 160, 0.2, { vol: 0.1 }); }
+  };
+  function renderMute() {
+    $$(".mute-btn").forEach((b) => {
+      b.querySelector("use").setAttribute("href", muted ? "#spkOff" : "#spk");
+      b.setAttribute("aria-pressed", String(muted));
+      b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+    });
+  }
+  $$(".mute-btn").forEach((b) => b.addEventListener("click", () => {
+    muted = !muted; store.set("tfm-muted", muted); renderMute(); if (!muted) sfx.place();
+  }));
+  renderMute();
+
+  // ---------- 狀態 ----------
+  const LEVELS = {
+    1: { name: "關卡 1・10 以內加減" },
+    2: { name: "關卡 2・合十小幫手" },
+    3: { name: "關卡 3・20 以內合十加法" }
+  };
+  const S = {
+    mode: store.get("tfm-mode", "relax"),
+    level: 1, qs: [], qi: 0, q: null,
+    cells: [], phase: "place", firstTry: true, results: [],
+    startTime: 0, timerId: null, elapsed: 0
+  };
+
+  // ---------- 題目產生（保證合法：無負數、總和 ≤ 20） ----------
+  function genQuestions(level) {
+    const qs = [];
+    if (level === 1) {
+      const seen = new Set();
+      const make = (kind) => {
+        let q, key, g = 0;
+        do {
+          if (kind === "add") { const a = rand(1, 8); const b = rand(1, 10 - a); q = { type: "add", a, b, ans: a + b }; }
+          else { const a = rand(3, 10); const b = rand(1, a - 1); q = { type: "sub", a, b, ans: a - b }; }
+          key = q.type + q.a + "_" + q.b;
+        } while (seen.has(key) && ++g < 60);
+        seen.add(key); return q;
+      };
+      for (let i = 0; i < 5; i++) { qs.push(make("add")); qs.push(make("sub")); }
+      shuffle(qs);
+    } else if (level === 2) {
+      const order = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      let extra; do { extra = rand(1, 9); } while (extra === order[8]);
+      order.push(extra);
+      order.forEach((a) => qs.push({ type: "make10", a, b: 10 - a, ans: 10 - a }));
+    } else {
+      const pool = [];
+      for (let a = 5; a <= 9; a++) for (let b = 11 - a; b <= 9; b++) pool.push({ type: "add20", a, b, ans: a + b });
+      shuffle(pool);
+      qs.push(...pool.slice(0, 10));
+    }
+    return qs;
+  }
+
+  function makeChoices(ans, max) {
+    const cands = shuffle([ans - 1, ans + 1, ans - 2, ans + 2].filter((v) => v >= 0 && v <= max));
+    const set = [ans];
+    for (const c of cands) { if (set.length >= 3) break; if (!set.includes(c)) set.push(c); }
+    return shuffle(set);
+  }
+
+  // ---------- 畫面切換 ----------
+  function show(id) {
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  // ---------- 首頁 ----------
+  function renderHome() {
+    $$(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
+    const best = store.get("tfm-best", {});
+    $$("[data-best]").forEach((el) => {
+      const b = best["L" + el.dataset.best];
+      const n = b ? b.stars : 0;
+      el.innerHTML = "最佳：" + [0, 1, 2].map((i) => `<span class="${i < n ? "" : "off"}">★</span>`).join("") +
+        (b && b.time ? `<small style="font-size:.85rem;color:var(--ink-soft);letter-spacing:0;margin-left:8px">⏱️ ${fmtTime(b.time)}</small>` : "");
+    });
+  }
+  $$(".mode-btn").forEach((b) => b.addEventListener("click", () => { S.mode = b.dataset.mode; store.set("tfm-mode", S.mode); renderHome(); sfx.pick(); }));
+  $$(".level-card").forEach((b) => b.addEventListener("click", () => { ac(); startRound(Number(b.dataset.level)); }));
+
+  // ---------- 回合 ----------
+  function startRound(level) {
+    S.level = level; S.qs = genQuestions(level); S.qi = 0; S.results = [];
+    $("#g-level-name").textContent = LEVELS[level].name;
+    stopTimer();
+    $("#timer").classList.toggle("show", S.mode === "timed");
+    if (S.mode === "timed") {
+      S.startTime = performance.now(); $("#timer-text").textContent = "00:00";
+      S.timerId = setInterval(() => { $("#timer-text").textContent = fmtTime(performance.now() - S.startTime); }, 250);
+    }
+    show("screen-game");
+    loadQuestion();
+  }
+  function stopTimer() { if (S.timerId) { clearInterval(S.timerId); S.timerId = null; } }
+
+  function renderProgress() {
+    const p = $("#progress");
+    p.innerHTML = "";
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement("i");
+      if (i < S.results.length) { el.className = S.results[i] ? "star" : "done"; el.textContent = S.results[i] ? "★" : "✓"; }
+      else if (i === S.qi) el.className = "cur";
+      p.appendChild(el);
+    }
+    $("#g-qnum").textContent = `第 ${S.qi + 1} / 10 題`;
+  }
+
+  function loadQuestion() {
+    const q = S.q = S.qs[S.qi];
+    S.phase = "place"; S.firstTry = true; S._toldFull = false; S.ansVal = null;
+    const nFrames = q.type === "add20" ? 2 : 1;
+    S.cells = [];
+    for (let f = 0; f < nFrames; f++) S.cells.push(new Array(10).fill("E"));
+    for (let i = 0; i < q.a; i++) S.cells[0][i] = "A";
+    if (q.type === "add20") {
+      for (let i = 0; i < q.b; i++) S.cells[1][i] = "B";
+    }
+
+    buildFrames(nFrames);
+    buildTray();
+    renderEquation();
+    const ins = $("#instr");
+    if (q.type === "make10") ins.innerHTML = `十格陣已有 <span class="cA">${q.a} 顆橙球</span>。把<span class="cB">藍球</span>放進空格合十，再點選你放了幾顆！`;
+    else if (q.type === "add") ins.innerHTML = `已有 <span class="cA">${q.a} 顆橙球</span>，再拖 <span class="cB">${q.b} 顆藍球</span>進十格陣。`;
+    else if (q.type === "sub") ins.innerHTML = `十格陣有 <span class="cA">${q.a} 顆橙球</span>，請拿走 <span class="cA">${q.b} 顆</span>（拖出去或點一下橙球）。`;
+    else ins.innerHTML = `第一個有 <span class="cA">${q.a} 顆橙球</span>，第二個有 <span class="cB">${q.b} 顆藍球</span>。把第二個的<span class="cB">藍球</span>拖去第一個<b>合成 10</b>！`;
+
+    $("#split").className = "split"; $("#split").innerHTML = "";
+    $("#choose-q").classList.remove("show");
+    $("#choices").classList.remove("show"); $("#choices").innerHTML = "";
+    $("#btn-reset").classList.remove("hidden");
+    $("#btn-submit").classList.remove("hidden");
+    $("#btn-next").classList.add("hidden");
+    const tips = {
+      make10: "先把空格填滿，再用數字鍵盤（1–9）點選你放了幾顆藍球！",
+      add: "按住藍色圓球拖進去，或直接點空格。",
+      sub: "點一下橙色圓球就可以拿走它。",
+      add20: "按住第二個十格陣的藍球拖去第一個（或點一下藍球／空格），先合成 10！"
+    };
+    say(tips[q.type], "info");
+    renderProgress();
+    renderCells();
+  }
+
+  // ---------- 十格陣 ----------
+  let cellEls = [];
+  function buildFrames(n) {
+    const wrap = $("#frames");
+    wrap.innerHTML = ""; wrap.classList.toggle("double", n === 2);
+    cellEls = [];
+    for (let f = 0; f < n; f++) {
+      const fw = document.createElement("div"); fw.className = "frame-wrap";
+      const lab = document.createElement("div"); lab.className = "frame-label"; lab.dataset.label = f;
+      const fr = document.createElement("div"); fr.className = "frame"; fr.dataset.frame = f;
+      fr.setAttribute("role", "group"); fr.setAttribute("aria-label", n === 2 ? `第 ${f + 1} 個十格陣` : "十格陣");
+      cellEls[f] = [];
+      for (let i = 0; i < 10; i++) {
+        const c = document.createElement("div"); c.className = "cell"; c.dataset.f = f; c.dataset.i = i;
+        const d = document.createElement("span"); d.className = "dot";
+        c.appendChild(d); fr.appendChild(c); cellEls[f].push(c);
+      }
+      if (n === 2) fw.appendChild(lab);
+      fw.appendChild(fr); wrap.appendChild(fw);
+    }
+  }
+  function selectAns(n) {
+    if (!S.q || S.q.type !== "make10" || S.phase !== "place") return;
+    S.ansVal = n;
+    if (n !== null) sfx.pick();
+    const pill = $("#ans-pill");
+    if (pill) pill.classList.remove("shake");
+    $$("#numpad .key").forEach((k) => k.classList.remove("wrong-try"));
+    renderAnsUI();
+  }
+  function renderAnsUI() {
+    if (!S.q || S.q.type !== "make10") return;
+    const valEl = $("#ans-val");
+    const pill = $("#ans-pill");
+    const pad = $("#numpad");
+    const box = $("#eq-box");
+    const ready = S.phase === "place" && count("E", 0) === 0;
+    if (valEl) {
+      valEl.textContent = S.phase === "done" ? String(S.q.ans) : (S.ansVal !== null ? String(S.ansVal) : "?");
+      valEl.classList.toggle("filled", S.phase === "place" && S.ansVal !== null);
+      valEl.classList.toggle("solved", S.phase === "done");
+    }
+    if (pill) pill.classList.toggle("ready", ready);
+    if (pad) {
+      pad.classList.toggle("ready", ready);
+      pad.classList.toggle("locked", S.phase !== "place");
+      $$("#numpad .key").forEach((k) => {
+        const kv = Number(k.dataset.val);
+        k.classList.toggle("selected", S.phase === "place" && S.ansVal === kv);
+        k.setAttribute("aria-pressed", String(S.ansVal === kv));
+      });
+    }
+    if (box && S.phase === "place") box.textContent = S.ansVal !== null ? String(S.ansVal) : "?";
+  }
+  function buildTray() {
+    const t = $("#tray");
+    const pad = $("#numpad");
+    pad.innerHTML = "";
+    pad.className = "numpad";
+    if (S.q.type === "sub") {
+      t.innerHTML = `<div class="takebox" id="takebox">
+          <svg viewBox="0 0 48 48"><path d="M8 18h32l-3 24H11z" fill="#F7B7AE" stroke="#D9684D" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 18h36" stroke="#D9684D" stroke-width="3" stroke-linecap="round"/><path d="M18 26v10M24 26v10M30 26v10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div>拿走盒<small>把圓球拖到這裡</small></div></div>
+        <span class="counter" id="counter"></span>`;
+    } else if (S.q.type === "add20") {
+      t.innerHTML = `<span class="counter" id="counter"></span>`;
+    } else if (S.q.type === "make10") {
+      t.innerHTML = `<div class="source" id="source" role="button" aria-label="藍色圓球，拖拉或點擊放入">
+          <span class="ball dB" aria-hidden="true"></span>
+          <div>按住拖拉<small>或點空格放入</small></div></div>
+        <div class="ans-pill" id="ans-pill">
+          <span>我放了</span>
+          <span class="ans-val" id="ans-val" aria-live="polite">?</span>
+          <span>顆藍球</span>
+        </div>`;
+      for (let n = 1; n <= 9; n++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "key";
+        b.dataset.val = n;
+        b.textContent = n;
+        b.setAttribute("aria-label", `選擇數字 ${n}`);
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => { ac(); selectAns(n); });
+        pad.appendChild(b);
+      }
+      pad.classList.add("show");
+    } else {
+      t.innerHTML = `<div class="source" id="source" role="button" aria-label="藍色圓球，拖拉或點擊放入">
+          <span class="ball dB" aria-hidden="true"></span>
+          <div>按住拖拉<small>或點空格放入</small></div></div>
+        <span class="counter" id="counter"></span>`;
+    }
+  }
+  const count = (st, f) => (f === undefined ? S.cells.flat() : S.cells[f]).filter((v) => v === st).length;
+  const firstEmpty = (f) => S.cells[f] ? S.cells[f].indexOf("E") : -1;
+  const lastOf = (f, st) => S.cells[f] ? S.cells[f].lastIndexOf(st) : -1;
+
+  function renderCells() {
+    const q = S.q;
+    S.cells.forEach((fr, f) => fr.forEach((st, i) => {
+      const el = cellEls[f][i];
+      el.classList.remove("E", "A", "B", "X", "removable", "movable");
+      el.classList.add(st);
+      if (st === "A" && q.type === "sub" && S.phase === "place") el.classList.add("removable");
+      if (st === "B" && S.phase === "place") el.classList.add("movable");
+      let label = st === "A" ? "橙色圓球" : st === "X" ? "已拿走" : st === "E" ? "空格" :
+        (q.type === "add20" ? (f === 1 ? "藍色圓球（拖去或點一下搬到第一個）" : "藍色圓球（點一下搬回第二個）") : "藍色圓球（點一下收回）");
+      el.setAttribute("aria-label", label);
+    }));
+    $$(".frame").forEach((fr) => fr.classList.toggle("locked", S.phase !== "place"));
+    // 計數
+    const ctr = $("#counter");
+    if (ctr) {
+      if (q.type === "sub") ctr.innerHTML = `已拿走 <b>${count("X")}</b> 顆`;
+      else if (q.type === "add20") ctr.innerHTML = `已搬 <b style="color:var(--dotB)">${count("B", 0)}</b> 顆藍球到第一個・第二個剩 <b style="color:var(--dotB)">${count("B", 1)}</b> 顆`;
+      else ctr.innerHTML = `已放 <b style="color:var(--dotB)">${count("B")}</b> 顆藍球`;
+    }
+    if (q.type === "add20") {
+      $$(".frame-label").forEach((l) => {
+        const f = Number(l.dataset.label);
+        const filled = 10 - count("E", f);
+        l.textContent = f === 0 ? (filled === 10 ? "第一個：10 / 10 ✓" : `第一個：${filled} / 10`) : `第二個：${filled} 顆`;
+        l.classList.toggle("full", f === 0 && filled === 10);
+      });
+    }
+    if (q.type === "make10") renderAnsUI();
+  }
+
+  function renderEquation() {
+    const q = S.q, e = $("#equation");
+    if (q.type === "make10") e.innerHTML = `<span class="n a">${q.a}</span><span class="op">+</span><span class="box b" id="eq-box">?</span><span class="op">=</span><span class="n">10</span>`;
+    else if (q.type === "sub") e.innerHTML = `<span class="n a">${q.a}</span><span class="op">−</span><span class="n x">${q.b}</span><span class="op">=</span><span class="box" id="eq-box">?</span>`;
+    else e.innerHTML = `<span class="n a">${q.a}</span><span class="op">+</span><span class="n b">${q.b}</span><span class="op">=</span><span class="box" id="eq-box">?</span>`;
+  }
+
+  function hintCells(pred) {
+    S.cells.forEach((fr, f) => fr.forEach((st, i) => {
+      if (pred(st, f, i)) { const el = cellEls[f][i]; el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint"); }
+    }));
+  }
+  function flashCells(pred) {
+    S.cells.forEach((fr, f) => fr.forEach((st, i) => {
+      if (pred(st, f, i)) { const el = cellEls[f][i]; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    }));
+  }
+
+  function say(msg, mood) {
+    const fb = $("#feedback");
+    fb.className = "feedback " + (mood || "info");
+    $("#bubble").innerHTML = msg;
+    void fb.offsetWidth; fb.classList.add("show");
+  }
+
+  // ---------- 放入 / 拿走 規則 ----------
+  function canPlace(f) {
+    if (S.phase !== "place" || S.q.type === "sub") return false;
+    return true;
+  }
+  function placeAt(f, i) {
+    if (S.cells[f][i] !== "E") return false;
+    if (!canPlace(f)) return false;
+    S.cells[f][i] = "B"; sfx.place(); renderCells(); afterChange(); return true;
+  }
+  function placeAuto() {
+    for (let f = 0; f < S.cells.length; f++) {
+      const i = firstEmpty(f);
+      if (i !== -1) return placeAt(f, i);
+    }
+    sfx.nope(); say("十格陣已經滿了！可以按「送出」看看。", "warn"); return false;
+  }
+  function nearestEmpty(f, x, y) {
+    let best = -1, bd = Infinity;
+    S.cells[f].forEach((st, i) => {
+      if (st !== "E") return;
+      const r = cellEls[f][i].getBoundingClientRect();
+      const d = (r.left + r.width / 2 - x) ** 2 + (r.top + r.height / 2 - y) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  function afterChange() {
+    // 輕鬆提示：關卡 3 第一個十格陣剛填滿
+    if (S.q.type === "add20" && firstEmpty(0) === -1 && !S._toldFull) {
+      S._toldFull = true; sfx.step();
+      say("太棒了！第一個十格陣合滿 10 了！現在按「送出」確認吧。", "good");
+    }
+    if (S.q.type === "make10" && firstEmpty(0) === -1) say("十格陣滿了！數一數你放了幾顆藍球，點一下數字（1–9）再按「送出」吧。", "info");
+  }
+
+  // ---------- 拖拉（Pointer Events） ----------
+  const ghost = $("#ghost");
+  let drag = null, rafPending = false, lastHover = null;
+
+  function setGhostColor(kind) { ghost.className = "ghost " + (kind === "A" ? "dA" : "dB"); }
+  function moveGhost(x, y) {
+    const r = ghost.offsetWidth / 2;
+    ghost.style.transform = `translate(${x - r}px, ${y - r}px) scale(1.12)`;
+  }
+  function hitTest(x, y) {
+    const el = document.elementFromPoint(x, y);
+    if (!el) return {};
+    return { cell: el.closest(".cell"), frame: el.closest(".frame"), take: el.closest(".takebox") };
+  }
+  function clearHover() {
+    if (lastHover) { lastHover.classList.remove("over", "drop-ok"); lastHover = null; }
+    $$(".frame.drop-ok").forEach((f) => f.classList.remove("drop-ok"));
+  }
+  function updateHover() {
+    rafPending = false;
+    if (!drag || !drag.moved) return;
+    moveGhost(drag.x, drag.y);
+    const h = hitTest(drag.x, drag.y);
+    clearHover();
+    if (drag.kind === "takeA") {
+      if (h.take) { lastHover = h.take; h.take.classList.add("over"); }
+    } else if (h.frame) {
+      h.frame.classList.add("drop-ok");
+      if (h.cell && S.cells[h.cell.dataset.f][h.cell.dataset.i] === "E") { lastHover = h.cell; h.cell.classList.add("over"); }
+    }
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (drag || !$("#screen-game").classList.contains("active")) return;
+    if (e.button !== undefined && e.button > 0) return;
+    const src = e.target.closest("#source");
+    const cell = e.target.closest(".cell");
+    if (!src && !cell) return;
+    e.preventDefault();
+    ac();
+    if (S.phase !== "place") return;
+    let kind = null, from = null;
+    if (src) kind = "new";
+    else {
+      from = { f: Number(cell.dataset.f), i: Number(cell.dataset.i) };
+      const st = S.cells[from.f][from.i];
+      if (st === "B") kind = "moveB";
+      else if (st === "A" && S.q.type === "sub") kind = "takeA";
+      else if (st === "X") kind = "restoreX";
+      else if (st === "E") kind = "tapEmpty";
+      else kind = "fixedA";
+    }
+    drag = { id: e.pointerId, kind, from, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false };
+    try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.hasPointerCapture(e.pointerId) && e.target.releasePointerCapture(e.pointerId); } catch (_) {}
+  }, { passive: false });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag.moved) {
+      const dist = Math.hypot(drag.x - drag.sx, drag.y - drag.sy);
+      if (dist < 8) return;
+      if (!["new", "moveB", "takeA"].includes(drag.kind)) return;
+      drag.moved = true;
+      setGhostColor(drag.kind === "takeA" ? "A" : "B");
+      ghost.classList.add("show");
+      sfx.pick();
+      if (drag.from) cellEls[drag.from.f][drag.from.i].classList.add("lifting");
+    }
+    if (!rafPending) { rafPending = true; requestAnimationFrame(updateHover); }
+  }, { passive: false });
+
+  function endDrag(e, cancelled) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    ghost.classList.remove("show");
+    clearHover();
+    if (d.from) cellEls[d.from.f][d.from.i].classList.remove("lifting");
+    if (cancelled || S.phase !== "place") return;
+
+    const isAdd20 = S.q.type === "add20";
+
+    if (!d.moved) {
+      // ---- 點擊備援 ----
+      if (d.kind === "new") placeAuto();
+      else if (d.kind === "tapEmpty") {
+        if (S.q.type === "sub") { say("減法要把<b>橙色圓球</b>拿走喔！點一下橙色圓球試試。", "info"); return; }
+        if (isAdd20) {
+          if (d.from.f === 0) {
+            const srcI = lastOf(1, "B");
+            if (srcI !== -1) {
+              S.cells[1][srcI] = "E"; S.cells[0][d.from.i] = "B";
+              sfx.place(); renderCells(); afterChange();
+            }
+          } else {
+            const srcI = lastOf(0, "B");
+            if (srcI !== -1) {
+              S.cells[0][srcI] = "E"; S.cells[1][d.from.i] = "B";
+              S._toldFull = false; sfx.remove(); renderCells();
+            } else {
+              say("把第二個十格陣的<b>藍球</b>拖去第一個，合成 10 吧！", "info");
+            }
+          }
+          return;
+        }
+        placeAt(d.from.f, d.from.i);
+      }
+      else if (d.kind === "moveB") {
+        if (isAdd20) {
+          if (d.from.f === 1) {
+            const dstI = firstEmpty(0);
+            if (dstI !== -1) {
+              S.cells[1][d.from.i] = "E"; S.cells[0][dstI] = "B";
+              sfx.place(); renderCells(); afterChange();
+            } else {
+              sfx.nope(); say("第一個十格陣已經合滿 10 顆了！可以按「送出」確認喔。", "good");
+            }
+          } else {
+            const dstI = firstEmpty(1);
+            if (dstI !== -1) {
+              S.cells[0][d.from.i] = "E"; S.cells[1][dstI] = "B";
+              S._toldFull = false; sfx.remove(); renderCells();
+            }
+          }
+          return;
+        }
+        S.cells[d.from.f][d.from.i] = "E"; sfx.remove(); S._toldFull = false; renderCells();
+      }
+      else if (d.kind === "takeA") { S.cells[d.from.f][d.from.i] = "X"; sfx.remove(); renderCells(); }
+      else if (d.kind === "restoreX") { S.cells[d.from.f][d.from.i] = "A"; sfx.place(); renderCells(); }
+      else if (d.kind === "fixedA") {
+        sfx.nope();
+        say(isAdd20 ? "橙色球是原本有的，不用移動喔！請把第二個十格陣的藍球搬到第一個。" : "橙色球是原本有的，不用移動喔！請放藍色球到空格。", "info");
+        flashCells((st, f, i) => f === d.from.f && i === d.from.i);
+      }
+      return;
+    }
+
+    // ---- 拖放 ----
+    const h = hitTest(d.x, d.y);
+    if (d.kind === "takeA") {
+      if (!h.frame) { S.cells[d.from.f][d.from.i] = "X"; sfx.remove(); renderCells(); }
+      return;
+    }
+    if (d.kind === "new" || d.kind === "moveB") {
+      if (!h.frame) {
+        // 第三關藍球總數固定，拖到十格陣外時彈回原位不刪除
+        if (d.kind === "moveB" && !isAdd20) { S.cells[d.from.f][d.from.i] = "E"; sfx.remove(); S._toldFull = false; renderCells(); }
+        return;
+      }
+      const f = Number(h.frame.dataset.frame);
+      let i = h.cell ? Number(h.cell.dataset.i) : -1;
+      if (d.kind === "moveB" && f === d.from.f && i === d.from.i) return;
+      if (i === -1 || S.cells[f][i] !== "E") i = nearestEmpty(f, d.x, d.y);
+      if (i === -1) {
+        sfx.nope();
+        say(isAdd20 && f === 0 ? "第一個十格陣已經合滿 10 顆了！可以按「送出」確認喔。" : "這個十格陣已經滿了！", isAdd20 && f === 0 ? "good" : "warn");
+        return;
+      }
+      if (!canPlace(f)) return;
+      if (d.kind === "moveB") S.cells[d.from.f][d.from.i] = "E";
+      S.cells[f][i] = "B";
+      if (isAdd20 && d.from && d.from.f === 0 && f === 1) { S._toldFull = false; sfx.remove(); }
+      else sfx.place();
+      renderCells(); afterChange();
+    }
+  }
+  window.addEventListener("pointerup", (e) => endDrag(e, false));
+  window.addEventListener("pointercancel", (e) => endDrag(e, true));
+  // 防止拖拉時頁面捲動（iOS）
+  document.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", (e) => { if (e.target.closest(".frame, #source")) e.preventDefault(); });
+
+  // ---------- 送出 / 檢查 ----------
+  function markWrong() { S.firstTry = false; sfx.soft(); }
+
+  $("#btn-submit").addEventListener("click", () => {
+    if (S.phase !== "place") return;
+    const q = S.q;
+    const nB = count("B"), nX = count("X");
+    if (q.type === "make10") {
+      const empties = count("E", 0);
+      if (empties > 0) {
+        markWrong();
+        say(`差一點點！十格陣還有 <b>${empties}</b> 個空格，先用藍球把空格填滿吧。`, "warn");
+        hintCells((st) => st === "E");
+        return;
+      }
+      const pill = $("#ans-pill");
+      if (S.ansVal === null) {
+        sfx.nope();
+        if (pill) { pill.classList.remove("shake"); void pill.offsetWidth; pill.classList.add("shake"); }
+        say("十格陣填滿了！數一數你放了幾顆藍球，點一下數字鍵盤（1–9）再按「送出」喔！", "warn");
+        return;
+      }
+      if (S.ansVal !== q.ans) {
+        markWrong();
+        if (pill) { pill.classList.remove("shake"); void pill.offsetWidth; pill.classList.add("shake"); }
+        const wrongKey = $(`#numpad .key[data-val="${S.ansVal}"]`);
+        if (wrongKey) { wrongKey.classList.remove("wrong-try"); void wrongKey.offsetWidth; wrongKey.classList.add("wrong-try"); }
+        say("再數一數你放進去的<b>藍球</b>（有白色小愛心的），重新點選正確的數字吧！", "warn");
+        flashCells((st) => st === "B");
+        return;
+      }
+      const rightKey = $(`#numpad .key[data-val="${q.ans}"]`);
+      if (rightKey) rightKey.classList.add("right");
+      return solved(`${q.a} + ${q.ans} = 10，你成功合十了！`);
+    }
+    if (q.type === "add") {
+      if (nB === q.b) return toChoose();
+      markWrong();
+      if (nB < q.b) { say(`現在有 <b>${nB}</b> 顆藍球，題目要 <b>${q.b}</b> 顆，再放多一點吧！`, "warn"); hintCells((st) => st === "E"); }
+      else { say(`藍球放多了：現在有 <b>${nB}</b> 顆，題目要 <b>${q.b}</b> 顆。點一下藍球可以收回。`, "warn"); flashCells((st) => st === "B"); }
+      return;
+    }
+    if (q.type === "sub") {
+      if (nX === q.b) return toChoose();
+      markWrong();
+      if (nX < q.b) { say(`現在拿走了 <b>${nX}</b> 顆，題目要拿走 <b>${q.b}</b> 顆，再拿走一些吧！`, "warn"); flashCells((st) => st === "A"); }
+      else { say(`拿走太多了：拿走了 <b>${nX}</b> 顆，題目只要 <b>${q.b}</b> 顆。點一下 ✕ 可以放回去。`, "warn"); flashCells((st) => st === "X"); }
+      return;
+    }
+    // add20：檢查第一個十格陣是否已合滿 10
+    const empties = count("E", 0);
+    if (empties === 0) return toChoose();
+    markWrong();
+    say(`第一個十格陣還有 <b>${empties}</b> 個空格，把第二個的藍球搬過去合成 10 吧！`, "warn");
+    hintCells((st, f) => f === 0 && st === "E");
+    flashCells((st, f) => f === 1 && st === "B");
+  });
+
+  $("#btn-reset").addEventListener("click", () => {
+    if (S.phase !== "place") return;
+    if (S.q.type === "add20") {
+      S.cells[0] = new Array(10).fill("E");
+      S.cells[1] = new Array(10).fill("E");
+      for (let i = 0; i < S.q.a; i++) S.cells[0][i] = "A";
+      for (let i = 0; i < S.q.b; i++) S.cells[1][i] = "B";
+    } else {
+      // 只清空學生自己放的藍球／還原被拿走的球
+      S.cells = S.cells.map((fr) => fr.map((st) => (st === "B" ? "E" : st === "X" ? "A" : st)));
+    }
+    S.ansVal = null;
+    S._toldFull = false;
+    sfx.remove(); renderCells();
+    say("已重擺，再試一次吧！", "info");
+  });
+
+  // 電腦實體鍵盤亦支援「合十小幫手」直接按 1–9 / Backspace / Enter
+  window.addEventListener("keydown", (e) => {
+    if (!$("#screen-game").classList.contains("active")) return;
+    if (!S.q || S.q.type !== "make10" || S.phase !== "place") return;
+    if (e.key >= "1" && e.key <= "9") {
+      e.preventDefault(); ac(); selectAns(Number(e.key));
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault(); selectAns(null);
+    } else if (e.key === "Enter") {
+      e.preventDefault(); $("#btn-submit").click();
+    }
+  });
+
+  function toChoose() {
+    const q = S.q;
+    S.phase = "choose"; sfx.step(); renderCells();
+    $("#btn-reset").classList.add("hidden");
+    $("#btn-submit").classList.add("hidden");
+    if (q.type === "add20") {
+      const fill = 10 - q.a, rest = q.b - fill;
+      const sp = $("#split");
+      sp.innerHTML = `<span class="cA">${q.a}</span> + <span class="cB">${fill}</span> = 10，10 再加 <span class="cB">${rest}</span>`;
+      sp.classList.add("show");
+      say("擺得很好！先合成 10，再加剩下的。答案是多少？", "good");
+    } else if (q.type === "add") {
+      say("擺得很好！數一數十格陣裡一共有多少顆圓球？", "good");
+    } else {
+      say("拿走得對！數一數還<b>剩下</b>多少顆橙球？", "good");
+    }
+    $("#choose-q").classList.add("show");
+    const ch = $("#choices"); ch.innerHTML = "";
+    makeChoices(q.ans, 20).forEach((v) => {
+      const b = document.createElement("button");
+      b.className = "choice"; b.textContent = v;
+      b.addEventListener("click", () => {
+        if (S.phase !== "choose") return;
+        if (v === q.ans) {
+          b.classList.add("right");
+          const sym = q.type === "sub" ? "−" : "+";
+          solved(`答對了！${q.a} ${sym} ${q.b} = ${q.ans}`);
+        } else {
+          b.classList.add("wrong"); markWrong();
+          if (q.type === "sub") { say("再數一數還留在十格陣裡的<b>橙球</b>（不計 ✕）。", "warn"); flashCells((st) => st === "A"); }
+          else if (q.type === "add20") { say("提示：第一個十格陣是 10，再數一數第二個有幾顆，加起來。", "warn"); flashCells((st, f) => f === 1 && st === "B"); }
+          else { say("再數一數橙球和藍球，一共有幾顆？", "warn"); flashCells((st) => st !== "E"); }
+        }
+      });
+      ch.appendChild(b);
+    });
+    ch.classList.add("show");
+  }
+
+  const praise = ["太棒了！", "好厲害！", "做得好！", "你真聰明！", "非常好！"];
+  function solved(text) {
+    const q = S.q;
+    S.phase = "done"; renderCells();
+    sfx.good();
+    const box = $("#eq-box");
+    box.textContent = q.ans; box.classList.add("solved");
+    $("#btn-reset").classList.add("hidden");
+    $("#btn-submit").classList.add("hidden");
+    $("#choose-q").classList.remove("show");
+    const nb = $("#btn-next");
+    nb.textContent = S.qi === 9 ? "看結果 ★" : "下一題 ➜";
+    nb.classList.remove("hidden");
+    say(`${praise[rand(0, praise.length - 1)]} ${text}`, "good");
+    S.results.push(S.firstTry);
+    renderProgress();
+    // 在進度列標記當前題目
+    const marks = $("#progress").children; if (marks[S.qi]) marks[S.qi].classList.remove("cur");
+    petals(6);
+    nb.focus({ preventScroll: true });
+  }
+
+  $("#btn-next").addEventListener("click", () => {
+    if (S.qi >= 9) return finishRound();
+    S.qi++; S._toldFull = false; loadQuestion();
+  });
+  $("#btn-levels").addEventListener("click", () => { stopTimer(); renderHome(); show("screen-home"); });
+
+  // ---------- 結算 ----------
+  function finishRound() {
+    stopTimer();
+    const time = S.mode === "timed" ? performance.now() - S.startTime : 0;
+    const right = S.results.filter(Boolean).length;
+    const stars = right >= 9 ? 3 : right >= 6 ? 2 : 1;
+    const best = store.get("tfm-best", {});
+    const key = "L" + S.level;
+    const prev = best[key] || { stars: 0, time: 0 };
+    let newStar = false, newTime = false;
+    if (stars > prev.stars) { prev.stars = stars; newStar = true; }
+    if (time && (!prev.time || time < prev.time)) { prev.time = Math.round(time); newTime = true; }
+    best[key] = prev; store.set("tfm-best", best);
+
+    $("#r-title").textContent = LEVELS[S.level].name.split("・")[1] + " 完成啦！";
+    const msgs = { 3: "太棒了！你是數學小達人！", 2: "做得很好！多練習會更厲害！", 1: "你很努力！我們再玩一次吧！" };
+    $("#r-msg").textContent = msgs[stars];
+    const st = $("#r-stars"); st.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      st.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100"><use href="#star" fill="${i < stars ? "#F2C94C" : "#EFE6DF"}" stroke="${i < stars ? "#E0A92E" : "#E2D6CD"}" stroke-width="5"/></svg>`);
+    }
+    let html = `<div class="stat">一次答對<b>${right} / 10</b>${newStar ? '<span class="new">新紀錄！</span>' : ""}</div>`;
+    if (time) html += `<div class="stat">用時<b>${fmtTime(time)}</b>${newTime ? '<span class="new">最快紀錄！</span>' : `<span style="font-size:.85rem;color:var(--ink-soft)">最快 ${fmtTime(prev.time)}</span>`}</div>`;
+    $("#r-stats").innerHTML = html;
+    show("screen-result");
+    sfx.finish();
+    Array.from(st.children).forEach((s, i) => setTimeout(() => { s.classList.add("in"); if (i < stars) sfx.star(i); }, 350 + i * 380));
+    petals(24);
+  }
+  $("#btn-again").addEventListener("click", () => startRound(S.level));
+  $("#btn-choose").addEventListener("click", () => { renderHome(); show("screen-home"); });
+
+  // ---------- 花瓣慶祝 ----------
+  const petalColors = ["#F3C4C4", "#D9684D", "#A9BDBB", "#F8E27A", "#F7BE93"];
+  function petals(n) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("class", "petal");
+      s.innerHTML = `<use href="#flower"/>`;
+      s.style.color = petalColors[i % petalColors.length];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+      s.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 5200);
+    }
+  }
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
