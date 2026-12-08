@@ -15,7 +15,6 @@
   <style>
     /* =========================================
        Warm Tactile Math Studio — Portal Styles
-       Matches the standalone math game series
        ========================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -53,7 +52,6 @@
       --shadow-md: 0 5px 0 #25221E;
       --radius-sm: 10px;
       --radius-md: 16px;
-      --radius-lg: 22px;
 
       min-height: 100vh;
       font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -77,6 +75,11 @@
       z-index: 0;
     }
 
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .page-shell {
       position: relative;
       z-index: 1;
@@ -87,14 +90,9 @@
 
     /* Header */
     .site-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 24px;
+      padding-bottom: 22px;
       border-bottom: 2px solid var(--border);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .brand-block h1 {
@@ -111,39 +109,20 @@
       color: var(--ink-muted);
     }
 
-    .summary-strip {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .stat-chip {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-sm);
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
-    .stat-chip strong {
-      font-size: 1.15rem;
-      color: var(--coral);
-    }
-
-    /* Stage filter bar */
+    /* Stage filter bar + Search + Contextual Grade Sub-bar */
     .filter-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .filter-top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 28px;
+      gap: 12px;
     }
 
     .stage-tabs {
@@ -182,42 +161,194 @@
       color: var(--surface);
     }
 
-    .active-filter-note {
-      font-size: 0.9rem;
-      color: var(--ink-muted);
+    /* Search box */
+    .search-box {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex: 1 1 230px;
+      max-width: 310px;
     }
 
-    .clear-btn {
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      width: 17px;
+      height: 17px;
+      color: var(--ink-soft);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
       appearance: none;
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 9px 36px 9px 38px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      background: #FFFFFF;
+      box-shadow: 0 3px 0 var(--coral);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear:hover {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    /* Contextual 6-grade sub-selector (shown only for Primary or Secondary) */
+    .grade-subbar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 16px;
+      animation: fadeSlideIn 180ms ease-out;
+    }
+
+    .grade-subbar[hidden] {
+      display: none;
+    }
+
+    .grade-subbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
       font-size: 0.85rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
+      color: var(--ink-muted);
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .grade-tile {
+      appearance: none;
+      text-align: left;
+      font: inherit;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 2px 0 var(--border);
+      padding: 10px 12px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
     }
 
-    .clear-btn:hover {
-      background: var(--coral-soft);
+    .grade-tile:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 var(--border);
     }
 
-    /* Section headings */
+    .grade-tile:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .grade-tile.has-games:not(.is-selected) {
+      background: var(--teal-soft);
+    }
+
+    .grade-tile.is-selected {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .grade-tile.is-selected .grade-zh,
+    .grade-tile.is-selected .grade-count {
+      color: #E7DFD1;
+    }
+
+    .grade-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .grade-code {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .grade-zh {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .grade-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .grade-tile.has-games:not(.is-selected) .grade-count {
+      color: var(--teal);
+    }
+
+    /* Section headings + Sort button */
     .section-block {
-      margin-bottom: 36px;
+      margin-bottom: 32px;
     }
 
     .section-head {
       display: flex;
-      align-items: baseline;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
     }
 
     .section-head h2 {
@@ -229,6 +360,35 @@
     .section-hint {
       font-size: 0.88rem;
       color: var(--ink-soft);
+    }
+
+    .sort-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .sort-btn:hover {
+      background: var(--amber-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .sort-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--border);
     }
 
     /* Games list */
@@ -333,101 +493,9 @@
       margin-bottom: 6px;
     }
 
-    /* Grade directory */
-    .stage-group {
-      margin-bottom: 22px;
-    }
-
-    .stage-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .stage-group-label {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--ink-muted);
-      margin-bottom: 10px;
-      letter-spacing: 0.03em;
-    }
-
-    .grade-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 12px;
-    }
-
-    .grade-tile {
-      appearance: none;
-      text-align: left;
-      font: inherit;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-sm);
-      padding: 12px 14px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
-    }
-
-    .grade-tile:hover {
-      transform: translateY(-2px);
-      background: var(--surface-soft);
-    }
-
-    .grade-tile:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--border);
-    }
-
-    .grade-tile.is-selected {
-      background: var(--ink);
-      color: var(--surface);
-    }
-
-    .grade-tile.is-selected .grade-zh,
-    .grade-tile.is-selected .grade-count {
-      color: #E7DFD1;
-    }
-
-    .grade-tile.has-games:not(.is-selected) {
-      background: var(--teal-soft);
-    }
-
-    .grade-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .grade-code {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-    }
-
-    .grade-zh {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-    }
-
-    .grade-count {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-    }
-
-    .grade-tile.has-games:not(.is-selected) .grade-count {
-      color: var(--teal);
-    }
-
     /* Footer */
     .site-footer {
-      margin-top: 40px;
+      margin-top: 36px;
       padding-top: 18px;
       border-top: 1.5px solid var(--border-soft);
       display: flex;
@@ -450,12 +518,21 @@
       border-bottom-color: var(--coral);
     }
 
+    @media (max-width: 780px) {
+      .grade-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .search-box {
+        max-width: 100%;
+      }
+    }
+
     @media (max-width: 600px) {
       .page-shell {
         padding: 24px 16px 48px;
       }
       .grade-grid {
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
@@ -467,40 +544,56 @@
         <h1>數學小遊戲合集</h1>
         <p class="brand-subtitle">按年級分類（P1 小一至 S6 中六・SEN），點選卡片即可直接開始互動練習。</p>
       </div>
-      <div class="summary-strip" aria-label="合集統計">
-        <div class="stat-chip"><strong id="total-games-count">1</strong><span>款遊戲</span></div>
-        <div class="stat-chip"><strong>13</strong><span>個分類資料夾</span></div>
-      </div>
     </header>
 
-    <nav class="filter-nav" aria-label="學段篩選">
-      <div class="stage-tabs" role="tablist">
-        <button type="button" id="tab-all" class="stage-btn is-active" data-stage="all" role="tab" aria-selected="true">全部</button>
-        <button type="button" id="tab-primary" class="stage-btn" data-stage="primary" role="tab" aria-selected="false">小學 P1–P6</button>
-        <button type="button" id="tab-secondary" class="stage-btn" data-stage="secondary" role="tab" aria-selected="false">中學 S1–S6</button>
-        <button type="button" id="tab-sen" class="stage-btn" data-stage="sen" role="tab" aria-selected="false">SEN</button>
+    <nav class="filter-nav" aria-label="學段、年級與搜尋篩選">
+      <div class="filter-top-row">
+        <div class="stage-tabs" role="tablist">
+          <button type="button" id="tab-all" class="stage-btn is-active" data-stage="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" id="tab-primary" class="stage-btn" data-stage="primary" role="tab" aria-selected="false">小學 P1–P6</button>
+          <button type="button" id="tab-secondary" class="stage-btn" data-stage="secondary" role="tab" aria-selected="false">中學 S1–S6</button>
+          <button type="button" id="tab-sen" class="stage-btn" data-stage="sen" role="tab" aria-selected="false">SEN</button>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.6-3.6"></path>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋遊戲名稱或關鍵字…"
+            aria-label="搜尋遊戲名稱或關鍵字"
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear" class="search-clear" aria-label="清除搜尋" hidden>×</button>
+        </div>
       </div>
-      <div id="active-filter-note" class="active-filter-note" hidden>
-        <span id="active-filter-text"></span>
-        <button type="button" id="clear-grade-btn" class="clear-btn">顯示全部</button>
+
+      <div id="grade-subbar" class="grade-subbar" hidden>
+        <div class="grade-subbar-head">
+          <span id="grade-subbar-title">選擇年級</span>
+          <span>再點一次已選年級可顯示該學段全部</span>
+        </div>
+        <div id="grade-grid" class="grade-grid"></div>
       </div>
     </nav>
 
     <main>
       <section class="section-block" aria-labelledby="games-heading">
         <div class="section-head">
-          <h2 id="games-heading">可遊玩遊戲</h2>
-          <span id="games-count-label" class="section-hint"></span>
+          <div class="section-title-group">
+            <h2 id="games-heading">可遊玩遊戲</h2>
+            <span id="games-count-label" class="section-hint"></span>
+          </div>
+          <button type="button" id="sort-toggle-btn" class="sort-btn" aria-label="切換排序方式">
+            <span aria-hidden="true">⇅</span>
+            <span id="sort-label">排列：年級小至大</span>
+          </button>
         </div>
         <div id="games-container"></div>
-      </section>
-
-      <section class="section-block" aria-labelledby="directory-heading">
-        <div class="section-head">
-          <h2 id="directory-heading">年級分類資料夾</h2>
-          <span class="section-hint">點選年級可篩選該資料夾的遊戲</span>
-        </div>
-        <div id="directory-container"></div>
       </section>
     </main>
 
@@ -512,19 +605,19 @@
 
   <script>
     const GRADES = [
-      { id: "P1", label: "小一", stage: "primary" },
-      { id: "P2", label: "小二", stage: "primary" },
-      { id: "P3", label: "小三", stage: "primary" },
-      { id: "P4", label: "小四", stage: "primary" },
-      { id: "P5", label: "小五", stage: "primary" },
-      { id: "P6", label: "小六", stage: "primary" },
-      { id: "S1", label: "中一", stage: "secondary" },
-      { id: "S2", label: "中二", stage: "secondary" },
-      { id: "S3", label: "中三", stage: "secondary" },
-      { id: "S4", label: "中四", stage: "secondary" },
-      { id: "S5", label: "中五", stage: "secondary" },
-      { id: "S6", label: "中六", stage: "secondary" },
-      { id: "SEN", label: "特殊教育需要", stage: "sen" }
+      { id: "P1", label: "小一", stage: "primary", order: 1 },
+      { id: "P2", label: "小二", stage: "primary", order: 2 },
+      { id: "P3", label: "小三", stage: "primary", order: 3 },
+      { id: "P4", label: "小四", stage: "primary", order: 4 },
+      { id: "P5", label: "小五", stage: "primary", order: 5 },
+      { id: "P6", label: "小六", stage: "primary", order: 6 },
+      { id: "S1", label: "中一", stage: "secondary", order: 7 },
+      { id: "S2", label: "中二", stage: "secondary", order: 8 },
+      { id: "S3", label: "中三", stage: "secondary", order: 9 },
+      { id: "S4", label: "中四", stage: "secondary", order: 10 },
+      { id: "S5", label: "中五", stage: "secondary", order: 11 },
+      { id: "S6", label: "中六", stage: "secondary", order: 12 },
+      { id: "SEN", label: "特殊教育需要", stage: "sen", order: 13 }
     ];
 
     const STAGE_LABELS = {
@@ -533,37 +626,41 @@
       sen: "SEN（特殊教育需要）"
     };
 
-    // 新增遊戲時，只需在下方陣列新增一筆資料
+    // 新增遊戲時，只需在下方陣列新增一筆資料並填寫 addedAt（ISO 時間）
     const GAMES = [
-      {
-        title: "十格陣合十與加減",
-        grade: "P1",
-        path: "P1/ten-frame-math/",
-        description: "小一 20 以內加減與合十互動拖拉練習：十格陣圓球操作，循序體驗 10 以內加減、合十小幫手與 20 以內合十加法。"
-      },
       {
         title: "有向數運算挑戰",
         grade: "S1",
         path: "S1/directed-numbers/",
-        description: "有向數加減、乘除與四則運算互動練習：純算式四選一、即時回饋、限時 2 分鐘倒數挑戰與完整結算。"
+        addedAt: "2026-12-08T02:13:00Z",
+        description: "有向數加減、乘除與四則運算互動練習：支援簡單（1:30）、正常（2:00）與困難（2:30）三種難度、即時回饋與完整結算。"
+      },
+      {
+        title: "十格陣合十與加減",
+        grade: "P1",
+        path: "P1/ten-frame-math/",
+        addedAt: "2026-12-08T04:20:00Z",
+        description: "小一 20 以內加減與合十互動拖拉練習：十格陣圓球操作，循序體驗 10 以內加減、合十小幫手與 20 以內合十加法。"
       }
     ];
 
     const gradeMap = Object.fromEntries(GRADES.map((g) => [g.id, g]));
     let activeStage = "all";
     let activeGrade = null;
+    let searchQuery = "";
+    let sortMode = "grade"; // "grade" (小至大) | "newest" (按新增時間)
 
     const gamesHeading = document.getElementById("games-heading");
     const gamesCountLabel = document.getElementById("games-count-label");
     const gamesContainer = document.getElementById("games-container");
-    const directoryContainer = document.getElementById("directory-container");
-    const totalGamesCount = document.getElementById("total-games-count");
-    const activeFilterNote = document.getElementById("active-filter-note");
-    const activeFilterText = document.getElementById("active-filter-text");
-    const clearGradeBtn = document.getElementById("clear-grade-btn");
+    const gradeSubbar = document.getElementById("grade-subbar");
+    const gradeSubbarTitle = document.getElementById("grade-subbar-title");
+    const gradeGrid = document.getElementById("grade-grid");
+    const searchInput = document.getElementById("search-input");
+    const searchClear = document.getElementById("search-clear");
+    const sortToggleBtn = document.getElementById("sort-toggle-btn");
+    const sortLabel = document.getElementById("sort-label");
     const stageButtons = Array.from(document.querySelectorAll(".stage-btn"));
-
-    totalGamesCount.textContent = String(GAMES.length);
 
     function countGamesByGrade(gradeId) {
       return GAMES.filter((game) => game.grade === gradeId).length;
@@ -591,21 +688,72 @@
         btn.classList.toggle("is-active", isSelected);
         btn.setAttribute("aria-selected", String(isSelected));
       });
+      searchClear.hidden = searchQuery.length === 0;
+      sortLabel.textContent = sortMode === "grade" ? "排列：年級小至大" : "排列：按新增時間";
+    }
 
-      if (activeGrade) {
-        const g = gradeMap[activeGrade];
-        activeFilterText.textContent = `目前檢視：${g.id}（${g.label}）`;
-        activeFilterNote.hidden = false;
-      } else {
-        activeFilterNote.hidden = true;
+    function renderGradeSubbar() {
+      if (activeStage !== "primary" && activeStage !== "secondary") {
+        gradeSubbar.hidden = true;
+        gradeGrid.innerHTML = "";
+        return;
       }
+
+      gradeSubbar.hidden = false;
+      gradeSubbarTitle.textContent = `選擇${STAGE_LABELS[activeStage]}年級`;
+      gradeGrid.innerHTML = "";
+
+      GRADES.filter((g) => g.stage === activeStage).forEach((g) => {
+        const count = countGamesByGrade(g.id);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.id = `grade-${g.id}`;
+        tile.className = "grade-tile";
+        if (count > 0) tile.classList.add("has-games");
+        if (activeGrade === g.id) tile.classList.add("is-selected");
+        tile.setAttribute("aria-pressed", String(activeGrade === g.id));
+
+        tile.innerHTML = `
+          <div class="grade-top">
+            <span class="grade-code">${g.id}</span>
+            <span class="grade-zh">${g.label}</span>
+          </div>
+          <span class="grade-count">${count > 0 ? `${count} 款遊戲` : "待新增"}</span>
+        `;
+
+        tile.addEventListener("click", () => {
+          activeGrade = activeGrade === g.id ? null : g.id;
+          syncHash();
+          renderAll();
+        });
+
+        gradeGrid.appendChild(tile);
+      });
     }
 
     function renderGames() {
+      const kw = searchQuery.trim().toLowerCase();
+
       const filtered = GAMES.filter((game) => {
-        if (activeGrade) return game.grade === activeGrade;
-        if (activeStage !== "all") return gradeMap[game.grade].stage === activeStage;
+        if (activeGrade && game.grade !== activeGrade) return false;
+        if (!activeGrade && activeStage !== "all" && gradeMap[game.grade].stage !== activeStage) return false;
+        if (kw) {
+          const g = gradeMap[game.grade];
+          const haystack = `${game.title} ${game.description} ${g.id} ${g.label}`.toLowerCase();
+          return haystack.includes(kw);
+        }
         return true;
+      });
+
+      const sorted = filtered.slice().sort((a, b) => {
+        const timeA = Date.parse(a.addedAt || 0) || 0;
+        const timeB = Date.parse(b.addedAt || 0) || 0;
+        if (sortMode === "newest") {
+          return timeB - timeA;
+        }
+        const gradeDiff = gradeMap[a.grade].order - gradeMap[b.grade].order;
+        if (gradeDiff !== 0) return gradeDiff;
+        return timeB - timeA;
       });
 
       if (activeGrade) {
@@ -621,16 +769,19 @@
         gamesHeading.textContent = "可遊玩遊戲";
       }
 
-      gamesCountLabel.textContent = `共 ${filtered.length} 款`;
+      gamesCountLabel.textContent = kw ? `搜尋「${searchQuery.trim()}」找到 ${sorted.length} 款` : "";
 
-      if (filtered.length === 0) {
-        const scopeName = activeGrade
-          ? `${activeGrade}（${gradeMap[activeGrade].label}）`
-          : STAGE_LABELS[activeStage] || "此分類";
+      if (sorted.length === 0) {
+        const scopeName = kw
+          ? `找不到符合「${searchQuery.trim()}」的遊戲`
+          : `${activeGrade ? `${activeGrade}（${gradeMap[activeGrade].label}）` : STAGE_LABELS[activeStage] || "此分類"}目前尚未上架遊戲`;
+        const subText = kw
+          ? "可以嘗試其他關鍵字，或清除搜尋框查看全部遊戲。"
+          : "資料夾已建立完成，之後將新遊戲放進對應資料夾即可顯示在這裡。";
         gamesContainer.innerHTML = `
           <div class="empty-panel">
-            <strong>${scopeName}目前尚未上架遊戲</strong>
-            <span>資料夾已建立完成，之後將新遊戲放進對應資料夾即可顯示在這裡。</span>
+            <strong>${scopeName}</strong>
+            <span>${subText}</span>
           </div>
         `;
         return;
@@ -639,7 +790,7 @@
       const grid = document.createElement("div");
       grid.className = "games-grid";
 
-      filtered.forEach((game) => {
+      sorted.forEach((game) => {
         const g = gradeMap[game.grade];
         const card = document.createElement("a");
         card.className = "game-card";
@@ -666,65 +817,10 @@
       gamesContainer.appendChild(grid);
     }
 
-    function renderDirectory() {
-      const stagesToShow = activeStage === "all"
-        ? ["primary", "secondary", "sen"]
-        : [activeStage];
-
-      directoryContainer.innerHTML = "";
-
-      stagesToShow.forEach((stageKey) => {
-        const group = document.createElement("div");
-        group.className = "stage-group";
-
-        const label = document.createElement("div");
-        label.className = "stage-group-label";
-        label.textContent = STAGE_LABELS[stageKey];
-        group.appendChild(label);
-
-        const grid = document.createElement("div");
-        grid.className = "grade-grid";
-
-        GRADES.filter((g) => g.stage === stageKey).forEach((g) => {
-          const count = countGamesByGrade(g.id);
-          const tile = document.createElement("button");
-          tile.type = "button";
-          tile.id = `grade-${g.id}`;
-          tile.className = "grade-tile";
-          if (count > 0) tile.classList.add("has-games");
-          if (activeGrade === g.id) tile.classList.add("is-selected");
-          tile.setAttribute("aria-pressed", String(activeGrade === g.id));
-
-          tile.innerHTML = `
-            <div class="grade-top">
-              <span class="grade-code">${g.id}</span>
-              <span class="grade-zh">${g.label}</span>
-            </div>
-            <span class="grade-count">${count > 0 ? `${count} 款遊戲` : "待新增"}</span>
-          `;
-
-          tile.addEventListener("click", () => {
-            if (activeGrade === g.id) {
-              activeGrade = null;
-            } else {
-              activeGrade = g.id;
-            }
-            syncHash();
-            renderAll();
-          });
-
-          grid.appendChild(tile);
-        });
-
-        group.appendChild(grid);
-        directoryContainer.appendChild(group);
-      });
-    }
-
     function renderAll() {
       renderStageTabs();
+      renderGradeSubbar();
       renderGames();
-      renderDirectory();
     }
 
     stageButtons.forEach((btn) => {
@@ -736,11 +832,24 @@
       });
     });
 
-    clearGradeBtn.addEventListener("click", () => {
-      activeStage = "all";
-      activeGrade = null;
-      syncHash();
-      renderAll();
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      renderStageTabs();
+      renderGames();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      searchInput.focus();
+      renderStageTabs();
+      renderGames();
+    });
+
+    sortToggleBtn.addEventListener("click", () => {
+      sortMode = sortMode === "grade" ? "newest" : "grade";
+      renderStageTabs();
+      renderGames();
     });
 
     readInitialHash();
