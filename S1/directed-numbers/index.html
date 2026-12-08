@@ -273,6 +273,90 @@
       background: var(--dn-border-soft);
     }
 
+    /* Difficulty Selector */
+    .diff-panel {
+      margin-bottom: 20px;
+      background: var(--dn-surface-soft);
+      border: 2px solid var(--dn-border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .diff-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .diff-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--dn-border);
+      background: var(--dn-surface);
+      color: var(--dn-ink);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--dn-border);
+      transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .diff-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--dn-border);
+    }
+    .diff-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--dn-border);
+    }
+    .diff-btn[data-diff="easy"].is-active {
+      background: var(--dn-teal);
+      color: #FFFDF9;
+    }
+    .diff-btn[data-diff="normal"].is-active {
+      background: var(--dn-amber);
+      color: #1F1D1A;
+    }
+    .diff-btn[data-diff="hard"].is-active {
+      background: var(--dn-coral);
+      color: #FFFDF9;
+    }
+
+    .diff-hint {
+      margin-top: 9px;
+      font-size: 0.82rem;
+      color: var(--dn-ink-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .diff-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--dn-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .diff-tag.diff-easy {
+      background: var(--dn-success-bg);
+      color: var(--dn-success);
+    }
+    .diff-tag.diff-normal {
+      background: var(--dn-amber-soft);
+      color: #8C5808;
+    }
+    .diff-tag.diff-hard {
+      background: var(--dn-error-bg);
+      color: var(--dn-error);
+    }
+
     /* 3 Mode Cards (No example equations!) */
     .mode-grid {
       display: grid;
@@ -1022,6 +1106,22 @@
         </div>
       </header>
 
+      <div class="section-label">選擇難度</div>
+      <div class="diff-panel">
+        <div class="diff-group" role="radiogroup" aria-label="選擇題目難度">
+          <button type="button" class="diff-btn" data-diff="easy" role="radio" aria-checked="false">
+            <span>簡單 · 1:30</span>
+          </button>
+          <button type="button" class="diff-btn is-active" data-diff="normal" role="radio" aria-checked="true">
+            <span>正常 · 2:00</span>
+          </button>
+          <button type="button" class="diff-btn" data-diff="hard" role="radio" aria-checked="false">
+            <span>困難 · 2:30</span>
+          </button>
+        </div>
+        <p id="diff-hint" class="diff-hint">正常（限時 2 分鐘）：標準中一程度，涵蓋二至三項運算、括號與先乘除後加減</p>
+      </div>
+
       <div class="section-label">選擇運算模式</div>
 
       <div class="mode-grid">
@@ -1090,7 +1190,7 @@
       <div class="menu-footer-notes">
         <span class="note-item">✦ 純算式四選一</span>
         <span class="note-item">✦ 即時回饋與錯題拆解</span>
-        <span class="note-item">✦ 限時 2 分鐘倒數挑戰（可隨時結束結算）</span>
+        <span class="note-item">✦ 依難度限時 1 分 30 秒 / 2 分鐘 / 2 分 30 秒倒數挑戰（可隨時結束結算）</span>
       </div>
     </section>
 
@@ -1100,6 +1200,7 @@
         <div class="hud-left">
           <a href="../../" class="icon-pill-btn" style="padding: 6px 12px;" title="返回合集主頁" aria-label="返回合集主頁">← 主頁</a>
           <span id="play-mode-badge" class="mode-tag theme-addsub">有向數加減</span>
+          <span id="play-diff-badge" class="diff-tag diff-normal">正常</span>
           <span id="timer-pill" class="timer-pill" title="剩餘時間">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="13" r="8"/>
@@ -1159,6 +1260,7 @@
       <h2 id="sum-title" class="summary-title">練習結算</h2>
       <div class="summary-subtitle">
         <span id="sum-mode-badge" class="mode-tag theme-addsub" style="font-size: 0.78rem; padding: 3px 10px;"></span>
+        <span id="sum-diff-badge" class="diff-tag diff-normal" style="font-size: 0.76rem; padding: 2px 9px;"></span>
         <span id="sum-comment"></span>
       </div>
 
@@ -1203,17 +1305,38 @@
 
   <script>
     (function () {
-      const TIME_LIMIT_MS = 2 * 60 * 1000; // 2 minutes countdown
-
       const MODE_META = {
         addsub: { label: '有向數加減', themeClass: 'theme-addsub' },
         muldiv: { label: '有向數乘除', themeClass: 'theme-muldiv' },
         mixed:  { label: '有向數四則運算', themeClass: 'theme-mixed' }
       };
 
+      const DIFF_META = {
+        easy: {
+          label: '簡單',
+          badgeClass: 'diff-easy',
+          timeLimitMs: 90 * 1000, // 1 分 30 秒
+          hint: '簡單（限時 1 分 30 秒）：較小數字、兩項基礎算式，適合初學建立正負號直覺'
+        },
+        normal: {
+          label: '正常',
+          badgeClass: 'diff-normal',
+          timeLimitMs: 120 * 1000, // 2 分鐘
+          hint: '正常（限時 2 分鐘）：標準中一程度，涵蓋二至三項運算、括號與先乘除後加減'
+        },
+        hard: {
+          label: '困難',
+          badgeClass: 'diff-hard',
+          timeLimitMs: 150 * 1000, // 2 分 30 秒
+          hint: '困難（限時 2 分 30 秒）：較大數值與括號進階運算（加減及乘除最多三項）'
+        }
+      };
+
       const state = {
         screen: 'menu',
         mode: 'addsub',
+        difficulty: 'normal',
+        timeLimitMs: DIFF_META.normal.timeLimitMs,
         soundOn: true,
         startTime: 0,
         elapsedMs: 0,
@@ -1236,12 +1359,16 @@
       const $play = document.getElementById('screen-play');
       const $summary = document.getElementById('screen-summary');
 
+      const $diffButtons = Array.from(document.querySelectorAll('[data-diff]'));
+      const $diffHint = document.getElementById('diff-hint');
+
       const $menuSoundBtn = document.getElementById('menu-sound-btn');
       const $menuSoundIcon = document.getElementById('menu-sound-icon');
       const $menuSoundLabel = document.getElementById('menu-sound-label');
       const $playSoundBtn = document.getElementById('play-sound-btn');
 
       const $playModeBadge = document.getElementById('play-mode-badge');
+      const $playDiffBadge = document.getElementById('play-diff-badge');
       const $timerPill = document.getElementById('timer-pill');
       const $stageAccent = document.getElementById('stage-accent');
       const $stageAccentFill = document.getElementById('stage-accent-fill');
@@ -1261,6 +1388,7 @@
       const $medalWrap = document.getElementById('medal-wrap');
       const $sumTitle = document.getElementById('sum-title');
       const $sumModeBadge = document.getElementById('sum-mode-badge');
+      const $sumDiffBadge = document.getElementById('sum-diff-badge');
       const $sumComment = document.getElementById('sum-comment');
       const $sumTime = document.getElementById('sum-time');
       const $sumTotal = document.getElementById('sum-total');
@@ -1475,8 +1603,82 @@
         return shuffle(Array.from(set));
       }
 
-      // --- 3 Mode Question Generators ---
-      function genAddSub() {
+      // --- 3 Mode Question Generators (with Easy / Normal / Hard) ---
+      function genAddSub(diff = 'normal') {
+        if (diff === 'easy') {
+          let a = randNonZero(-10, 10);
+          let b = randNonZero(-10, 10);
+          const op = pick(['+', '−']);
+          if (a > 0 && b > 0 && op === '+') {
+            if (Math.random() < 0.5) a = -a;
+            else b = -b;
+          } else if (a > 0 && b > 0 && op === '−' && a >= b) {
+            if (Math.random() < 0.5) {
+              const t = a; a = b; b = t;
+              if (a === b) b += randInt(1, 5);
+            } else {
+              b = -b;
+            }
+          }
+          const ans = op === '+' ? a + b : a - b;
+          const expr = `${fmtTerm(a, 0.2)} ${op} ${fmtTerm(b, 0.2)}`;
+          const secondSign = op === '+' ? b : -b;
+          const simp = secondSign >= 0 ? `${a} + ${secondSign}` : `${a} − ${Math.abs(secondSign)}`;
+          const explain = `${simp} = ${ans}`;
+          const distractors = [
+            -ans,
+            op === '+' ? a - b : a + b,
+            -a + (op === '+' ? b : -b),
+            Math.abs(a) + Math.abs(b),
+            -(Math.abs(a) + Math.abs(b)),
+            ans + pick([-2, -1, 1, 2])
+          ];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+
+        if (diff === 'hard') {
+          // Maximum 3 terms: either bracket 3-term or large 3-term
+          if (Math.random() < 0.52) {
+            let a = randNonZero(-28, 28);
+            let b = randNonZero(-24, 24);
+            let c = randNonZero(-24, 24);
+            if (a > 0 && b > 0 && c > 0) b = -b;
+            const opOut = pick(['−', '−', '+']);
+            const opIn = pick(['+', '−']);
+            const inner = opIn === '+' ? b + c : b - c;
+            const ans = opOut === '+' ? a + inner : a - inner;
+            const expr = `${fmtTerm(a, 0.35)} ${opOut} [${fmtTerm(b, 0.35)} ${opIn} ${fmtTerm(c, 0.35)}]`;
+            const explain = `先算括號內得 ${inner}，再算 ${fmtSignedSimple(a)} ${opOut} ${fmtSignedSimple(inner)} = ${ans}`;
+            const noBracket = (opOut === '+' ? a + b : a - b) + (opIn === '+' ? c : -c);
+            const distractors = [
+              noBracket,
+              -ans,
+              opOut === '+' ? a - inner : a + inner,
+              ans + pick([-3, -2, 2, 3])
+            ];
+            return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+          }
+          // Large 3-term addition/subtraction
+          let a = randNonZero(-35, 35);
+          let b = randNonZero(-35, 35);
+          let c = randNonZero(-30, 30);
+          if (a > 0 && b > 0 && c > 0) a = -a;
+          const op1 = pick(['+', '−']);
+          const op2 = pick(['+', '−']);
+          const step1 = op1 === '+' ? a + b : a - b;
+          const ans = op2 === '+' ? step1 + c : step1 - c;
+          const expr = `${fmtTerm(a, 0.4)} ${op1} ${fmtTerm(b, 0.4)} ${op2} ${fmtTerm(c, 0.4)}`;
+          const explain = `前兩項得 ${step1}，再算得 ${ans}`;
+          const distractors = [
+            -ans,
+            op2 === '+' ? step1 - c : step1 + c,
+            (op1 === '+' ? a - b : a + b) + (op2 === '+' ? c : -c),
+            ans + pick([-4, 4, -10, 10])
+          ];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+
+        // Normal (default)
         const threeTerm = Math.random() < 0.38;
         if (!threeTerm) {
           let a = randNonZero(-20, 20);
@@ -1533,7 +1735,85 @@
         return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
       }
 
-      function genMulDiv() {
+      function genMulDiv(diff = 'normal') {
+        if (diff === 'easy') {
+          if (Math.random() < 0.55) {
+            let a = randNonZero(-9, 9);
+            let b = randNonZero(-9, 9);
+            if (a > 0 && b > 0) {
+              if (Math.random() < 0.5) a = -a;
+              else b = -b;
+            }
+            const ans = a * b;
+            const expr = `${fmtTerm(a, 0.25)} × ${fmtTerm(b, 0.25)}`;
+            const rule = (a < 0 && b < 0) ? '負負得正' : '異號得負';
+            const explain = `${rule}：${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(ans)} → ${ans}`;
+            const distractors = [
+              -ans,
+              a + b,
+              (a + (a > 0 ? 1 : -1)) * b,
+              a * (b + (b > 0 ? -1 : 1))
+            ];
+            return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+          }
+          let divisor = randNonZero(-9, 9);
+          let quotient = randNonZero(-9, 9);
+          if (divisor > 0 && quotient > 0) {
+            if (Math.random() < 0.5) divisor = -divisor;
+            else quotient = -quotient;
+          }
+          const dividend = divisor * quotient;
+          const expr = `${fmtTerm(dividend, 0.25)} ÷ ${fmtTerm(divisor, 0.25)}`;
+          const rule = (dividend < 0 && divisor < 0) ? '負負得正' : '異號得負';
+          const explain = `${rule}：${Math.abs(dividend)} ÷ ${Math.abs(divisor)} = ${Math.abs(quotient)} → ${quotient}`;
+          const distractors = [-quotient, quotient + 1, quotient - 1, -(quotient + 1)];
+          return { expr, answer: quotient, options: buildOptions(quotient, distractors), explain };
+        }
+
+        if (diff === 'hard') {
+          const r = Math.random();
+          // Pattern A: 3-term multiplication (larger range)
+          if (r < 0.34) {
+            let a = randNonZero(-9, 9);
+            let b = randNonZero(-8, 8);
+            let c = randNonZero(-6, 6);
+            if (a > 0 && b > 0 && c > 0) b = -b;
+            const step1 = a * b;
+            const ans = step1 * c;
+            const expr = `${fmtTerm(a, 0.3)} × ${fmtTerm(b, 0.3)} × ${fmtTerm(c, 0.3)}`;
+            const explain = `由左至右：${fmtSignedSimple(step1)} × ${fmtSignedSimple(c)} = ${ans}`;
+            const distractors = [-ans, step1 + c, ans + Math.abs(c), ans - Math.abs(c)];
+            return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+          }
+          // Pattern B: 3-term exact dividend ÷ d × c
+          if (r < 0.68) {
+            let d = randNonZero(-12, 12);
+            let q = randNonZero(-12, 12);
+            let c = randNonZero(-9, 9);
+            if (d > 0 && q > 0 && c > 0) d = -d;
+            const dividend = d * q;
+            const ans = q * c;
+            const expr = `${fmtTerm(dividend, 0.3)} ÷ ${fmtTerm(d, 0.3)} × ${fmtTerm(c, 0.3)}`;
+            const explain = `由左至右：${fmtSignedSimple(q)} × ${fmtSignedSimple(c)} = ${ans}`;
+            const distractors = [-ans, q + c, ans + pick([-d, d, -c, c])];
+            return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+          }
+          // Pattern C: 3-term exact a × b ÷ d (where b is a multiple of d, always exact integer)
+          let d = randNonZero(-9, 9);
+          while (Math.abs(d) === 1) d = randNonZero(-9, 9);
+          let q = randNonZero(-8, 8);
+          let a = randNonZero(-10, 10);
+          if (a > 0 && d > 0 && q > 0) d = -d;
+          const b = d * q;
+          const prod = a * b;
+          const ans = a * q;
+          const expr = `${fmtTerm(a, 0.3)} × ${fmtTerm(b, 0.3)} ÷ ${fmtTerm(d, 0.3)}`;
+          const explain = `先乘後除（或約分）：${fmtSignedSimple(prod)} ÷ ${fmtSignedSimple(d)} = ${ans}`;
+          const distractors = [-ans, ans + pick([-a, a]), ans + pick([-2, 2]), q * d];
+          return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
+        }
+
+        // Normal (default)
         const r = Math.random();
         if (r < 0.36) {
           let a = randNonZero(-12, 12);
@@ -1603,7 +1883,133 @@
         return { expr, answer: ans, options: buildOptions(ans, distractors), explain };
       }
 
-      function genMixed() {
+      function genMixed(diff = 'normal') {
+        if (diff === 'easy') {
+          const pattern = randInt(1, 4);
+          if (pattern === 1) {
+            let a = randNonZero(-10, 10);
+            let b = randNonZero(-6, 6);
+            let c = randNonZero(-6, 6);
+            if (a > 0 && b > 0 && c > 0) b = -b;
+            const op = pick(['+', '−']);
+            const prod = b * c;
+            const ans = op === '+' ? a + prod : a - prod;
+            const expr = `${fmtTerm(a, 0.2)} ${op} ${fmtTerm(b, 0.2)} × ${fmtTerm(c, 0.2)}`;
+            const naive = (op === '+' ? a + b : a - b) * c;
+            const explain = `先乘除後加減：${fmtSignedSimple(a)} ${op} ${fmtSignedSimple(prod)} = ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [naive, -ans, op === '+' ? a - prod : a + prod, a + b + c]), explain };
+          }
+          if (pattern === 2) {
+            let a = randNonZero(-6, 6);
+            let b = randNonZero(-6, 6);
+            let c = randNonZero(-10, 10);
+            if (a > 0 && b > 0 && c > 0) a = -a;
+            const op = pick(['+', '−']);
+            const prod = a * b;
+            const ans = op === '+' ? prod + c : prod - c;
+            const expr = `${fmtTerm(a, 0.2)} × ${fmtTerm(b, 0.2)} ${op} ${fmtTerm(c, 0.2)}`;
+            const naive = a * (op === '+' ? b + c : b - c);
+            const explain = `先乘除後加減：${fmtSignedSimple(prod)} ${op} ${fmtSignedSimple(c)} = ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [naive, -ans, op === '+' ? prod - c : prod + c, -prod + (op === '+' ? c : -c)]), explain };
+          }
+          if (pattern === 3) {
+            let a = randNonZero(-10, 10);
+            let d = randNonZero(-6, 6);
+            let q = randNonZero(-6, 6);
+            if (a > 0 && d > 0 && q > 0) d = -d;
+            const dividend = d * q;
+            const op = pick(['+', '−']);
+            const ans = op === '+' ? a + q : a - q;
+            const expr = `${fmtTerm(a, 0.2)} ${op} ${fmtTerm(dividend, 0.2)} ÷ ${fmtTerm(d, 0.2)}`;
+            const explain = `先算除法：${fmtSignedSimple(a)} ${op} ${fmtSignedSimple(q)} = ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? a - q : a + q, -a + (op === '+' ? q : -q), ans + pick([-2, 2])]), explain };
+          }
+          let d = randNonZero(-6, 6);
+          let q = randNonZero(-6, 6);
+          let c = randNonZero(-10, 10);
+          if (d > 0 && q > 0 && c > 0) q = -q;
+          const dividend = d * q;
+          const op = pick(['+', '−']);
+          const ans = op === '+' ? q + c : q - c;
+          const expr = `${fmtTerm(dividend, 0.2)} ÷ ${fmtTerm(d, 0.2)} ${op} ${fmtTerm(c, 0.2)}`;
+          const explain = `先算除法：${fmtSignedSimple(q)} ${op} ${fmtSignedSimple(c)} = ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? q - c : q + c, -q + (op === '+' ? c : -c), ans + pick([-2, 2])]), explain };
+        }
+
+        if (diff === 'hard') {
+          const pattern = randInt(1, 4);
+          // Pattern 1: a − [b + c × d]
+          if (pattern === 1) {
+            let a = randNonZero(-18, 18);
+            let b = randNonZero(-12, 12);
+            let c = randNonZero(-7, 7);
+            let d = randNonZero(-6, 6);
+            if (a > 0 && b > 0 && c > 0 && d > 0) c = -c;
+            const opOut = pick(['−', '−', '+']);
+            const opIn = pick(['+', '−']);
+            const prod = c * d;
+            const inner = opIn === '+' ? b + prod : b - prod;
+            const ans = opOut === '+' ? a + inner : a - inner;
+            const expr = `${fmtTerm(a, 0.25)} ${opOut} [${fmtTerm(b, 0.25)} ${opIn} ${fmtTerm(c, 0.25)} × ${fmtTerm(d, 0.25)}]`;
+            const explain = `括號內先乘得 ${prod}，括號值為 ${inner}，再算得 ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [-ans, opOut === '+' ? a - inner : a + inner, a + b + prod, ans + pick([-3, 3])]), explain };
+          }
+          // Pattern 2: [a ± b] × c ± d
+          if (pattern === 2) {
+            let a = randNonZero(-12, 12);
+            let b = randNonZero(-12, 12);
+            const opIn = pick(['+', '−']);
+            let inner = opIn === '+' ? a + b : a - b;
+            if (inner === 0) {
+              b = b > 0 ? b + 2 : b - 2;
+              inner = opIn === '+' ? a + b : a - b;
+            }
+            let c = randNonZero(-8, 8);
+            let d = randNonZero(-18, 18);
+            if (a > 0 && b > 0 && c > 0 && d > 0) c = -c;
+            const opOut = pick(['+', '−']);
+            const prod = inner * c;
+            const ans = opOut === '+' ? prod + d : prod - d;
+            const expr = `[${fmtTerm(a, 0.2)} ${opIn} ${fmtTerm(b, 0.2)}] × ${fmtTerm(c, 0.25)} ${opOut} ${fmtTerm(d, 0.25)}`;
+            const explain = `括號得 ${inner}，乘 ${fmtSignedSimple(c)} 得 ${prod}，再算得 ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [-ans, opOut === '+' ? prod - d : prod + d, -prod + (opOut === '+' ? d : -d), ans + pick([-4, 4])]), explain };
+          }
+          // Pattern 3: a × b ± dividend ÷ d
+          if (pattern === 3) {
+            let a = randNonZero(-9, 9);
+            let b = randNonZero(-8, 8);
+            let d = randNonZero(-8, 8);
+            let q = randNonZero(-9, 9);
+            if (a > 0 && b > 0 && d > 0 && q > 0) d = -d;
+            const p1 = a * b;
+            const dividend = d * q;
+            const op = pick(['+', '−']);
+            const ans = op === '+' ? p1 + q : p1 - q;
+            const expr = `${fmtTerm(a, 0.2)} × ${fmtTerm(b, 0.2)} ${op} ${fmtTerm(dividend, 0.2)} ÷ ${fmtTerm(d, 0.2)}`;
+            const explain = `先乘除：${fmtSignedSimple(p1)} ${op} ${fmtSignedSimple(q)} = ${ans}`;
+            return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? p1 - q : p1 + q, -p1 + (op === '+' ? q : -q), ans + pick([-2, 2])]), explain };
+          }
+          // Pattern 4: [a ± b] ÷ d ± c (exact division)
+          let d = randNonZero(-9, 9);
+          let q = randNonZero(-10, 10);
+          let c = randNonZero(-18, 18);
+          if (d > 0 && q > 0 && c > 0) d = -d;
+          const target = d * q;
+          let a = randNonZero(-18, 18);
+          const opIn = pick(['+', '−']);
+          let b = opIn === '+' ? target - a : a - target;
+          if (b === 0) {
+            a += 3;
+            b = opIn === '+' ? target - a : a - target;
+          }
+          const opOut = pick(['+', '−']);
+          const ans = opOut === '+' ? q + c : q - c;
+          const expr = `[${fmtTerm(a, 0.2)} ${opIn} ${fmtTerm(b, 0.2)}] ÷ ${fmtTerm(d, 0.25)} ${opOut} ${fmtTerm(c, 0.25)}`;
+          const explain = `括號得 ${target}，÷ ${fmtSignedSimple(d)} 得 ${q}，再算得 ${ans}`;
+          return { expr, answer: ans, options: buildOptions(ans, [-ans, opOut === '+' ? q - c : q + c, -q + (opOut === '+' ? c : -c), ans + pick([-3, 3])]), explain };
+        }
+
+        // Normal (default)
         const pattern = randInt(1, 7);
 
         if (pattern === 1) {
@@ -1709,13 +2115,14 @@
         return { expr, answer: ans, options: buildOptions(ans, [-ans, op === '+' ? p1 - p2 : p1 + p2, -p1 + (op === '+' ? p2 : -p2), ans + pick([-2, 2])]), explain };
       }
 
-      function generateQuestion(mode) {
+      function generateQuestion(mode, diff = state.difficulty) {
         let q;
-        for (let tries = 0; tries < 6; tries++) {
-          if (mode === 'addsub') q = genAddSub();
-          else if (mode === 'muldiv') q = genMulDiv();
-          else q = genMixed();
-          if (q.expr !== state.lastExpr) break;
+        for (let tries = 0; tries < 12; tries++) {
+          if (mode === 'addsub') q = genAddSub(diff);
+          else if (mode === 'muldiv') q = genMulDiv(diff);
+          else q = genMixed(diff);
+          const allIntegers = Number.isInteger(q.answer) && q.options.every(Number.isInteger);
+          if (allIntegers && q.expr !== state.lastExpr) break;
         }
         state.lastExpr = q.expr;
         return q;
@@ -1788,10 +2195,28 @@
         el.classList.add(MODE_META[mode].themeClass);
       }
 
+      function applyDiffBadge(el, diff) {
+        el.classList.remove('diff-easy', 'diff-normal', 'diff-hard');
+        el.classList.add(DIFF_META[diff].badgeClass);
+        el.textContent = DIFF_META[diff].label;
+      }
+
+      function setDifficulty(diff) {
+        if (!DIFF_META[diff]) return;
+        state.difficulty = diff;
+        state.timeLimitMs = DIFF_META[diff].timeLimitMs;
+        $diffButtons.forEach((btn) => {
+          const isSelected = btn.dataset.diff === diff;
+          btn.classList.toggle('is-active', isSelected);
+          btn.setAttribute('aria-checked', String(isSelected));
+        });
+        $diffHint.textContent = DIFF_META[diff].hint;
+      }
+
       // --- Game Lifecycle ---
       function updateCountdownUI(remainingMs) {
         $playTimer.textContent = formatCountdown(remainingMs);
-        const pct = Math.max(0, Math.min(100, (remainingMs / TIME_LIMIT_MS) * 100));
+        const pct = Math.max(0, Math.min(100, (remainingMs / state.timeLimitMs) * 100));
         $stageAccentFill.style.width = `${pct}%`;
 
         const isUrgent = remainingMs <= 15000;
@@ -1808,6 +2233,7 @@
       function startGame(mode) {
         stopTimers();
         state.mode = mode;
+        state.timeLimitMs = DIFF_META[state.difficulty].timeLimitMs;
         state.startTime = Date.now();
         state.elapsedMs = 0;
         state.lastBeepSec = -1;
@@ -1823,15 +2249,16 @@
         $playModeBadge.textContent = MODE_META[mode].label;
         applyModeTheme($playModeBadge, mode);
         applyModeTheme($stageAccent, mode);
+        applyDiffBadge($playDiffBadge, state.difficulty);
 
-        updateCountdownUI(TIME_LIMIT_MS);
+        updateCountdownUI(state.timeLimitMs);
         updateCounters();
         showScreen('play');
 
         state.timerId = setInterval(() => {
           const elapsed = Date.now() - state.startTime;
-          const remaining = Math.max(0, TIME_LIMIT_MS - elapsed);
-          state.elapsedMs = Math.min(TIME_LIMIT_MS, elapsed);
+          const remaining = Math.max(0, state.timeLimitMs - elapsed);
+          state.elapsedMs = Math.min(state.timeLimitMs, elapsed);
           updateCountdownUI(remaining);
           if (remaining <= 0) {
             endGame(true);
@@ -1861,7 +2288,7 @@
         }
         state.locked = false;
         state.questionNum += 1;
-        state.currentQ = generateQuestion(state.mode);
+        state.currentQ = generateQuestion(state.mode, state.difficulty);
 
         $qIndexLabel.textContent = `第 ${state.questionNum} 題`;
         $qExpr.textContent = `${state.currentQ.expr} = ?`;
@@ -1957,14 +2384,15 @@
       function endGame(isTimeUp = false) {
         if (state.screen !== 'play') return;
         state.elapsedMs = isTimeUp
-          ? TIME_LIMIT_MS
-          : Math.min(TIME_LIMIT_MS, Date.now() - state.startTime);
+          ? state.timeLimitMs
+          : Math.min(state.timeLimitMs, Date.now() - state.startTime);
         stopTimers();
         playTone('finish');
 
         $sumTitle.textContent = isTimeUp ? '時間到！結算成績' : '練習結算';
         $sumModeBadge.textContent = MODE_META[state.mode].label;
         applyModeTheme($sumModeBadge, state.mode);
+        applyDiffBadge($sumDiffBadge, state.difficulty);
 
         $sumTime.textContent = formatDurationText(state.elapsedMs);
         $sumTotal.textContent = `${state.answered} 題`;
@@ -2004,6 +2432,10 @@
       }
 
       // --- Event Wiring ---
+      $diffButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+      });
+
       document.querySelectorAll('[data-mode]').forEach((btn) => {
         btn.addEventListener('click', () => startGame(btn.dataset.mode));
       });
@@ -2029,6 +2461,7 @@
         }
       });
 
+      setDifficulty(state.difficulty);
       syncSoundUI();
     })();
   </script>
