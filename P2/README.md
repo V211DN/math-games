@@ -3,3 +3,4 @@
 此資料夾存放 **P2（小二）** 的互動數學小遊戲。
 
 - [森林賽跑大冒險（0 → 100 加法競賽）](./animal-race-math/index.html)
+- [點心屋乘法大作戰](./multiplication-shop/index.html)
