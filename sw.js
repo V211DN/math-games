@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v2";
+const CACHE_NAME = "math-games-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const CORE_ASSETS = [
   "./icons/icon.svg",
   "./P1/ten-frame-math/",
   "./P1/ten-frame-math/index.html",
+  "./P2/animal-race-math/",
+  "./P2/animal-race-math/index.html",
   "./S1/directed-numbers/",
   "./S1/directed-numbers/index.html"
 ];

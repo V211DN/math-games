@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>森林賽跑大冒險 — 小二數學小遊戲</title>
+<meta name="description" content="小二雙人同裝置動物直路賽跑數學遊戲：0 → 100 擲骰加法競賽，支援單骰與雙骰炸彈模式、數字鍵盤與四選一作答。" />
+<link rel="manifest" href="../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#2E5F42" />
+<link rel="apple-touch-icon" href="../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pine: #27543A;
+    --pine-deep: #1E422D;
+    --olive: #7D914E;
+    --olive-light: #A5B56E;
+    --moss: #DDE5C3;
+    --bark: #5C4332;
+    --ink: #412F24;
+    --ink-soft: #755E4E;
+    --trail: #D8AD7D;
+    --trail-light: #EFE0C9;
+    --cream: #FDF9F0;
+    --card: #FFFDF7;
+    --line: #DFCFB8;
+    --gold: #E9B649;
+    --gold-soft: #FEF4D7;
+    --good: #3F8B58;
+    --good-soft: #E5F5EA;
+    --warn: #D9822B;
+    --warn-soft: #FFF2DC;
+    --p1: #D94E43;
+    --p1-dark: #AE352C;
+    --p1-soft: #FDEEEA;
+    --p1-border: #F2B5AE;
+    --p2: #2F7EC4;
+    --p2-dark: #205D95;
+    --p2-soft: #EBF5FD;
+    --p2-border: #A8CFF0;
+    --cell-w: 66px;
+    --radius: 24px;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 10%, rgba(233, 182, 73, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(125, 145, 78, 0.18), transparent 40%),
+      linear-gradient(180deg, #FBF7EC 0%, #F1EBD9 58%, #E6EAD5 100%);
+    line-height: 1.45;
+    overflow-x: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a { font: inherit; color: inherit; touch-action: manipulation; }
+  button { cursor: pointer; border: none; background: none; }
+
+  /* ---------- 森林背景點綴 ---------- */
+  .bg-forest {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-forest svg { position: absolute; display: block; opacity: .92; }
+  .bg-left { left: -24px; bottom: -10px; width: clamp(140px, 22vw, 270px); }
+  .bg-right { right: -24px; bottom: -10px; width: clamp(140px, 22vw, 270px); transform: scaleX(-1); }
+  @media (max-width: 760px) { .bg-left, .bg-right { opacity: .45; width: 130px; } }
+
+  /* ---------- 主容器與頂部列（topbar 永遠在主卡片外方） ---------- */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1040px; margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) clamp(10px, 2.6vw, 24px) max(18px, env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 46px; padding: 8px 16px;
+    border-radius: 999px; background: var(--card); border: 3px solid var(--line);
+    font-weight: 800; font-size: .98rem; text-decoration: none; color: var(--ink);
+    box-shadow: 0 4px 0 var(--line);
+    transition: transform .12s, box-shadow .12s, background .15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { background: #FFFBF0; }
+  .pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .icon-btn { width: 48px; height: 48px; padding: 0; }
+  .icon-btn svg { width: 24px; height: 24px; }
+
+  .screen { display: none; flex: 1; flex-direction: column; gap: 14px; animation: fadeIn .3s ease; }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: rgba(255, 253, 247, 0.96);
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 0 rgba(92, 67, 50, 0.14), 0 14px 28px rgba(65, 47, 36, 0.08);
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- 首頁設定 ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: clamp(16px, 3vw, 26px) clamp(16px, 3.5vw, 32px);
+    background: linear-gradient(180deg, #FFFDF7 0%, #F5F2E4 62%, #E3EAD0 100%);
+    text-align: center;
+  }
+  .hero-art {
+    display: flex; align-items: flex-end; justify-content: center; gap: 12px;
+    margin-bottom: 6px;
+  }
+  .hero-scene { width: min(100%, 440px); height: auto; display: block; margin: 0 auto 4px; }
+  .hero .tag {
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    background: var(--gold-soft); border: 2px solid var(--gold);
+    font-weight: 800; font-size: .92rem; color: #8A6112;
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 5.5vw, 2.65rem); letter-spacing: 2px;
+    color: var(--pine); margin: 6px 0 4px;
+    text-shadow: 0 2px 0 rgba(255,255,255,.9);
+  }
+  .hero p { font-size: clamp(.98rem, 3vw, 1.12rem); color: var(--ink-soft); font-weight: 700; }
+
+  .setup-card { padding: clamp(14px, 3vw, 24px); display: flex; flex-direction: column; gap: 18px; }
+  .sec-head {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 1.12rem; font-weight: 900; color: var(--pine);
+    margin-bottom: 10px;
+  }
+  .sec-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--pine); color: #fff; font-size: .92rem;
+    display: inline-grid; place-items: center; flex: none;
+  }
+  .sec-sub { font-size: .88rem; font-weight: 700; color: var(--ink-soft); }
+
+  .players-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .players-setup { grid-template-columns: 1fr; } }
+  .p-panel {
+    border-radius: 20px; padding: 14px; border: 3px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .p-panel.p1 { background: var(--p1-soft); border-color: var(--p1-border); }
+  .p-panel.p2 { background: var(--p2-soft); border-color: var(--p2-border); }
+  .p-panel-top {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .p-preview {
+    width: 66px; height: 66px; border-radius: 50%; background: #fff;
+    border: 3px solid currentColor; display: grid; place-items: center; flex: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,.08);
+  }
+  .p-panel.p1 .p-preview { color: var(--p1); }
+  .p-panel.p2 .p-preview { color: var(--p2); }
+  .p-preview svg { width: 58px; height: 58px; }
+  .p-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 10px; border-radius: 999px; color: #fff;
+    font-weight: 900; font-size: .88rem;
+  }
+  .p-panel.p1 .p-badge { background: var(--p1); }
+  .p-panel.p2 .p-badge { background: var(--p2); }
+  .p-chosen-name { font-size: 1.2rem; font-weight: 900; margin-top: 2px; }
+  .bow-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; display: inline-block; }
+
+  .animal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .animal-opt {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 7px 4px; border-radius: 16px; background: rgba(255,255,255,.88);
+    border: 3px solid transparent; box-shadow: 0 3px 0 rgba(92,67,50,.12);
+    font-weight: 800; font-size: .92rem; transition: transform .12s, border-color .15s, background .15s;
+  }
+  .animal-opt svg { width: 48px; height: 48px; }
+  .animal-opt:active { transform: translateY(2px); }
+  .p-panel.p1 .animal-opt.selected { border-color: var(--p1); background: #fff; box-shadow: 0 4px 0 var(--p1-border); }
+  .p-panel.p2 .animal-opt.selected { border-color: var(--p2); background: #fff; box-shadow: 0 4px 0 var(--p2-border); }
+
+  .twin-note {
+    text-align: center; font-weight: 800; font-size: .94rem; color: var(--pine);
+    background: var(--gold-soft); border: 2px dashed var(--gold);
+    border-radius: 14px; padding: 6px 12px;
+  }
+
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .opt-grid { grid-template-columns: 1fr; } }
+  .choice-card {
+    text-align: left; padding: 13px 16px; border-radius: 18px;
+    background: #fff; border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line);
+    display: flex; align-items: center; gap: 12px;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .choice-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .choice-card[aria-pressed="true"] {
+    background: #F0F6E6; border-color: var(--pine); box-shadow: 0 4px 0 var(--olive);
+  }
+  .choice-ico {
+    width: 50px; height: 50px; border-radius: 14px; background: var(--cream);
+    border: 2px solid var(--line); display: grid; place-items: center; font-size: 1.65rem; flex: none;
+  }
+  .choice-card[aria-pressed="true"] .choice-ico { background: #fff; border-color: var(--olive); }
+  .choice-card strong { display: block; font-size: 1.08rem; color: var(--ink); }
+  .choice-card small { display: block; font-size: .86rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+
+  .start-wrap { display: flex; justify-content: center; margin-top: 4px; }
+  .big-btn {
+    min-width: 170px; min-height: 60px; padding: 12px 28px; border-radius: 20px;
+    font-size: clamp(1.1rem, 3.6vw, 1.32rem); font-weight: 900; letter-spacing: 1px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .big-btn:active { transform: translateY(4px); }
+  .big-btn:disabled { opacity: .5; pointer-events: none; }
+  .btn-forest { background: var(--pine); color: #fff; box-shadow: 0 6px 0 var(--pine-deep); }
+  .btn-forest:active { box-shadow: 0 2px 0 var(--pine-deep); }
+  .btn-p1 { background: var(--p1); color: #fff; box-shadow: 0 6px 0 var(--p1-dark); }
+  .btn-p1:active { box-shadow: 0 2px 0 var(--p1-dark); }
+  .btn-p2 { background: var(--p2); color: #fff; box-shadow: 0 6px 0 var(--p2-dark); }
+  .btn-p2:active { box-shadow: 0 2px 0 var(--p2-dark); }
+  .btn-soft { background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: 0 6px 0 var(--line); }
+  .btn-soft:active { box-shadow: 0 2px 0 var(--line); }
+
+  /* ---------- 遊戲主畫面 ---------- */
+  .game-shell {
+    padding: clamp(12px, 2.2vw, 20px);
+    display: flex; flex-direction: column; gap: clamp(10px, 1.8vw, 14px);
+  }
+
+  /* 全景 0 → 100 迷你進度條 */
+  .minimap-wrap {
+    background: linear-gradient(180deg, #F6F4E7 0%, #ECF0DC 100%);
+    border: 2.5px solid #D3DCBA; border-radius: 18px;
+    padding: 10px 14px 12px;
+  }
+  .mini-scores {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .score-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 12px 4px 6px; border-radius: 999px; background: #fff;
+    border: 2.5px solid var(--line); font-weight: 900; font-size: .95rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .score-chip.p1 { border-color: var(--p1-border); color: var(--p1-dark); }
+  .score-chip.p2 { border-color: var(--p2-border); color: var(--p2-dark); }
+  .score-chip.active.p1 { border-color: var(--p1); box-shadow: 0 0 0 4px rgba(217,78,67,.18); transform: scale(1.03); }
+  .score-chip.active.p2 { border-color: var(--p2); box-shadow: 0 0 0 4px rgba(47,126,196,.18); transform: scale(1.03); }
+  .score-chip svg { width: 30px; height: 30px; }
+  .lead-tag {
+    font-weight: 800; font-size: .88rem; color: var(--pine);
+    background: rgba(255,255,255,.85); border: 2px solid #D2DBB8;
+    padding: 3px 10px; border-radius: 999px;
+  }
+
+  .mini-bar-area { position: relative; height: 70px; margin: 0 14px; }
+  .mini-rail {
+    position: absolute; left: 0; right: 0; top: 24px; height: 10px;
+    background: #E2D5BE; border-radius: 999px; border: 2px solid #CBB99B; overflow: hidden;
+  }
+  .mini-fill-p1, .mini-fill-p2 {
+    position: absolute; left: 0; height: 50%; transition: width .35s ease;
+  }
+  .mini-fill-p1 { top: 0; background: rgba(217,78,67,.55); }
+  .mini-fill-p2 { bottom: 0; background: rgba(47,126,196,.55); }
+  .mini-ticks {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: flex; justify-content: space-between;
+    font-size: .74rem; font-weight: 800; color: var(--ink-soft); pointer-events: none;
+  }
+  .mini-pin {
+    position: absolute; left: 0%; transform: translateX(-50%);
+    width: 26px; height: 26px; border-radius: 50%; background: #fff;
+    border: 3px solid currentColor; display: grid; place-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,.18);
+    transition: left .32s cubic-bezier(.3,1.2,.4,1);
+    z-index: 2;
+  }
+  .mini-pin svg { width: 20px; height: 20px; }
+  .mini-pin.p1 { top: 0; color: var(--p1); }
+  .mini-pin.p2 { top: 28px; color: var(--p2); }
+
+  /* ---------- 直線賽道（0 → 100 森林步道平滑捲動） ---------- */
+  .track-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: -4px;
+  }
+  .track-edge-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: #EFF5E3; border: 2px solid #C5D4A3;
+    font-size: .86rem; font-weight: 800; color: var(--pine);
+  }
+  .track-focus-btn {
+    padding: 4px 12px; border-radius: 999px;
+    background: #FFFDF7; border: 2px solid #C5D4A3;
+    font-size: .86rem; font-weight: 800; color: var(--pine);
+    box-shadow: 0 2px 0 #C5D4A3;
+  }
+  .track-focus-btn:active { transform: translateY(2px); box-shadow: none; }
+
+  .track-window {
+    position: relative;
+    border-radius: 22px;
+    border: 3.5px solid #8DA15B;
+    background: linear-gradient(180deg, #FBF8EE 0%, #EFF3E0 30%, #98A960 30%, #83964E 100%);
+    overflow: hidden;
+    box-shadow: inset 0 3px 10px rgba(39,84,58,.12), 0 4px 0 rgba(141,161,91,.35);
+  }
+  .track-scroll {
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #6B8242 #DCE4C2;
+    padding: 0 22px 0;
+    position: relative;
+  }
+  .track-scroll::-webkit-scrollbar { height: 8px; }
+  .track-scroll::-webkit-scrollbar-track { background: #DCE4C2; }
+  .track-scroll::-webkit-scrollbar-thumb { background: #6E8544; border-radius: 999px; }
+  .track-world {
+    position: relative;
+    width: calc(101 * var(--cell-w));
+    display: flex; flex-direction: column;
+  }
+
+  /* 上方森林樹林天際線（無縫重複繪本風樹冠、樹幹、草丘與蘑菇） */
+  .forest-top {
+    position: relative;
+    height: 86px;
+    width: calc(100% + 44px);
+    margin: 0 -22px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='86' viewBox='0 0 360 86'%3E%3Cpath d='M0 66 Q45 54 90 64 Q145 72 195 60 Q255 50 315 62 Q340 68 360 66 L360 86 L0 86 Z' fill='%23A6B66F'/%3E%3Cpath d='M0 74 Q60 64 125 74 Q195 82 270 70 Q320 65 360 74 L360 86 L0 86 Z' fill='%2391A45B'/%3E%3C!-- 樹1深松綠 --%3E%3Crect x='34' y='44' width='10' height='36' rx='4' fill='%235C4332'/%3E%3Cpath d='M39 58 L27 48 M39 53 L50 45' stroke='%235C4332' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M39 4 C22 4 14 16 17 28 C8 34 10 50 23 54 C26 62 52 62 56 54 C68 50 70 34 61 28 C64 16 56 4 39 4 Z' fill='%2327543A'/%3E%3C!-- 小灌木 --%3E%3Cpath d='M68 74 Q70 58 84 60 Q94 52 104 62 Q114 60 116 74 Z' fill='%236B8142'/%3E%3C!-- 樹2橄欖綠 --%3E%3Crect x='128' y='40' width='11' height='40' rx='4' fill='%236A4E3A'/%3E%3Cpath d='M133 55 L121 44 M134 50 L146 42' stroke='%236A4E3A' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M133 8 C114 8 106 20 110 31 C100 38 103 53 117 57 C122 64 146 64 150 56 C164 52 165 36 156 30 C160 18 150 8 133 8 Z' fill='%237D914E'/%3E%3C!-- 樹3中松綠 --%3E%3Crect x='206' y='48' width='9' height='32' rx='4' fill='%235C4332'/%3E%3Cpath d='M210 16 C195 16 188 27 191 36 C183 42 185 55 197 58 C201 64 220 64 224 58 C235 54 237 42 229 36 C232 26 224 16 210 16 Z' fill='%232F6144'/%3E%3C!-- 灌木 --%3E%3Cpath d='M238 75 Q242 62 254 63 Q264 56 274 66 Q282 65 284 75 Z' fill='%2327543A'/%3E%3C!-- 樹4暖橄欖 --%3E%3Crect x='304' y='42' width='11' height='38' rx='4' fill='%235C4332'/%3E%3Cpath d='M309 56 L297 46 M310 51 L322 44' stroke='%235C4332' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M309 6 C291 6 283 18 287 30 C278 36 280 52 294 56 C298 63 321 63 325 56 C339 51 340 36 331 29 C335 17 326 6 309 6 Z' fill='%23859852'/%3E%3C!-- 樹邊紅蘑菇與草葉 --%3E%3Crect x='84' y='72' width='5' height='10' rx='2' fill='%23F4E4C6'/%3E%3Cpath d='M76 74 Q86.5 62 97 74 Z' fill='%23D95C4A'/%3E%3Ccircle cx='84' cy='70' r='1.4' fill='%23FFF7E8'/%3E%3Ccircle cx='90' cy='71' r='1.1' fill='%23FFF7E8'/%3E%3Crect x='262' y='73' width='4.5' height='9' rx='2' fill='%23F4E4C6'/%3E%3Cpath d='M255 75 Q264 65 273 75 Z' fill='%23D95C4A'/%3E%3Ccircle cx='262' cy='71' r='1.2' fill='%23FFF7E8'/%3E%3Cpath d='M168 82 l-3-9 5 4 2-10 3 10 5-4-3 9z M342 82 l-3-8 4 4 2-9 2 9 4-4-2 8z' fill='%2327543A'/%3E%3C/svg%3E") repeat-x left bottom / 360px 86px,
+      linear-gradient(180deg, #FBF8EE 0%, #EEF2DE 72%, #98A960 72%, #91A45B 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .mile-sign {
+    position: absolute; bottom: 4px; transform: translateX(-50%);
+    display: inline-flex; flex-direction: column; align-items: center;
+    z-index: 3;
+  }
+  .mile-board {
+    background: #FFF6E0; border: 2px solid #6E4F37; color: #523926;
+    font-size: .72rem; font-weight: 900; padding: 1px 7px; border-radius: 7px;
+    box-shadow: 0 2px 0 rgba(92,67,50,.28); white-space: nowrap;
+  }
+  .mile-sign.start-sign .mile-board { background: var(--pine); color: #fff; border-color: var(--pine-deep); }
+  .mile-sign.end-sign .mile-board { background: #E9B649; color: #412F24; border-color: #6E4F37; font-size: .78rem; }
+  .mile-post { width: 4px; height: 9px; background: #6E4F37; border-radius: 0 0 2px 2px; }
+
+  /* 兩條跑道之間的草地分隔帶 */
+  .forest-mid {
+    height: 18px;
+    width: calc(100% + 44px);
+    margin: 0 -22px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='18' viewBox='0 0 180 18'%3E%3Cpath d='M18 16 l-2-7 4 3 2-8 2 8 4-3-2 7z M98 16 l-2-6 3 3 2-7 2 7 3-3-2 6z M152 16 l-2-7 4 3 1-7 2 7 3-3-2 7z' fill='%232F6144'/%3E%3Ccircle cx='56' cy='10' r='3' fill='%23FFF8E2'/%3E%3Ccircle cx='56' cy='10' r='1.3' fill='%23E9B649'/%3E%3Ccircle cx='130' cy='11' r='2.6' fill='%23F6C2B5'/%3E%3Ccircle cx='130' cy='11' r='1.1' fill='%23FFF8E2'/%3E%3C/svg%3E") repeat-x center / 180px 18px,
+      #91A45B;
+    pointer-events: none;
+  }
+
+  /* 下方森林前景（紅蘑菇、灌木叢、深綠草簇與小花） */
+  .forest-bot {
+    height: 44px;
+    width: calc(100% + 44px);
+    margin: 0 -22px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='44' viewBox='0 0 360 44'%3E%3C!-- 大＋小紅蘑菇組1 --%3E%3Crect x='34' y='21' width='7' height='16' rx='3' fill='%23F5E6CA'/%3E%3Cpath d='M21 24 Q37.5 6 54 24 Z' fill='%23D95C4A'/%3E%3Ccircle cx='33' cy='17' r='2.1' fill='%23FFF7E8'/%3E%3Ccircle cx='43' cy='19' r='1.7' fill='%23FFF7E8'/%3E%3Crect x='58' y='28' width='5' height='10' rx='2' fill='%23F5E6CA'/%3E%3Cpath d='M50 30 Q60.5 19 71 30 Z' fill='%23DF6C58'/%3E%3Ccircle cx='59' cy='26' r='1.3' fill='%23FFF7E8'/%3E%3C!-- 草叢與灌木 --%3E%3Cpath d='M88 38 l-4-12 7 6 3-13 3 13 6-6-3 12z' fill='%2327543A'/%3E%3Cpath d='M124 44 Q128 24 146 25 Q158 14 174 26 Q188 24 192 44 Z' fill='%236B8142'/%3E%3Cpath d='M138 44 Q144 30 158 32 Q168 25 178 36 Q184 36 186 44 Z' fill='%2327543A' opacity='.55'/%3E%3C!-- 紅蘑菇組2 --%3E%3Crect x='228' y='22' width='7' height='15' rx='3' fill='%23F5E6CA'/%3E%3Cpath d='M216 25 Q231.5 8 247 25 Z' fill='%23D95C4A'/%3E%3Ccircle cx='228' cy='18' r='2' fill='%23FFF7E8'/%3E%3Ccircle cx='237' cy='20' r='1.5' fill='%23FFF7E8'/%3E%3C!-- 小花與深綠草 --%3E%3Cpath d='M266 39 l-3-10 5 5 3-11 3 11 5-5-3 10z' fill='%2327543A'/%3E%3Ccircle cx='294' cy='24' r='4.2' fill='%23FFF8E2'/%3E%3Ccircle cx='294' cy='24' r='1.8' fill='%23E9B649'/%3E%3Cpath d='M310 44 Q315 26 332 28 Q344 20 356 32 L356 44 Z' fill='%235D753A'/%3E%3Crect x='324' y='29' width='5' height='10' rx='2' fill='%23F5E6CA'/%3E%3Cpath d='M316 31 Q326.5 20 337 31 Z' fill='%23D95C4A'/%3E%3Ccircle cx='325' cy='27' r='1.3' fill='%23FFF7E8'/%3E%3C/svg%3E") repeat-x left bottom / 360px 44px,
+      linear-gradient(180deg, #91A45B 0%, #7F934D 100%);
+    pointer-events: none;
+  }
+
+  .lane {
+    position: relative; height: 80px;
+    background:
+      radial-gradient(circle at 18px 18px, rgba(139,98,62,.12) 2px, transparent 2.5px) repeat-x 0 0 / 66px 80px,
+      radial-gradient(circle at 48px 52px, rgba(255,250,238,.28) 2px, transparent 2.5px) repeat-x 0 0 / 66px 80px,
+      linear-gradient(180deg, #E5C59A 0%, #D9B07F 100%);
+    border-radius: 16px; border: 3px solid #B78C5F;
+    display: flex; align-items: stretch;
+    transition: box-shadow .25s, border-color .25s;
+    z-index: 2;
+  }
+  .lane.p1.active-lane { border-color: var(--p1); box-shadow: 0 0 0 4px rgba(217,78,67,.28); }
+  .lane.p2.active-lane { border-color: var(--p2); box-shadow: 0 0 0 4px rgba(47,126,196,.28); }
+  .lane::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0;
+    border-top: 2px dashed rgba(255,248,232,.42); pointer-events: none;
+  }
+
+  .step-cell {
+    width: var(--cell-w); flex: none; height: 100%;
+    border-right: 1.5px dashed rgba(112, 83, 61, 0.22);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 5px; position: relative;
+  }
+  .step-cell:last-child { border-right: none; }
+  .step-num {
+    font-size: .85rem; font-weight: 900; color: #5C4332;
+    background: #FFF9EC; border: 1.5px solid #C8A276;
+    padding: 0 7px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 0 rgba(92,67,50,.15);
+    transition: transform .18s, background .18s, color .18s;
+  }
+  .step-cell.start { background: rgba(39, 84, 58, 0.14); border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+  .step-cell.start .step-num { background: var(--pine); color: #fff; border-color: var(--pine-deep); }
+  .step-cell.ten .step-num { background: var(--gold-soft); color: #8A5D12; border-color: var(--gold); }
+  .step-cell.finish {
+    background: repeating-linear-gradient(45deg, rgba(233,182,73,.34) 0 8px, rgba(255,253,247,.75) 8px 16px);
+    border-top-right-radius: 12px; border-bottom-right-radius: 12px;
+  }
+  .step-cell.finish .step-num { background: #C87B16; color: #fff; border-color: #9A5B0B; }
+  .step-cell.lit .step-num { background: var(--gold); color: #fff; transform: scale(1.22); }
+
+  /* 動物棋子（跳格動畫） */
+  .runner {
+    position: absolute; left: 0; top: 1px; width: var(--cell-w); height: 54px;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 5;
+    transition: transform .22s cubic-bezier(.25,.9,.35,1);
+    will-change: transform;
+  }
+  .runner-body {
+    width: 54px; height: 54px; position: relative;
+    display: grid; place-items: center;
+    filter: drop-shadow(0 4px 3px rgba(65,47,36,.24));
+    transition: transform .12s;
+  }
+  .runner-body svg { width: 54px; height: 54px; }
+  .runner.hopping .runner-body { animation: hopArc .21s ease-in-out; }
+  @keyframes hopArc {
+    0% { transform: translateY(0) scale(1.06, .92); }
+    48% { transform: translateY(-22px) scale(.94, 1.08); }
+    100% { transform: translateY(0) scale(1.05, .94); }
+  }
+  .runner.active-runner .runner-body { animation: idleBob 1.4s ease-in-out infinite; }
+  .runner.active-runner.hopping .runner-body { animation: hopArc .21s ease-in-out; }
+  @keyframes idleBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  /* ---------- 互動答題區 ---------- */
+  .stage {
+    border-radius: 22px; padding: clamp(12px, 2.4vw, 20px);
+    border: 3px solid var(--line); background: #FFFDF8;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    transition: border-color .25s, background .25s;
+  }
+  .stage.turn-p1 { border-color: var(--p1-border); background: linear-gradient(180deg, #FFFDF9 0%, #FFF7F5 100%); }
+  .stage.turn-p2 { border-color: var(--p2-border); background: linear-gradient(180deg, #FFFDF9 0%, #F4F9FE 100%); }
+
+  .turn-banner {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    width: 100%;
+  }
+  .turn-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px 6px 8px; border-radius: 999px; color: #fff;
+    font-weight: 900; font-size: clamp(1rem, 3.2vw, 1.15rem);
+    box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+  .turn-pill.p1 { background: var(--p1); }
+  .turn-pill.p2 { background: var(--p2); }
+  .turn-pill .tp-ava {
+    width: 34px; height: 34px; border-radius: 50%; background: #fff;
+    display: grid; place-items: center;
+  }
+  .turn-pill .tp-ava svg { width: 30px; height: 30px; }
+  .chances-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--line);
+    font-weight: 800; font-size: .92rem; color: var(--ink);
+  }
+  .chances-pill.warn { background: var(--warn-soft); border-color: #EBB56A; color: #9E520A; }
+
+  /* 骰子區 */
+  .dice-zone {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    position: relative; min-height: 82px;
+  }
+  .die {
+    width: 74px; height: 74px; border-radius: 18px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #F6EFE2 100%);
+    border: 3.5px solid var(--bark);
+    box-shadow: 0 6px 0 rgba(92,67,50,.28), inset 0 -3px 0 rgba(92,67,50,.08);
+    display: grid; place-items: center; position: relative;
+    transition: transform .18s, opacity .25s, border-color .2s;
+  }
+  .die.rolling { animation: dieSpin .18s linear infinite; }
+  @keyframes dieSpin {
+    0% { transform: rotate(-10deg) scale(1.06); }
+    50% { transform: rotate(10deg) scale(.95); }
+    100% { transform: rotate(-10deg) scale(1.06); }
+  }
+  .die.bomb {
+    background: linear-gradient(145deg, #FFF3EE 0%, #FAD9D2 100%);
+    border-color: var(--p1);
+  }
+  .die.bomb-dim { opacity: .55; transform: scale(.92); }
+  .die.boom-hit { animation: boomShake .5s ease; }
+  @keyframes boomShake {
+    0%,100% { transform: scale(1) rotate(0); }
+    20% { transform: scale(1.22) rotate(-14deg); }
+    45% { transform: scale(1.18) rotate(14deg); }
+    70% { transform: scale(1.08) rotate(-8deg); }
+  }
+  .die svg { width: 58px; height: 58px; display: block; }
+  .dice-plus { font-size: 1.8rem; font-weight: 900; color: var(--ink-soft); }
+
+  /* 爆炸特效覆蓋 */
+  .boom-fx {
+    position: absolute; inset: -16px; pointer-events: none;
+    display: none; place-items: center; z-index: 10;
+  }
+  .boom-fx.show { display: grid; animation: boomPop .75s ease forwards; }
+  @keyframes boomPop {
+    0% { transform: scale(.3); opacity: 0; }
+    30% { transform: scale(1.15); opacity: 1; }
+    80% { transform: scale(1.02); opacity: 1; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+  .boom-badge {
+    background: #D94E43; color: #FFF8DF; border: 4px solid #F7D77E;
+    padding: 8px 18px; border-radius: 999px; font-weight: 900; font-size: 1.35rem;
+    box-shadow: 0 6px 18px rgba(217,78,67,.38); white-space: nowrap;
+  }
+
+  /* 算式顯示 */
+  .equation {
+    display: none; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: clamp(6px, 1.8vw, 12px);
+    font-size: clamp(1.9rem, 6.8vw, 2.9rem); font-weight: 900;
+    line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .equation.show { display: flex; }
+  .equation .eq-pos { color: var(--pine); }
+  .equation .eq-op { color: var(--ink-soft); font-weight: 800; }
+  .equation .eq-die { color: #C26B22; }
+  .equation .eq-ans {
+    min-width: 2.1em; height: 1.35em; padding: 0 .25em;
+    display: inline-grid; place-items: center;
+    border-radius: 16px; border: 4px dashed var(--line);
+    background: #fff; color: var(--ink); transition: all .2s;
+  }
+  .equation .eq-ans.filled { border-style: solid; border-color: var(--pine); background: #F4F9EC; color: var(--pine); }
+  .equation .eq-ans.right { border-style: solid; border-color: var(--good); background: var(--good-soft); color: var(--good); animation: pop .35s ease; }
+  .equation .eq-ans.wrong { border-style: solid; border-color: var(--p1); background: var(--p1-soft); color: var(--p1); animation: shake .4s; }
+  @keyframes pop { 0% { transform: scale(.82); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  /* 訊息氣泡 */
+  .msg-bar {
+    width: 100%; max-width: 680px; text-align: center;
+    padding: 9px 16px; border-radius: 16px;
+    background: #F4F5EB; border: 2px solid #D8DFC6;
+    font-weight: 800; font-size: clamp(.96rem, 3vw, 1.08rem); color: var(--ink);
+    transition: background .2s, border-color .2s;
+  }
+  .msg-bar.good { background: var(--good-soft); border-color: #A7D7B7; color: #26653C; }
+  .msg-bar.warn { background: var(--warn-soft); border-color: #EDBD7A; color: #8B4909; }
+  .msg-bar.boom { background: var(--p1-soft); border-color: var(--p1-border); color: var(--p1-dark); }
+
+  /* 數字鍵盤（0–9、退格、確定） */
+  .keypad {
+    display: none; width: 100%; max-width: 440px;
+    grid-template-columns: repeat(6, 1fr); gap: 8px;
+    padding: 10px; border-radius: 20px;
+    background: var(--cream); border: 2.5px solid var(--line);
+  }
+  .keypad.show { display: grid; }
+  @media (max-width: 520px) { .keypad.show { grid-template-columns: repeat(4, 1fr); } }
+  .kbtn {
+    min-height: 54px; border-radius: 14px;
+    background: #fff; border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line);
+    font-size: 1.45rem; font-weight: 900; color: var(--ink);
+    display: grid; place-items: center;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .kbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .kbtn.k-back { background: #FFF5E5; border-color: #E7C998; box-shadow: 0 4px 0 #E7C998; font-size: 1.05rem; color: #8D5517; }
+  .kbtn.k-ok { background: var(--pine); border-color: var(--pine-deep); box-shadow: 0 4px 0 var(--pine-deep); color: #fff; font-size: 1.12rem; }
+  @media (min-width: 521px) {
+    .kbtn.k-back { grid-column: span 1; }
+    .kbtn.k-ok { grid-column: span 1; }
+  }
+  @media (max-width: 520px) {
+    .kbtn.k-ok { grid-column: span 2; }
+  }
+
+  /* 四選一按鈕 */
+  .choices {
+    display: none; width: 100%; max-width: 520px;
+    grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .choices.show { display: grid; }
+  @media (max-width: 520px) { .choices.show { grid-template-columns: repeat(2, 1fr); } }
+  .cbtn {
+    min-height: 68px; border-radius: 20px;
+    background: #fff; border: 3.5px solid var(--line); box-shadow: 0 5px 0 var(--line);
+    font-size: clamp(1.65rem, 5.5vw, 2.2rem); font-weight: 900; color: var(--ink);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .cbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  .cbtn.wrong { opacity: .35; pointer-events: none; border-color: var(--p1-border); animation: shake .4s; }
+  .cbtn.right { background: var(--good-soft); border-color: var(--good); box-shadow: 0 5px 0 var(--good); color: var(--good); }
+
+  .action-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- 結算勝利畫面 ---------- */
+  .result-card {
+    padding: clamp(20px, 4vw, 38px) clamp(16px, 4vw, 34px);
+    text-align: center; margin: auto 0;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #F7F5E6 100%);
+  }
+  .winner-stage {
+    position: relative; width: 126px; height: 126px; border-radius: 50%;
+    background: #fff; border: 5px solid var(--gold);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 0 rgba(233,182,73,.3), 0 14px 28px rgba(92,67,50,.12);
+    animation: pop .5s ease;
+  }
+  .winner-stage svg { width: 104px; height: 104px; }
+  .winner-crown {
+    position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+    font-size: 2.2rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));
+  }
+  .result-card h2 { font-size: clamp(1.65rem, 5.6vw, 2.4rem); color: var(--pine); }
+  .result-sub { font-size: 1.08rem; font-weight: 800; color: var(--ink-soft); }
+
+  .res-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    width: 100%; max-width: 620px;
+  }
+  @media (max-width: 560px) { .res-grid { grid-template-columns: 1fr; } }
+  .res-box {
+    padding: 14px; border-radius: 18px; background: #fff; border: 3px solid var(--line);
+    display: flex; align-items: center; gap: 12px; text-align: left;
+  }
+  .res-box.p1 { border-color: var(--p1-border); background: var(--p1-soft); }
+  .res-box.p2 { border-color: var(--p2-border); background: var(--p2-soft); }
+  .res-box.win { box-shadow: 0 0 0 4px rgba(233,182,73,.45); }
+  .res-box svg { width: 58px; height: 58px; flex: none; }
+  .res-box strong { display: block; font-size: 1.08rem; }
+  .res-box span { display: block; font-size: .92rem; font-weight: 700; color: var(--ink-soft); }
+
+  .leaf-conf {
+    position: fixed; top: -36px; z-index: 60; pointer-events: none;
+    width: 24px; height: 24px; animation: fallLeaf linear forwards;
+  }
+  @keyframes fallLeaf { to { transform: translateY(110vh) rotate(540deg); } }
+
+  /* 橫向平板緊湊排版 */
+  @media (max-height: 760px) and (min-width: 720px) {
+    .forest-top { height: 70px; background-size: 300px 70px, 100% 100%; }
+    .forest-mid { height: 14px; }
+    .forest-bot { height: 34px; background-size: 290px 34px, 100% 100%; }
+    .lane { height: 68px; }
+    .runner { height: 46px; }
+    .runner-body, .runner-body svg { width: 46px; height: 46px; }
+    .die { width: 64px; height: 64px; }
+    .die svg { width: 50px; height: 50px; }
+    .kbtn { min-height: 48px; }
+  }
+  @media (max-width: 520px) {
+    :root { --cell-w: 58px; }
+    .forest-top { height: 72px; background-size: 310px 72px, 100% 100%; }
+    .forest-bot { height: 38px; background-size: 310px 38px, 100% 100%; }
+    .lane { height: 72px; }
+    .runner-body, .runner-body svg { width: 48px; height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景森林點綴（原創繪本風扁平向量） -->
+<div class="bg-forest" aria-hidden="true">
+  <svg class="bg-left" viewBox="0 0 260 240">
+    <ellipse cx="110" cy="222" rx="125" ry="26" fill="#95A562"/>
+    <path d="M22 182 Q24 148 54 146 Q68 128 92 142 Q118 140 120 178 Z" fill="#7D914E"/>
+    <rect x="64" y="108" width="18" height="106" rx="7" fill="#5C4332"/>
+    <path d="M73 142 L48 118 M75 130 L98 112" stroke="#5C4332" stroke-width="8" stroke-linecap="round"/>
+    <path d="M73 16 C40 16 26 42 32 62 C16 74 18 106 38 116 C36 134 58 144 74 138 C92 146 116 134 114 114 C132 104 132 74 116 62 C122 40 104 16 73 16 Z" fill="#27543A"/>
+    <rect x="148" y="128" width="14" height="86" rx="6" fill="#6D503B"/>
+    <path d="M155 54 C130 54 120 76 125 94 C112 104 114 130 132 138 C136 150 174 150 180 136 C198 128 198 102 184 92 C190 74 178 54 155 54 Z" fill="#7D914E"/>
+    <rect x="196" y="190" width="10" height="22" rx="4" fill="#F4E4C6"/>
+    <path d="M180 194 Q201 164 222 194 Z" fill="#D95C4A"/>
+    <circle cx="196" cy="184" r="3" fill="#FFF7E8"/><circle cx="208" cy="187" r="2.5" fill="#FFF7E8"/>
+    <path d="M126 212 l-5-14 9 7 4-15 4 15 8-7-4 14z" fill="#27543A"/>
+  </svg>
+  <svg class="bg-right" viewBox="0 0 260 240">
+    <ellipse cx="110" cy="222" rx="125" ry="26" fill="#95A562"/>
+    <rect x="64" y="108" width="18" height="106" rx="7" fill="#5C4332"/>
+    <path d="M73 16 C40 16 26 42 32 62 C16 74 18 106 38 116 C36 134 58 144 74 138 C92 146 116 134 114 114 C132 104 132 74 116 62 C122 40 104 16 73 16 Z" fill="#27543A"/>
+    <rect x="148" y="128" width="14" height="86" rx="6" fill="#6D503B"/>
+    <path d="M155 54 C130 54 120 76 125 94 C112 104 114 130 132 138 C136 150 174 150 180 136 C198 128 198 102 184 92 C190 74 178 54 155 54 Z" fill="#7D914E"/>
+    <rect x="34" y="192" width="9" height="20" rx="4" fill="#F4E4C6"/>
+    <path d="M20 196 Q38 170 56 196 Z" fill="#D95C4A"/>
+    <circle cx="34" cy="187" r="2.6" fill="#FFF7E8"/><circle cx="44" cy="190" r="2.2" fill="#FFF7E8"/>
+  </svg>
+</div>
+
+<!-- 共用 SVG 圖示 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ico-spk" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+      <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-mute" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+      <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="app">
+  <!-- 統一頂部列：位於主卡片外方左上角 -->
+  <header class="topbar">
+    <a class="pill-btn" href="../../">← 返回主頁</a>
+    <div class="topbar-right">
+      <button class="pill-btn hidden" id="btn-back-setup" type="button">返回遊戲主頁</button>
+      <button class="pill-btn icon-btn" id="btn-mute" type="button" aria-label="靜音開關">
+        <svg><use href="#ico-spk"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 首頁設定 ================= -->
+  <section class="screen active" id="screen-home" aria-labelledby="game-title">
+    <div class="card hero">
+      <svg class="hero-scene" viewBox="0 0 460 118" aria-hidden="true">
+        <ellipse cx="230" cy="108" rx="215" ry="18" fill="#A5B56E"/>
+        <path d="M185 112 Q216 96 232 92 Q256 86 286 112 Z" fill="#D8AD7D"/>
+        <!-- 左樹 -->
+        <rect x="64" y="56" width="12" height="50" rx="5" fill="#5C4332"/>
+        <path d="M70 10 C48 10 38 26 42 40 C30 48 32 68 48 74 C52 84 88 84 94 74 C110 68 110 46 98 38 C102 24 90 10 70 10 Z" fill="#27543A"/>
+        <rect x="122" y="64" width="10" height="40" rx="4" fill="#6D503B"/>
+        <path d="M127 26 C110 26 102 40 106 52 C98 58 100 74 114 78 C122 84 142 84 146 76 C158 70 158 54 148 48 C152 36 142 26 127 26 Z" fill="#7D914E"/>
+        <!-- 右樹 -->
+        <rect x="330" y="62" width="10" height="44" rx="4" fill="#6D503B"/>
+        <path d="M335 24 C316 24 308 38 312 52 C302 58 304 76 318 80 C328 86 350 86 354 78 C366 72 366 56 356 48 C360 36 350 24 335 24 Z" fill="#7D914E"/>
+        <rect x="384" y="54" width="12" height="52" rx="5" fill="#5C4332"/>
+        <path d="M390 12 C368 12 358 28 362 42 C350 50 352 70 368 76 C374 86 408 86 414 76 C428 68 428 48 416 40 C420 26 408 12 390 12 Z" fill="#27543A"/>
+        <!-- 紅蘑菇與草叢 -->
+        <rect x="100" y="92" width="8" height="16" rx="3" fill="#F4E4C6"/>
+        <path d="M88 94 Q104 74 120 94 Z" fill="#D95C4A"/>
+        <circle cx="101" cy="87" r="2.2" fill="#FFF7E8"/><circle cx="109" cy="89" r="1.8" fill="#FFF7E8"/>
+        <rect x="358" y="93" width="7" height="14" rx="3" fill="#F4E4C6"/>
+        <path d="M348 95 Q361 78 375 95 Z" fill="#D95C4A"/>
+        <circle cx="359" cy="89" r="2" fill="#FFF7E8"/>
+        <!-- 中央起跑拱門 -->
+        <rect x="190" y="42" width="8" height="60" rx="4" fill="#7A5A42"/>
+        <rect x="262" y="42" width="8" height="60" rx="4" fill="#7A5A42"/>
+        <rect x="184" y="34" width="92" height="22" rx="11" fill="#E9B649" stroke="#5C4332" stroke-width="2.5"/>
+        <text x="230" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#412F24">0 → 100</text>
+      </svg>
+      <span class="tag">小二・100 以內加法競賽</span>
+      <h1 id="game-title">森林賽跑大冒險</h1>
+      <p>兩位小選手輪流擲骰子、算加法，從 0 號直路衝向 100 號終點！</p>
+    </div>
+
+    <div class="card setup-card">
+      <!-- 1. 選擇角色 -->
+      <div>
+        <div class="sec-head">
+          <span class="sec-num">1</span>
+          <span>選擇動物選手</span>
+          <span class="sec-sub">（可以選同一隻動物，用紅／藍領結區分！）</span>
+        </div>
+        <div class="players-setup">
+          <div class="p-panel p1">
+            <div class="p-panel-top">
+              <div class="p-preview" id="p1-preview"></div>
+              <div>
+                <span class="p-badge"><i class="bow-dot"></i>玩家 1・紅色領結</span>
+                <div class="p-chosen-name" id="p1-chosen-name">兔子</div>
+              </div>
+            </div>
+            <div class="animal-grid" id="p1-animals" role="radiogroup" aria-label="玩家 1 動物角色"></div>
+          </div>
+
+          <div class="p-panel p2">
+            <div class="p-panel-top">
+              <div class="p-preview" id="p2-preview"></div>
+              <div>
+                <span class="p-badge"><i class="bow-dot"></i>玩家 2・藍色領結</span>
+                <div class="p-chosen-name" id="p2-chosen-name">小熊</div>
+              </div>
+            </div>
+            <div class="animal-grid" id="p2-animals" role="radiogroup" aria-label="玩家 2 動物角色"></div>
+          </div>
+        </div>
+        <div class="twin-note hidden" id="twin-note" style="margin-top:10px">
+          🎀 兩位都選了同一隻動物！比賽時會用「紅色領結」和「藍色領結」清楚區分喔！
+        </div>
+      </div>
+
+      <!-- 2. 選擇程度 -->
+      <div>
+        <div class="sec-head">
+          <span class="sec-num">2</span>
+          <span>選擇程度</span>
+        </div>
+        <div class="opt-grid" role="group" aria-label="程度選擇">
+          <button class="choice-card" type="button" data-level="1" aria-pressed="true">
+            <span class="choice-ico">🎲</span>
+            <span>
+              <strong>程度一（1 顆骰子）</strong>
+              <small>一般六面骰 1–6，答對「目前位置 + 骰子」就前進！</small>
+            </span>
+          </button>
+          <button class="choice-card" type="button" data-level="2" aria-pressed="false">
+            <span class="choice-ico">💣</span>
+            <span>
+              <strong>程度二（2 顆骰子・炸彈模式）</strong>
+              <small>骰面 1 變成 💣！雙炸彈停一回合，雙數字要連加！</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 選擇答題方式 -->
+      <div>
+        <div class="sec-head">
+          <span class="sec-num">3</span>
+          <span>選擇答題方式</span>
+        </div>
+        <div class="opt-grid" role="group" aria-label="答題方式">
+          <button class="choice-card" type="button" data-input="keypad" aria-pressed="true">
+            <span class="choice-ico">🔢</span>
+            <span>
+              <strong>數字鍵盤輸入</strong>
+              <small>使用遊戲內建 0–9 大按鍵輸入，平板不擋畫面</small>
+            </span>
+          </button>
+          <button class="choice-card" type="button" data-input="choices" aria-pressed="false">
+            <span class="choice-ico">🎯</span>
+            <span>
+              <strong>四選一選項</strong>
+              <small>從四個數字按鈕中點選正確答案</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="start-wrap">
+        <button class="big-btn btn-forest" id="btn-start" type="button">🏁 開始森林賽跑！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 比賽畫面 ================= -->
+  <section class="screen" id="screen-game" aria-label="比賽畫面">
+    <div class="card game-shell">
+      <!-- 全景 0 → 100 迷你進度條 -->
+      <div class="minimap-wrap">
+        <div class="mini-scores">
+          <div class="score-chip p1 active" id="chip-p1">
+            <span id="chip-ava-p1"></span>
+            <span id="chip-txt-p1">1P 兔子：0</span>
+          </div>
+          <span class="lead-tag" id="lead-tag">平手・起跑線</span>
+          <div class="score-chip p2" id="chip-p2">
+            <span id="chip-ava-p2"></span>
+            <span id="chip-txt-p2">2P 小熊：0</span>
+          </div>
+        </div>
+        <div class="mini-bar-area" aria-label="0 至 100 全景進度條">
+          <div class="mini-rail">
+            <div class="mini-fill-p1" id="mini-fill-p1" style="width:0%"></div>
+            <div class="mini-fill-p2" id="mini-fill-p2" style="width:0%"></div>
+          </div>
+          <div class="mini-pin p1" id="mini-pin-p1" style="left:0%"></div>
+          <div class="mini-pin p2" id="mini-pin-p2" style="left:0%"></div>
+          <div class="mini-ticks">
+            <span>0</span><span>25</span><span>50</span><span>75</span><span>100 🏁</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 兩條平行直線跑道 0 → 100 -->
+      <div class="track-bar">
+        <span class="track-edge-tag" id="track-mode-tag">🌲 森林直路 0 → 100</span>
+        <button class="track-focus-btn" id="btn-focus" type="button">📍 回到目前選手</button>
+      </div>
+      <div class="track-window">
+        <div class="track-scroll" id="track-scroll">
+          <div class="track-world" id="track-world">
+            <div class="forest-top" id="forest-top" aria-hidden="true"></div>
+            <div class="lane p1 active-lane" id="lane-0">
+              <div class="runner active-runner" id="runner-0">
+                <div class="runner-body" id="runner-body-0"></div>
+              </div>
+            </div>
+            <div class="forest-mid" aria-hidden="true"></div>
+            <div class="lane p2" id="lane-1">
+              <div class="runner" id="runner-1">
+                <div class="runner-body" id="runner-body-1"></div>
+              </div>
+            </div>
+            <div class="forest-bot" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 互動擲骰與答題舞台 -->
+      <div class="stage turn-p1" id="stage">
+        <div class="turn-banner">
+          <div class="turn-pill p1" id="turn-pill">
+            <span class="tp-ava" id="turn-ava"></span>
+            <span id="turn-text">輪到 玩家 1（兔子）</span>
+          </div>
+          <span class="chances-pill hidden" id="chances-pill">❤️❤️ 還有 2 次機會</span>
+        </div>
+
+        <div class="dice-zone" id="dice-zone">
+          <div class="die" id="die-0" aria-label="骰子 1"></div>
+          <span class="dice-plus hidden" id="dice-plus">+</span>
+          <div class="die hidden" id="die-1" aria-label="骰子 2"></div>
+          <div class="boom-fx" id="boom-fx" aria-hidden="true">
+            <span class="boom-badge">💥 砰！雙炸彈！</span>
+          </div>
+        </div>
+
+        <div class="equation" id="equation" aria-live="polite"></div>
+
+        <div class="msg-bar" id="msg-bar" aria-live="polite">按「擲骰子」出發吧！</div>
+
+        <div class="keypad" id="keypad" role="group" aria-label="數字鍵盤 0 至 9"></div>
+        <div class="choices" id="choices" role="group" aria-label="四選一答案"></div>
+
+        <div class="action-row" id="action-row">
+          <button class="big-btn btn-p1" id="btn-roll" type="button">🎲 擲骰子！</button>
+          <button class="big-btn btn-forest hidden" id="btn-next-turn" type="button">換對手 ➜</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 結算勝利畫面 ================= -->
+  <section class="screen" id="screen-result" aria-labelledby="res-title">
+    <div class="card result-card">
+      <div class="winner-stage" id="winner-stage">
+        <span class="winner-crown" aria-hidden="true">👑</span>
+        <div id="winner-ava"></div>
+      </div>
+      <h2 id="res-title">🏆 玩家 1 獲勝！</h2>
+      <p class="result-sub" id="res-sub">以 100 點數衝過終點線</p>
+      <div class="res-grid" id="res-grid"></div>
+      <div class="action-row" style="margin-top:8px">
+        <button class="big-btn btn-forest" id="btn-rematch" type="button">↻ 再玩一次</button>
+        <button class="big-btn btn-soft" id="btn-to-home" type="button">返回遊戲主頁</button>
+        <a class="big-btn btn-soft" href="../../">← 返回主頁</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  };
+
+  // ---------- 6 款森林動物原創繪本風 SVG（帶可變色領結） ----------
+  const ANIMALS = [
+    { id: "rabbit", name: "兔子" },
+    { id: "bear",   name: "小熊" },
+    { id: "fox",    name: "狐狸" },
+    { id: "cat",    name: "小貓" },
+    { id: "otter",  name: "水獺" },
+    { id: "dog",    name: "小狗" }
+  ];
+  const BOW = {
+    p1: { main: "#DC4842", dark: "#A62E29" },
+    p2: { main: "#2E7EC4", dark: "#1C598F" }
+  };
+
+  function bowtieSVG(playerKey) {
+    const c = BOW[playerKey];
+    return `
+      <g transform="translate(50 86)">
+        <path d="M-2 0 L-19 -8 C-23 -10 -25 -5 -24 0 C-25 5 -23 10 -19 8 Z" fill="${c.main}" stroke="#412F24" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M2 0 L19 -8 C23 -10 25 -5 24 0 C25 5 23 10 19 8 Z" fill="${c.main}" stroke="#412F24" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="0" cy="0" r="6" fill="${c.dark}" stroke="#412F24" stroke-width="2.2"/>
+      </g>`;
+  }
+
+  function animalSVG(id, playerKey) {
+    let head = "";
+    if (id === "rabbit") {
+      head = `
+        <ellipse cx="34" cy="24" rx="9" ry="20" transform="rotate(-10 34 24)" fill="#FAF3E6" stroke="#5C4332" stroke-width="2.6"/>
+        <ellipse cx="34" cy="25" rx="4.5" ry="13" transform="rotate(-10 34 25)" fill="#F3B8AE"/>
+        <ellipse cx="66" cy="24" rx="9" ry="20" transform="rotate(10 66 24)" fill="#FAF3E6" stroke="#5C4332" stroke-width="2.6"/>
+        <ellipse cx="66" cy="25" rx="4.5" ry="13" transform="rotate(10 66 25)" fill="#F3B8AE"/>
+        <ellipse cx="50" cy="57" rx="31" ry="26" fill="#FAF3E6" stroke="#5C4332" stroke-width="2.6"/>
+        <circle cx="37" cy="54" r="3.6" fill="#3E2B22"/>
+        <circle cx="63" cy="54" r="3.6" fill="#3E2B22"/>
+        <circle cx="38.2" cy="52.6" r="1.2" fill="#fff"/><circle cx="64.2" cy="52.6" r="1.2" fill="#fff"/>
+        <ellipse cx="29" cy="62" rx="5.5" ry="3.4" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="71" cy="62" rx="5.5" ry="3.4" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="50" cy="60" rx="3.8" ry="2.6" fill="#E88F84"/>
+        <path d="M50 63 v3 M45 66 q5 4 5 -1 q0 5 5 1" stroke="#5C4332" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M18 59 h8 M19 64 h7 M74 59 h8 M74 64 h7" stroke="#A08B7A" stroke-width="1.8" stroke-linecap="round"/>`;
+    } else if (id === "bear") {
+      head = `
+        <circle cx="25" cy="31" r="12" fill="#CE8346" stroke="#5C4332" stroke-width="2.6"/>
+        <circle cx="25" cy="31" r="6" fill="#F2CFA0"/>
+        <circle cx="75" cy="31" r="12" fill="#CE8346" stroke="#5C4332" stroke-width="2.6"/>
+        <circle cx="75" cy="31" r="6" fill="#F2CFA0"/>
+        <ellipse cx="50" cy="56" rx="33" ry="28" fill="#CE8346" stroke="#5C4332" stroke-width="2.6"/>
+        <path d="M47 33 q4 -5 7 0 q-3 4 -6 2" stroke="#A4602C" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="64" rx="14" ry="11" fill="#F7E3C6"/>
+        <circle cx="36" cy="52" r="3.6" fill="#3E2B22"/>
+        <circle cx="64" cy="52" r="3.6" fill="#3E2B22"/>
+        <circle cx="37.2" cy="50.7" r="1.2" fill="#fff"/><circle cx="65.2" cy="50.7" r="1.2" fill="#fff"/>
+        <ellipse cx="28" cy="61" rx="5.5" ry="3.5" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="72" cy="61" rx="5.5" ry="3.5" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="50" cy="59" rx="4.8" ry="3.4" fill="#4B3427"/>
+        <path d="M50 62 v4 M44 66 q6 5 6 -1 q0 6 6 1" stroke="#4B3427" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    } else if (id === "fox") {
+      head = `
+        <path d="M21 48 L22 16 L44 33 Z" fill="#E66E38" stroke="#5C4332" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M22 25 L22 16 L32 24 Z" fill="#4A3428"/>
+        <path d="M79 48 L78 16 L56 33 Z" fill="#E66E38" stroke="#5C4332" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M78 25 L78 16 L68 24 Z" fill="#4A3428"/>
+        <ellipse cx="50" cy="56" rx="33" ry="26" fill="#E66E38" stroke="#5C4332" stroke-width="2.6"/>
+        <path d="M18 58 Q30 50 40 62 Q50 56 60 62 Q70 50 82 58 Q76 81 50 82 Q24 81 18 58 Z" fill="#FCEBD4"/>
+        <circle cx="37" cy="53" r="3.6" fill="#3E2B22"/>
+        <circle cx="63" cy="53" r="3.6" fill="#3E2B22"/>
+        <circle cx="38.2" cy="51.7" r="1.2" fill="#fff"/><circle cx="64.2" cy="51.7" r="1.2" fill="#fff"/>
+        <ellipse cx="29" cy="62" rx="5.2" ry="3.2" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="71" cy="62" rx="5.2" ry="3.2" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="50" cy="61" rx="4.2" ry="3" fill="#4A3428"/>
+        <path d="M45 67 q5 4 10 0" stroke="#4A3428" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    } else if (id === "cat") {
+      head = `
+        <path d="M22 46 L23 18 L44 33 Z" fill="#B5AEA8" stroke="#5C4332" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M26 40 L26 25 L38 34 Z" fill="#F2B9B2"/>
+        <path d="M78 46 L77 18 L56 33 Z" fill="#B5AEA8" stroke="#5C4332" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M74 40 L74 25 L62 34 Z" fill="#F2B9B2"/>
+        <ellipse cx="50" cy="57" rx="32" ry="26" fill="#B5AEA8" stroke="#5C4332" stroke-width="2.6"/>
+        <path d="M44 33 v9 M50 32 v11 M56 33 v9" stroke="#7A736E" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="65" rx="13" ry="9" fill="#F5F0EB"/>
+        <circle cx="36" cy="54" r="3.6" fill="#3E2B22"/>
+        <circle cx="64" cy="54" r="3.6" fill="#3E2B22"/>
+        <circle cx="37.2" cy="52.7" r="1.2" fill="#fff"/><circle cx="65.2" cy="52.7" r="1.2" fill="#fff"/>
+        <ellipse cx="28" cy="62" rx="5.2" ry="3.2" fill="#F2A28C" opacity=".85"/>
+        <ellipse cx="72" cy="62" rx="5.2" ry="3.2" fill="#F2A28C" opacity=".85"/>
+        <path d="M47 60 h6 l-3 3.5 z" fill="#E68883"/>
+        <path d="M44 66 q3 4 6 0 q3 4 6 0" stroke="#4A3428" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M16 58 h10 M17 64 h9 M74 58 h10 M74 64 h9" stroke="#6F6660" stroke-width="1.8" stroke-linecap="round"/>`;
+    } else if (id === "otter") {
+      head = `
+        <circle cx="20" cy="40" r="9.5" fill="#BA8B65" stroke="#68462E" stroke-width="2.5"/>
+        <circle cx="20.5" cy="40.5" r="5" fill="#8C6040"/>
+        <path d="M18 39 q3 1 2 4" stroke="#68462E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <circle cx="80" cy="40" r="9.5" fill="#BA8B65" stroke="#68462E" stroke-width="2.5"/>
+        <circle cx="79.5" cy="40.5" r="5" fill="#8C6040"/>
+        <path d="M82 39 q-3 1 -2 4" stroke="#68462E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M46 24 L50 18 L52 23 L56 20 L55 24 C70 25 81 36 81 49 C86 56 85 69 76 77 C69 83 59 85 50 85 C41 85 31 83 24 77 C15 69 14 56 19 49 C19 36 30 25 46 24 Z" fill="#BA8B65"/>
+        <path d="M16 58 C18 52 24 50 31 53 C36 55 41 56 50 53 C59 56 64 55 69 53 C76 50 82 52 84 58 C84 68 78 76 70 80 C62 84 56 85 50 85 C44 85 38 84 30 80 C22 76 16 68 16 58 Z" fill="#F5E5CB"/>
+        <ellipse cx="50" cy="66" rx="15" ry="11" fill="#FCF4E6"/>
+        <path d="M46 24 L50 18 L52 23 L56 20 L55 24 C70 25 81 36 81 49 C86 56 85 69 76 77 C69 83 59 85 50 85 C41 85 31 83 24 77 C15 69 14 56 19 49 C19 36 30 25 46 24 Z" fill="none" stroke="#68462E" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M34 40 q2.5 -2.2 5 0 M61 40 q2.5 -2.2 5 0" stroke="#7A5236" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="35.5" cy="51.5" r="4.6" fill="#3E291D"/>
+        <circle cx="64.5" cy="51.5" r="4.6" fill="#3E291D"/>
+        <circle cx="36.9" cy="50" r="1.6" fill="#fff"/>
+        <circle cx="65.9" cy="50" r="1.6" fill="#fff"/>
+        <ellipse cx="26.5" cy="61.5" rx="6" ry="3.8" fill="#F3A78D" opacity=".88"/>
+        <ellipse cx="73.5" cy="61.5" rx="6" ry="3.8" fill="#F3A78D" opacity=".88"/>
+        <path d="M43.5 57.5 C43.5 54.5 56.5 54.5 56.5 57.5 C56.5 60.5 53 63 50 63 C47 63 43.5 60.5 43.5 57.5 Z" fill="#523726"/>
+        <ellipse cx="50" cy="56.8" rx="3.4" ry="1.3" fill="#7D5A43" opacity=".75"/>
+        <path d="M50 63 v3.8 M41.5 67.5 q4.2 4.5 8.5 -1 q4.3 5.5 8.5 1" stroke="#5B3D2A" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M46.5 74.5 q3.5 2 7 0" stroke="#D5BC9B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M32 61.5 q4 -1 8 0 M33 66 q3.5 -2 7 -1.5 M68 61.5 q-4 -1 -8 0 M67 66 q-3.5 -2 -7 -1.5" stroke="#855E42" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M11 60 q5 -1 9 1 M12 67 q4 -2 8 -1 M89 60 q-5 -1 -9 1 M88 67 q-4 -2 -8 -1" stroke="#68462E" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
+    } else {
+      // dog
+      head = `
+        <ellipse cx="21" cy="52" rx="10" ry="20" transform="rotate(14 21 52)" fill="#B87640" stroke="#5C4332" stroke-width="2.6"/>
+        <ellipse cx="79" cy="52" rx="10" ry="20" transform="rotate(-14 79 52)" fill="#B87640" stroke="#5C4332" stroke-width="2.6"/>
+        <ellipse cx="50" cy="55" rx="31" ry="27" fill="#EBC27A" stroke="#5C4332" stroke-width="2.6"/>
+        <ellipse cx="64" cy="52" rx="10" ry="9" fill="#D29454" opacity=".55"/>
+        <ellipse cx="50" cy="64" rx="14" ry="10" fill="#FCF0D8"/>
+        <circle cx="37" cy="52" r="3.6" fill="#3E2B22"/>
+        <circle cx="63" cy="52" r="3.6" fill="#3E2B22"/>
+        <circle cx="38.2" cy="50.7" r="1.2" fill="#fff"/><circle cx="64.2" cy="50.7" r="1.2" fill="#fff"/>
+        <ellipse cx="29" cy="61" rx="5" ry="3.2" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="71" cy="61" rx="5" ry="3.2" fill="#F2A28C" opacity=".82"/>
+        <ellipse cx="50" cy="59" rx="4.8" ry="3.4" fill="#4A3428"/>
+        <path d="M44 65 q6 5 12 0" stroke="#4A3428" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M47 67 q3 6 6 0 Z" fill="#EB827A"/>`;
+    }
+    return `<svg viewBox="0 0 100 102" aria-hidden="true">${head}${bowtieSVG(playerKey)}</svg>`;
+  }
+
+  // ---------- 骰面 SVG（點數 1–6 或 炸彈） ----------
+  const PIP_MAP = {
+    1: [[50, 50]],
+    2: [[28, 28], [72, 72]],
+    3: [[26, 26], [50, 50], [74, 74]],
+    4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+    5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+    6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+  };
+  function dieFaceSVG(val) {
+    if (val === "BOMB") {
+      return `<svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M56 30 Q66 14 78 16" stroke="#5C4332" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M80 10 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#F2A63A" stroke="#D94E43" stroke-width="2"/>
+        <rect x="44" y="27" width="16" height="9" rx="3" fill="#5C4332"/>
+        <circle cx="48" cy="60" r="27" fill="#3F3430"/>
+        <circle cx="38" cy="50" r="7" fill="#70625B" opacity=".55"/>
+        <circle cx="48" cy="60" r="10" fill="none" stroke="#F7D77E" stroke-width="2.5" stroke-dasharray="4 4" opacity=".55"/>
+      </svg>`;
+    }
+    const pips = PIP_MAP[val] || PIP_MAP[1];
+    const color = val === 1 ? "#D94E43" : "#412F24";
+    const r = val === 1 ? 11.5 : 8.5;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join("")}</svg>`;
+  }
+
+  // ---------- Web Audio API 音效 ----------
+  let muted = store.get("arm-muted", false);
+  let actx = null;
+  function ac() {
+    if (!actx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      actx = new C();
+    }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(freq, dur, opt = {}) {
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + (opt.delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = opt.type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t0 + dur);
+    const v = opt.vol || 0.12;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+  }
+  function noiseBurst(dur, vol = 0.14) {
+    if (muted) return;
+    const c = ac(); if (!c) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const filt = c.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 650;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(filt).connect(g).connect(c.destination);
+    src.start();
+  }
+  const HOP_NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+  const sfx = {
+    click() { tone(540, 0.06, { to: 680, vol: 0.07 }); },
+    rollTick() { tone(rand(320, 560), 0.045, { type: "triangle", vol: 0.07 }); },
+    hop(i) { const f = HOP_NOTES[i % HOP_NOTES.length]; tone(f, 0.13, { to: f * 1.12, type: "triangle", vol: 0.11 }); },
+    correct() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, { vol: 0.1, delay: i * 0.075 })); },
+    softWrong() { tone(392, 0.15, { type: "triangle", vol: 0.09 }); tone(330, 0.2, { type: "triangle", vol: 0.08, delay: 0.13 }); },
+    miss() { [392, 349, 294].forEach((f, i) => tone(f, 0.2, { type: "triangle", vol: 0.09, delay: i * 0.12 })); },
+    miniBoom() { noiseBurst(0.18, 0.1); tone(220, 0.18, { to: 90, type: "sawtooth", vol: 0.06 }); },
+    boom() { noiseBurst(0.45, 0.2); tone(170, 0.42, { to: 40, type: "sawtooth", vol: 0.12 }); tone(110, 0.35, { to: 35, type: "triangle", vol: 0.1, delay: 0.08 }); },
+    win() { [523, 659, 784, 1047, 880, 1047, 1319].forEach((f, i) => tone(f, 0.25, { vol: 0.11, delay: i * 0.11 })); }
+  };
+
+  function renderMute() {
+    const b = $("#btn-mute");
+    b.querySelector("use").setAttribute("href", muted ? "#ico-mute" : "#ico-spk");
+    b.setAttribute("aria-pressed", String(muted));
+    b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+  }
+  $("#btn-mute").addEventListener("click", () => {
+    muted = !muted; store.set("arm-muted", muted); renderMute(); if (!muted) sfx.click();
+  });
+  renderMute();
+
+  // ---------- 遊戲狀態 ----------
+  const G = {
+    level: 1,            // 1: 1 die (1-6) | 2: 2 dice bomb (BOMB,2-6)
+    inputMode: "keypad", // "keypad" | "choices"
+    players: [
+      { key: "p1", label: "玩家 1", bowName: "紅色領結", animal: "rabbit", pos: 0, correct: 0, turns: 0, bombs: 0 },
+      { key: "p2", label: "玩家 2", bowName: "藍色領結", animal: "bear",   pos: 0, correct: 0, turns: 0, bombs: 0 }
+    ],
+    turn: 0,             // 0 or 1
+    phase: "roll",       // "roll" | "rolling" | "answer" | "moving" | "waitNext" | "done"
+    dice: [],            // [val] or [v1, v2]
+    nums: [],            // numeric dice values only
+    step: 0,
+    target: 0,
+    attemptsLeft: 2,
+    typed: "",
+    busy: false
+  };
+
+  const animalName = (id) => (ANIMALS.find((a) => a.id === id) || ANIMALS[0]).name;
+
+  // ---------- 畫面切換 ----------
+  function showScreen(id) {
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  // ---------- 首頁初始化 ----------
+  function renderSetup() {
+    [0, 1].forEach((idx) => {
+      const p = G.players[idx];
+      $(`#p${idx + 1}-preview`).innerHTML = animalSVG(p.animal, p.key);
+      $(`#p${idx + 1}-chosen-name`).textContent = animalName(p.animal);
+      const grid = $(`#p${idx + 1}-animals`);
+      if (!grid.children.length) {
+        ANIMALS.forEach((a) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "animal-opt";
+          btn.dataset.animal = a.id;
+          btn.innerHTML = `${animalSVG(a.id, p.key)}<span>${a.name}</span>`;
+          btn.addEventListener("click", () => {
+            ac(); sfx.click();
+            G.players[idx].animal = a.id;
+            renderSetup();
+          });
+          grid.appendChild(btn);
+        });
+      }
+      Array.from(grid.children).forEach((b) => {
+        const sel = b.dataset.animal === p.animal;
+        b.classList.toggle("selected", sel);
+        b.setAttribute("aria-checked", String(sel));
+      });
+    });
+
+    $("#twin-note").classList.toggle("hidden", G.players[0].animal !== G.players[1].animal);
+    $$("[data-level]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.level) === G.level)));
+    $$("[data-input]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.input === G.inputMode)));
+  }
+
+  $$("[data-level]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.level = Number(b.dataset.level); renderSetup();
+  }));
+  $$("[data-input]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.inputMode = b.dataset.input; renderSetup();
+  }));
+
+  // ---------- 建置 0 → 100 直線賽道 ----------
+  let laneCells = [[], []];
+  function buildTrack() {
+    const top = $("#forest-top");
+    top.innerHTML = "";
+    // 每 10 格插上木製森林路牌（起點 0、10、20...90、終點 100 🏁）
+    for (let i = 0; i <= 100; i += 10) {
+      const sign = document.createElement("div");
+      sign.className = "mile-sign" + (i === 0 ? " start-sign" : i === 100 ? " end-sign" : "");
+      sign.style.left = `calc(22px + ${i} * var(--cell-w) + var(--cell-w) / 2)`;
+      const text = i === 0 ? "🌲 起點 0" : i === 100 ? "🏁 終點 100" : `${i}`;
+      sign.innerHTML = `<span class="mile-board">${text}</span><span class="mile-post"></span>`;
+      top.appendChild(sign);
+    }
+
+    laneCells = [[], []];
+    [0, 1].forEach((laneIdx) => {
+      const laneEl = $(`#lane-${laneIdx}`);
+      // 保留 runner 與 finish-flag，移除舊格子
+      Array.from(laneEl.querySelectorAll(".step-cell")).forEach((c) => c.remove());
+      const runner = $(`#runner-${laneIdx}`);
+      for (let n = 0; n <= 100; n++) {
+        const c = document.createElement("div");
+        c.className = "step-cell" + (n === 0 ? " start" : n === 100 ? " finish" : n % 10 === 0 ? " ten" : "");
+        c.innerHTML = `<span class="step-num">${n}</span>`;
+        laneEl.insertBefore(c, runner);
+        laneCells[laneIdx].push(c);
+      }
+    });
+  }
+
+  function cellWidth() {
+    const sample = laneCells[0][0];
+    return sample ? sample.getBoundingClientRect().width : 66;
+  }
+
+  function updateRunnerPos(idx) {
+    const p = G.players[idx];
+    const visualCell = Math.min(100, p.pos);
+    const w = cellWidth();
+    $(`#runner-${idx}`).style.transform = `translateX(${visualCell * w}px)`;
+  }
+
+  function scrollToPlayer(idx, instant = false) {
+    const sc = $("#track-scroll");
+    const w = cellWidth();
+    const visualCell = Math.min(100, G.players[idx].pos);
+    const cellCenter = 26 + visualCell * w + w / 2;
+    const targetLeft = Math.max(0, cellCenter - sc.clientWidth * 0.34);
+    sc.scrollTo({ left: targetLeft, behavior: instant ? "auto" : "smooth" });
+  }
+
+  function updateHUD() {
+    [0, 1].forEach((i) => {
+      const p = G.players[i];
+      const pct = Math.min(100, p.pos);
+      $(`#chip-txt-p${i + 1}`).textContent = `${i + 1}P ${animalName(p.animal)}：${p.pos} 號`;
+      $(`#chip-p${i + 1}`).classList.toggle("active", G.turn === i && G.phase !== "done");
+      $(`#mini-fill-p${i + 1}`).style.width = `${pct}%`;
+      $(`#mini-pin-p${i + 1}`).style.left = `${pct}%`;
+      $(`#lane-${i}`).classList.toggle("active-lane", G.turn === i && G.phase !== "done");
+      $(`#runner-${i}`).classList.toggle("active-runner", G.turn === i && G.phase !== "done");
+      updateRunnerPos(i);
+    });
+
+    const diff = G.players[0].pos - G.players[1].pos;
+    const lt = $("#lead-tag");
+    if (G.players[0].pos === 0 && G.players[1].pos === 0) lt.textContent = "起跑線・準備出發";
+    else if (diff === 0) lt.textContent = `平手！都在 ${G.players[0].pos} 號`;
+    else if (diff > 0) lt.textContent = `🔴 1P 領先 ${diff} 格`;
+    else lt.textContent = `🔵 2P 領先 ${-diff} 格`;
+  }
+
+  // ---------- 內建 0–9 數字鍵盤 ----------
+  function buildKeypad() {
+    const kp = $("#keypad");
+    kp.innerHTML = "";
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "BACK", "OK"];
+    keys.forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "kbtn" + (k === "BACK" ? " k-back" : k === "OK" ? " k-ok" : "");
+      b.textContent = k === "BACK" ? "⌫ 退格" : k === "OK" ? "✓ 確定" : k;
+      b.addEventListener("click", () => {
+        ac();
+        if (G.phase !== "answer" || G.busy) return;
+        if (k === "BACK") {
+          if (G.typed.length) { G.typed = G.typed.slice(0, -1); sfx.click(); renderEquationAnswer(); }
+        } else if (k === "OK") {
+          submitKeypad();
+        } else {
+          if (G.typed.length < 3) {
+            G.typed = (G.typed === "0" ? k : G.typed + k);
+            sfx.click();
+            renderEquationAnswer();
+          }
+        }
+      });
+      kp.appendChild(b);
+    });
+  }
+
+  function renderEquationAnswer(state = "") {
+    const box = $("#eq-ans");
+    if (!box) return;
+    box.textContent = G.typed !== "" ? G.typed : "?";
+    box.className = "eq-ans" + (state ? " " + state : (G.typed !== "" ? " filled" : ""));
+  }
+
+  // ---------- 四選一選項（確保全為合理正整數且不重複） ----------
+  function generateChoices(ans, pos, nums) {
+    const cands = [];
+    const pushIfValid = (v) => {
+      if (Number.isInteger(v) && v >= 1 && v !== ans && !cands.includes(v)) cands.push(v);
+    };
+    const offsets = shuffle([-1, 1, -2, 2, 10, -10, 3, -3, 4, -4]);
+    // 若為兩顆骰子，偶爾加入漏加一顆的合理干擾項
+    if (nums.length === 2) {
+      shuffle([pos + nums[0], pos + nums[1]]).forEach(pushIfValid);
+    }
+    offsets.forEach((d) => pushIfValid(ans + d));
+    let pad = 1;
+    while (cands.length < 3) { pushIfValid(ans + pad); pushIfValid(ans - pad); pad++; }
+    return shuffle([ans, cands[0], cands[1], cands[2]]);
+  }
+
+  // ---------- 開始新比賽 ----------
+  function startGame() {
+    G.players.forEach((p) => { p.pos = 0; p.correct = 0; p.turns = 0; p.bombs = 0; });
+    G.turn = 0;
+    G.busy = false;
+    buildTrack();
+    buildKeypad();
+
+    // 放入選手頭像
+    [0, 1].forEach((i) => {
+      const p = G.players[i];
+      const svg = animalSVG(p.animal, p.key);
+      $(`#chip-ava-p${i + 1}`).innerHTML = svg;
+      $(`#mini-pin-p${i + 1}`).innerHTML = svg;
+      $(`#runner-body-${i}`).innerHTML = svg;
+    });
+
+    $("#track-mode-tag").textContent = G.level === 1 ? "🌲 程度一・1 顆骰子" : "💣 程度二・雙骰炸彈模式";
+    showScreen("screen-game");
+    prepareTurn(true);
+  }
+
+  function setMsg(html, mood = "") {
+    const m = $("#msg-bar");
+    m.className = "msg-bar" + (mood ? " " + mood : "");
+    m.innerHTML = html;
+  }
+
+  function prepareTurn(instantScroll = false) {
+    const p = G.players[G.turn];
+    G.phase = "roll";
+    G.dice = [];
+    G.nums = [];
+    G.step = 0;
+    G.target = p.pos;
+    G.attemptsLeft = 2;
+    G.typed = "";
+    G.busy = false;
+
+    const stage = $("#stage");
+    stage.className = "stage turn-" + p.key;
+
+    const pill = $("#turn-pill");
+    pill.className = "turn-pill " + p.key;
+    $("#turn-ava").innerHTML = animalSVG(p.animal, p.key);
+    $("#turn-text").textContent = `輪到 ${p.label}（${animalName(p.animal)}）— 在 ${p.pos} 號`;
+
+    $("#chances-pill").classList.add("hidden");
+    $("#equation").classList.remove("show");
+    $("#equation").innerHTML = "";
+    $("#keypad").classList.remove("show");
+    $("#choices").classList.remove("show");
+    $("#choices").innerHTML = "";
+    $("#boom-fx").classList.remove("show");
+
+    const d0 = $("#die-0"), d1 = $("#die-1"), plus = $("#dice-plus");
+    d0.className = "die"; d1.className = "die";
+    d0.innerHTML = dieFaceSVG(6);
+    if (G.level === 2) {
+      plus.classList.remove("hidden");
+      d1.classList.remove("hidden");
+      d1.innerHTML = dieFaceSVG(5);
+    } else {
+      plus.classList.add("hidden");
+      d1.classList.add("hidden");
+    }
+
+    const rollBtn = $("#btn-roll");
+    rollBtn.className = "big-btn " + (G.turn === 0 ? "btn-p1" : "btn-p2");
+    rollBtn.disabled = false;
+    rollBtn.classList.remove("hidden");
+    $("#btn-next-turn").classList.add("hidden");
+
+    setMsg(`請 <b>${p.label}（${animalName(p.animal)}）</b> 按「擲骰子」出發！`);
+    updateHUD();
+    requestAnimationFrame(() => scrollToPlayer(G.turn, instantScroll));
+  }
+
+  // ---------- 擲骰流程 ----------
+  function rollSingleFace() {
+    const n = rand(1, 6);
+    if (G.level === 2 && n === 1) return "BOMB";
+    return n;
+  }
+
+  async function doRoll() {
+    if (G.phase !== "roll" || G.busy) return;
+    ac();
+    G.busy = true;
+    G.phase = "rolling";
+    $("#btn-roll").disabled = true;
+
+    const d0 = $("#die-0"), d1 = $("#die-1");
+    d0.classList.add("rolling");
+    if (G.level === 2) d1.classList.add("rolling");
+    setMsg("骰子滾動中…… 🎲");
+
+    const previewFaces = G.level === 2 ? ["BOMB", 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+    for (let k = 0; k < 9; k++) {
+      sfx.rollTick();
+      d0.innerHTML = dieFaceSVG(previewFaces[rand(0, 5)]);
+      if (G.level === 2) d1.innerHTML = dieFaceSVG(previewFaces[rand(0, 5)]);
+      await sleep(68);
+    }
+
+    const r0 = rollSingleFace();
+    const r1 = G.level === 2 ? rollSingleFace() : null;
+    G.dice = G.level === 2 ? [r0, r1] : [r0];
+
+    d0.classList.remove("rolling");
+    d1.classList.remove("rolling");
+    d0.innerHTML = dieFaceSVG(r0);
+    if (r0 === "BOMB") d0.classList.add("bomb");
+    if (G.level === 2) {
+      d1.innerHTML = dieFaceSVG(r1);
+      if (r1 === "BOMB") d1.classList.add("bomb");
+    }
+
+    const p = G.players[G.turn];
+    p.turns++;
+
+    // 判斷炸彈（程度二）
+    if (G.level === 2 && r0 === "BOMB" && r1 === "BOMB") {
+      p.bombs += 2;
+      sfx.boom();
+      d0.classList.add("boom-hit");
+      d1.classList.add("boom-hit");
+      const fx = $("#boom-fx");
+      fx.classList.remove("show"); void fx.offsetWidth; fx.classList.add("show");
+      setMsg(`💥 哎呀！擲出兩顆炸彈 💣💣，${p.label} 本回合暫停一次，換對手出發！`, "boom");
+      $("#btn-roll").classList.add("hidden");
+      await sleep(600);
+      G.phase = "waitNext";
+      G.busy = false;
+      showNextTurnButton();
+      return;
+    }
+
+    if (G.level === 2 && (r0 === "BOMB" || r1 === "BOMB")) {
+      p.bombs += 1;
+      sfx.miniBoom();
+      if (r0 === "BOMB") d0.classList.add("bomb-dim");
+      if (r1 === "BOMB") d1.classList.add("bomb-dim");
+      const numVal = r0 === "BOMB" ? r1 : r0;
+      G.nums = [numVal];
+      G.step = numVal;
+      G.target = p.pos + numVal;
+      enterAnswerPhase(`💣 一顆炸彈不計步！另一顆是 <b>${numVal}</b>，算一算會走到幾號？`);
+      return;
+    }
+
+    // 一般數字（1 顆或 2 顆）
+    G.nums = G.dice.slice();
+    G.step = G.nums.reduce((a, b) => a + b, 0);
+    G.target = p.pos + G.step;
+    const tip = G.nums.length === 2
+      ? `擲出 <b>${G.nums[0]}</b> 和 <b>${G.nums[1]}</b>！把目前位置加上兩顆骰子，會走到幾號？`
+      : `擲出 <b>${G.nums[0]}</b>！算一算從 ${p.pos} 號往前走 ${G.nums[0]} 格會到幾號？`;
+    enterAnswerPhase(tip);
+  }
+
+  function enterAnswerPhase(promptHtml) {
+    const p = G.players[G.turn];
+    G.phase = "answer";
+    G.attemptsLeft = 2;
+    G.typed = "";
+    G.busy = false;
+
+    $("#btn-roll").classList.add("hidden");
+    const cp = $("#chances-pill");
+    cp.className = "chances-pill";
+    cp.textContent = "❤️❤️ 還有 2 次機會";
+    cp.classList.remove("hidden");
+
+    const eq = $("#equation");
+    if (G.nums.length === 2) {
+      eq.innerHTML = `<span class="eq-pos">${p.pos}</span><span class="eq-op">+</span><span class="eq-die">${G.nums[0]}</span><span class="eq-op">+</span><span class="eq-die">${G.nums[1]}</span><span class="eq-op">=</span><span class="eq-ans" id="eq-ans">?</span>`;
+    } else {
+      eq.innerHTML = `<span class="eq-pos">${p.pos}</span><span class="eq-op">+</span><span class="eq-die">${G.nums[0]}</span><span class="eq-op">=</span><span class="eq-ans" id="eq-ans">?</span>`;
+    }
+    eq.classList.add("show");
+    setMsg(promptHtml);
+
+    if (G.inputMode === "keypad") {
+      $("#keypad").classList.add("show");
+      $("#choices").classList.remove("show");
+    } else {
+      $("#keypad").classList.remove("show");
+      const ch = $("#choices");
+      ch.innerHTML = "";
+      generateChoices(G.target, p.pos, G.nums).forEach((val) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cbtn";
+        b.dataset.val = val;
+        b.textContent = val;
+        b.addEventListener("click", () => {
+          ac();
+          if (G.phase !== "answer" || G.busy) return;
+          checkAnswer(val, b);
+        });
+        ch.appendChild(b);
+      });
+      ch.classList.add("show");
+    }
+  }
+
+  function submitKeypad() {
+    if (G.typed === "") {
+      sfx.softWrong();
+      setMsg("請先點選數字鍵盤輸入答案，再按「確定」喔！", "warn");
+      const box = $("#eq-ans");
+      if (box) { box.classList.remove("wrong"); void box.offsetWidth; box.classList.add("wrong"); }
+      return;
+    }
+    checkAnswer(Number(G.typed), null);
+  }
+
+  async function checkAnswer(val, clickedBtn) {
+    const p = G.players[G.turn];
+    const box = $("#eq-ans");
+
+    if (val === G.target) {
+      // 答對！
+      G.busy = true;
+      G.phase = "moving";
+      p.correct++;
+      sfx.correct();
+      if (box) { box.textContent = String(G.target); box.className = "eq-ans right"; }
+      if (clickedBtn) clickedBtn.classList.add("right");
+      $("#keypad").classList.remove("show");
+      $("#chances-pill").classList.add("hidden");
+
+      const finishNote = G.target >= 100
+        ? `🎉 答對了！<b>${G.target}</b> 號衝過終點線啦！`
+        : `🎉 答對了！${p.label}（${animalName(p.animal)}）向前跳 <b>${G.step}</b> 格，前往 <b>${G.target}</b> 號！`;
+      setMsg(finishNote, "good");
+
+      await animateHopForward(G.turn, p.pos, G.target);
+
+      if (G.target >= 100) {
+        await sleep(380);
+        showVictory(G.turn);
+      } else {
+        await sleep(420);
+        G.turn = 1 - G.turn;
+        prepareTurn(false);
+      }
+      return;
+    }
+
+    // 答錯
+    G.attemptsLeft--;
+    if (clickedBtn) clickedBtn.classList.add("wrong");
+
+    if (G.attemptsLeft === 1) {
+      sfx.softWrong();
+      if (box) { box.classList.remove("wrong"); void box.offsetWidth; box.classList.add("wrong"); }
+      const cp = $("#chances-pill");
+      cp.className = "chances-pill warn";
+      cp.textContent = "❤️ 還剩 1 次機會";
+      if (G.inputMode === "keypad") {
+        G.typed = "";
+        setTimeout(() => { if (G.phase === "answer") renderEquationAnswer(); }, 420);
+      }
+      const hint = G.nums.length === 2
+        ? `差一點點！還剩 <b>1 次機會</b>：可以先算 ${G.nums[0]} + ${G.nums[1]}，再加 ${p.pos} 試試看！`
+        : `差一點點！還剩 <b>1 次機會</b>：從 ${p.pos} 開始往上數 ${G.nums[0]} 格，再算一次喔！`;
+      setMsg(hint, "warn");
+      return;
+    }
+
+    // 第 2 次仍答錯：公佈答案並換對手
+    G.phase = "waitNext";
+    G.busy = false;
+    sfx.miss();
+    if (box) { box.textContent = String(G.target); box.className = "eq-ans right"; }
+    if (G.inputMode === "choices") {
+      const rightBtn = $(`#choices .cbtn[data-val="${G.target}"]`);
+      if (rightBtn) rightBtn.classList.add("right");
+    }
+    $("#keypad").classList.remove("show");
+    $("#chances-pill").classList.add("hidden");
+    setMsg(`正確答案是 <b>${G.target}</b>！沒關係，${p.label} 本回合先留在 ${p.pos} 號，換對手加油！`, "warn");
+    showNextTurnButton();
+  }
+
+  function showNextTurnButton() {
+    const nextP = G.players[1 - G.turn];
+    const btn = $("#btn-next-turn");
+    btn.className = "big-btn " + (G.turn === 0 ? "btn-p2" : "btn-p1");
+    btn.textContent = `換 ${nextP.label}（${animalName(nextP.animal)}）➜`;
+    btn.classList.remove("hidden");
+  }
+
+  async function animateHopForward(idx, fromPos, toPos) {
+    const p = G.players[idx];
+    const runner = $(`#runner-${idx}`);
+    const endCell = Math.min(100, toPos);
+    const totalHops = Math.max(1, endCell - fromPos);
+    for (let s = 1; s <= totalHops; s++) {
+      p.pos = s === totalHops ? toPos : fromPos + s;
+      const cellIdx = Math.min(100, p.pos);
+      runner.classList.remove("hopping");
+      void runner.offsetWidth;
+      runner.classList.add("hopping");
+      sfx.hop(s - 1);
+      updateHUD();
+      scrollToPlayer(idx, false);
+      const cellEl = laneCells[idx][cellIdx];
+      if (cellEl) {
+        cellEl.classList.add("lit");
+        setTimeout(() => cellEl.classList.remove("lit"), 320);
+      }
+      await sleep(230);
+    }
+    runner.classList.remove("hopping");
+  }
+
+  // ---------- 勝利結算 ----------
+  function showVictory(winnerIdx) {
+    G.phase = "done";
+    G.busy = false;
+    const w = G.players[winnerIdx];
+    $("#winner-ava").innerHTML = animalSVG(w.animal, w.key);
+    $("#winner-stage").style.borderColor = winnerIdx === 0 ? "var(--p1)" : "var(--p2)";
+    $("#res-title").textContent = `🏆 ${w.label}（${animalName(w.animal)}）獲勝！`;
+    $("#res-sub").textContent = `以 ${w.pos} 點數衝過終點線`;
+
+    const grid = $("#res-grid");
+    grid.innerHTML = G.players.map((p, i) => `
+      <div class="res-box ${p.key} ${i === winnerIdx ? "win" : ""}">
+        ${animalSVG(p.animal, p.key)}
+        <div>
+          <strong>${i === winnerIdx ? "👑 " : ""}${p.label}・${animalName(p.animal)}</strong>
+          <span>位置：${p.pos} 號${p.pos >= 100 ? "（衝線！）" : ""}</span>
+          <span>答對：${p.correct} 題${G.level === 2 ? `・遇炸彈 ${p.bombs} 次` : ""}</span>
+        </div>
+      </div>`).join("");
+
+    showScreen("screen-result");
+    sfx.win();
+    spawnLeaves(28);
+  }
+
+  function spawnLeaves(count) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#27543A", "#7D914E", "#E9B649", "#D95C4A", "#5CA0D3", "#F2A28C"];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      el.setAttribute("viewBox", "0 0 24 24");
+      el.setAttribute("class", "leaf-conf");
+      el.innerHTML = `<path d="M12 2 C18 6 21 13 12 22 C3 13 6 6 12 2 Z" fill="${colors[i % colors.length]}"/>`;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = (2.1 + Math.random() * 2) + "s";
+      el.style.animationDelay = (Math.random() * 0.7) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+  }
+
+  // ---------- 事件綁定 ----------
+  $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-roll").addEventListener("click", doRoll);
+  $("#btn-next-turn").addEventListener("click", () => {
+    if (G.phase !== "waitNext" || G.busy) return;
+    ac(); sfx.click();
+    G.turn = 1 - G.turn;
+    prepareTurn(false);
+  });
+  $("#btn-focus").addEventListener("click", () => { ac(); sfx.click(); scrollToPlayer(G.turn, false); });
+  $("#btn-back-setup").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-home"); });
+  $("#btn-rematch").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-to-home").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-home"); });
+
+  // 電腦實體鍵盤支援（數字鍵盤模式：0–9 / Backspace / Enter；擲骰／換對手：Space/Enter）
+  window.addEventListener("keydown", (e) => {
+    if (!$("#screen-game").classList.contains("active") || G.busy) return;
+    if (G.phase === "answer" && G.inputMode === "keypad") {
+      if (e.key >= "0" && e.key <= "9") {
+        e.preventDefault(); ac();
+        if (G.typed.length < 3) { G.typed = (G.typed === "0" ? e.key : G.typed + e.key); sfx.click(); renderEquationAnswer(); }
+      } else if (e.key === "Backspace" || e.key === "Delete") {
+        e.preventDefault();
+        if (G.typed.length) { G.typed = G.typed.slice(0, -1); sfx.click(); renderEquationAnswer(); }
+      } else if (e.key === "Enter") {
+        e.preventDefault(); ac(); submitKeypad();
+      }
+    } else if (G.phase === "roll" && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault(); doRoll();
+    } else if (G.phase === "waitNext" && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault(); $("#btn-next-turn").click();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if ($("#screen-game").classList.contains("active")) {
+      updateRunnerPos(0); updateRunnerPos(1);
+    }
+  });
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
