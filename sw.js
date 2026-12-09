@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v3";
+const CACHE_NAME = "math-games-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML / navigations so new games appear immediately when online,
+  // Network-first (bypassing HTTP max-age cache) for HTML so iPad PWA gets updates immediately when online,
   // while still working offline from cache.
   const isHTML =
     request.mode === "navigate" ||
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   if (isHTML) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
