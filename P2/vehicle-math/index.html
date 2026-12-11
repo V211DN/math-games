@@ -338,24 +338,23 @@
           </div>
         </a>
 
-        <!-- 2. 停車場大管家（即將開張） -->
-        <button class="wood-card coming" type="button" data-soon="停車場大管家">
+        <!-- 2. 停車場大管家（已開放，點擊跳頁） -->
+        <a class="wood-card" id="link-parking" href="./parking/">
           <div class="card-photo-wrap">
             <img id="img-card-parking" src="" alt="停車場大管家預覽圖" />
-            <div class="soon-plaque"><span class="soon-wood">🚧 即將開張</span></div>
           </div>
           <div class="card-body">
             <div class="card-meta">
               <span class="star-pill"><span class="stars">★★☆☆</span> 陣列視覺</span>
-              <span class="tag-pill">第二輪推出</span>
+              <span class="tag-pill">3 大關卡・車庫圖鑑</span>
             </div>
             <div class="card-title-row">
               <h2 class="card-title">停車場大管家</h2>
             </div>
-            <p class="card-desc">跟小熊指揮官一起把彩色小車排成整齊車陣，直觀探索乘法陣列！</p>
-            <span class="soon-cta">敬請期待</span>
+            <p class="card-desc">跟小熊指揮官 L 型排車自動填滿陣列，過關還能收集 9 款軟陶車車與隱藏版開篷巴士！</p>
+            <span class="play-cta">🅿️ 立即調度 →</span>
           </div>
-        </button>
+        </a>
 
         <!-- 3. 收費站選車道（即將開張） -->
         <button class="wood-card coming" type="button" data-soon="收費站選車道">
@@ -427,7 +426,7 @@
 
   document.querySelectorAll("[data-soon]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      showToast(`🚧《${btn.dataset.soon}》正在施工搭建中，先去體驗「乘法小火車」吧！`);
+      showToast(`🚧《${btn.dataset.soon}》正在施工搭建中，先去玩「乘法小火車」或「停車場大管家」吧！`);
     });
   });
 })();

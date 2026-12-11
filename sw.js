@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v9";
+const CACHE_NAME = "math-games-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/index.html",
   "./P2/vehicle-math/train/",
   "./P2/vehicle-math/train/index.html",
+  "./P2/vehicle-math/parking/",
+  "./P2/vehicle-math/parking/index.html",
   "./P2/vehicle-math/assets/hub-header.jpg",
   "./P2/vehicle-math/assets/card-train.jpg",
   "./P2/vehicle-math/assets/card-parking.jpg",
@@ -36,6 +38,17 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/assets/animal-puppy.png",
   "./P2/vehicle-math/assets/animal-fox.png",
   "./P2/vehicle-math/assets/animal-panda.png",
+  "./P2/vehicle-math/assets/parking-bg.jpg",
+  "./P2/vehicle-math/assets/parking-marshal.png",
+  "./P2/vehicle-math/assets/veh-police.png",
+  "./P2/vehicle-math/assets/veh-firetruck.png",
+  "./P2/vehicle-math/assets/veh-ambulance.png",
+  "./P2/vehicle-math/assets/veh-bus.png",
+  "./P2/vehicle-math/assets/veh-icecream.png",
+  "./P2/vehicle-math/assets/veh-excavator.png",
+  "./P2/vehicle-math/assets/veh-taxi.png",
+  "./P2/vehicle-math/assets/veh-sportscar.png",
+  "./P2/vehicle-math/assets/veh-opentopbus.png",
   "./S1/directed-numbers/",
   "./S1/directed-numbers/index.html"
 ];

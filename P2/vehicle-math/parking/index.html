@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>停車場大管家 — 車車乘法樂園</title>
+<meta name="description" content="香港小二（P2）停車場大管家互動乘法遊戲：3D 軟陶木質玩具風格，遵循「每排輛數 × 排數 = 總輛數」，包含點算停車場、指揮車隊停車、進階調度員三關與我的車庫圖鑑收集。" />
+<link rel="manifest" href="../../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#9BD0E8" />
+<link rel="apple-touch-icon" href="../../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sky: #A6D6EC;
+    --wood-light: #E8C592;
+    --wood: #CE995B;
+    --wood-dark: #8E5B28;
+    --wood-deep: #5B3615;
+    --paper: #FFFDF7;
+    --cream: #FBF4E5;
+    --line: #E3CFAF;
+    --ink: #432B18;
+    --ink-soft: #7B5F47;
+    --green: #4BA35E;
+    --green-dark: #2B703B;
+    --green-soft: #E5F6EA;
+    --gold: #F2B83B;
+    --gold-deep: #BD7E10;
+    --coral: #E46142;
+    --coral-dark: #AE391E;
+    --blue: #3C92D8;
+    --blue-dark: #22629A;
+    --blue-soft: #E6F3FC;
+    --warn: #D97A24;
+    --warn-soft: #FEF1E1;
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans CNS", system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #A4D4EA 0%, #CEE8F5 24%, #EFE2CB 52%, #E8D5B4 100%);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* ================= 頂部獨立返回列（在主卡片外方） ================= */
+  .topbar {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 14px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255, 253, 247, 0.94);
+    border: 2.5px solid var(--wood-dark);
+    box-shadow: 0 3px 0 rgba(91, 54, 21, 0.25);
+    color: var(--wood-deep); font-weight: 800; font-size: .92rem;
+    text-decoration: none;
+    transition: transform .12s, background .15s;
+  }
+  .nav-pill:hover { background: #FFF8E6; transform: translateY(-1px); }
+  .nav-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(91, 54, 21, 0.25); }
+  .nav-pill.park-pill { background: #FFF3D4; border-color: #B97C10; }
+  .nav-pill.garage-pill {
+    background: linear-gradient(180deg, #FFF7DC, #FCE4A8);
+    border-color: #B97C10; color: #6E3E05;
+  }
+  .garage-count-tag {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 1px 7px; border-radius: 999px;
+    background: #C97D12; color: #fff; font-size: .78rem; font-weight: 900;
+  }
+  .icon-pill { width: 42px; padding: 0; }
+  .icon-pill svg { width: 20px; height: 20px; }
+
+  /* ================= 共用木頭外框容器 ================= */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 8px 14px 28px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .wood-shell {
+    background: linear-gradient(180deg, #E2BA82 0%, #D3A062 50%, #C78F4F 100%);
+    border: 4px solid var(--wood-dark);
+    border-radius: 28px;
+    padding: clamp(10px, 1.8vw, 16px);
+    box-shadow: 0 10px 0 rgba(91, 54, 21, 0.24), 0 18px 34px rgba(68, 44, 24, 0.18), inset 0 2px 0 rgba(255, 247, 230, 0.55);
+  }
+  .card {
+    background: var(--paper);
+    border: 3px solid #D8B480;
+    border-radius: 20px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* ================= 專屬設定頁（第一版清晰溫暖木質設計） ================= */
+  .setup-hero {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid var(--wood-dark);
+    min-height: clamp(168px, 24vw, 226px);
+    background-size: cover;
+    background-position: center 68%;
+    margin-bottom: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 14px 16px 8px;
+    box-shadow: inset 0 -18px 26px rgba(67, 43, 24, 0.14);
+  }
+  .setup-title-plaque {
+    background: linear-gradient(180deg, #EBC896 0%, #D6A264 55%, #C68E4D 100%);
+    border: 3.5px solid var(--wood-dark);
+    border-radius: 18px;
+    padding: 8px 24px 9px;
+    box-shadow: 0 5px 0 rgba(91, 54, 21, 0.34), inset 0 2px 0 rgba(255, 249, 232, 0.65);
+    text-align: center;
+  }
+  .setup-title-plaque h1 {
+    font-size: clamp(1.38rem, 3.6vw, 2.05rem);
+    font-weight: 900; color: #FFFDF7;
+    text-shadow: 0 2.5px 0 #7C4B1B, 0 4px 8px rgba(72, 42, 14, 0.35);
+    letter-spacing: 2px;
+  }
+  .setup-title-plaque p {
+    font-size: clamp(.82rem, 1.9vw, .96rem);
+    font-weight: 800; color: #5C3511; margin-top: 2px;
+  }
+  .setup-mini-lot {
+    margin-top: auto;
+    display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 1.8vw, 14px);
+    padding-top: 8px;
+  }
+  .setup-mini-lot img {
+    height: clamp(54px, 9.5vw, 82px);
+    width: auto; object-fit: contain;
+    filter: drop-shadow(0 4px 4px rgba(55, 34, 12, 0.28));
+  }
+  .setup-mini-lot img.mini-marshal { height: clamp(72px, 12.5vw, 106px); }
+
+  .setup-body { padding: clamp(14px, 2.4vw, 22px); display: grid; gap: 18px; }
+  .sec-head {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    font-size: 1.05rem; font-weight: 900; color: var(--wood-deep);
+    margin-bottom: 10px;
+  }
+  .sec-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(180deg, #F5C34B, #DC9719);
+    border: 2px solid #9B6408;
+    color: #fff; display: inline-grid; place-items: center;
+    font-size: .92rem; font-weight: 900; flex: none;
+  }
+  .sec-sub { font-size: .84rem; font-weight: 700; color: var(--ink-soft); }
+
+  .opt-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .opt-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .choice-card {
+    text-align: left;
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 14px; border-radius: 16px;
+    background: var(--cream);
+    border: 2.5px solid var(--line);
+    box-shadow: 0 3px 0 rgba(120, 82, 40, 0.14);
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .choice-card:hover { transform: translateY(-2px); border-color: var(--wood); }
+  .choice-card[aria-pressed="true"] {
+    background: #FFF6DC;
+    border-color: #C78412;
+    box-shadow: 0 4px 0 #B97C10, inset 0 0 0 1.5px rgba(242, 184, 59, 0.45);
+  }
+  .choice-ico {
+    width: 44px; height: 44px; border-radius: 13px; flex: none;
+    background: #fff; border: 2px solid #E5D2B2;
+    display: grid; place-items: center; font-size: 1.45rem;
+  }
+  .choice-card[aria-pressed="true"] .choice-ico { background: #FFEAB0; border-color: #D4931E; }
+  .choice-card strong { display: block; font-size: 1rem; font-weight: 900; color: var(--ink); }
+  .choice-card small { display: block; font-size: .82rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+
+  .l3-input-bar {
+    margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+    background: #EEF7FC; border: 2px dashed #82BDE2;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: .9rem; font-weight: 800; color: #1E547F;
+  }
+  .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mini-pill {
+    padding: 7px 14px; border-radius: 999px;
+    background: #fff; border: 2px solid #9EC8E5;
+    font-weight: 800; font-size: .88rem; color: #245B87;
+  }
+  .mini-pill[aria-pressed="true"] {
+    background: var(--blue); border-color: var(--blue-dark); color: #fff;
+    box-shadow: 0 2px 0 var(--blue-dark);
+  }
+
+  .start-wrap { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+  .big-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 54px; padding: 12px 30px; border-radius: 999px;
+    font-size: 1.12rem; font-weight: 900; letter-spacing: .5px;
+    transition: transform .12s, box-shadow .12s, filter .12s;
+    text-decoration: none;
+  }
+  .btn-go {
+    background: linear-gradient(180deg, #63C075, #3D944F);
+    border: 3px solid var(--green-dark); color: #fff;
+    box-shadow: 0 5px 0 var(--green-dark), 0 10px 18px rgba(43, 112, 59, 0.28);
+  }
+  .btn-go:hover { filter: brightness(1.04); transform: translateY(-2px); }
+  .btn-go:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
+  .btn-soft {
+    background: #FFF9EB; border: 2.5px solid var(--wood-dark); color: var(--wood-deep);
+    box-shadow: 0 4px 0 rgba(91, 54, 21, 0.25);
+  }
+  .btn-soft:hover { background: #FFF0CC; transform: translateY(-1px); }
+  .btn-gold {
+    background: linear-gradient(180deg, #FFD672, #EDA627);
+    border: 3px solid #9D6508; color: #532E03;
+    box-shadow: 0 5px 0 #9D6508, 0 8px 16px rgba(157, 101, 8, 0.22);
+  }
+  .btn-gold:hover { filter: brightness(1.04); transform: translateY(-2px); }
+
+  /* ================= 遊戲畫面 HUD ================= */
+  .game-hud {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; margin-bottom: 10px;
+    background: rgba(255, 252, 244, 0.92);
+    border: 2.5px solid var(--wood-dark);
+    border-radius: 16px;
+  }
+  .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hud-chip {
+    padding: 5px 12px; border-radius: 999px;
+    background: #F6EAD4; border: 2px solid #D7B482;
+    font-weight: 900; font-size: .88rem; color: var(--wood-deep);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hud-chip.blue { background: var(--blue-soft); border-color: #93C4E8; color: #1E547F; }
+  .hud-chip.gold { background: #FFF2C9; border-color: #E2AC39; color: #7C4F06; }
+  .q-dots { display: inline-flex; gap: 6px; align-items: center; }
+  .q-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #E2D1B4; border: 2px solid #C2A478;
+    transition: transform .2s, background .2s;
+  }
+  .q-dot.done { background: var(--green); border-color: var(--green-dark); }
+  .q-dot.now { background: var(--gold); border-color: var(--gold-deep); transform: scale(1.25); }
+
+  /* ================= 停車場視覺主舞台 ================= */
+  .stage-frame {
+    position: relative;
+    border-radius: 20px;
+    border: 3.5px solid var(--wood-dark);
+    overflow: hidden;
+    background-size: cover;
+    background-position: center top;
+    min-height: clamp(235px, 34vw, 320px);
+    display: flex; flex-direction: column; justify-content: space-between;
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 0 2px rgba(255, 250, 236, 0.35);
+    padding: 10px 10px 14px;
+  }
+
+  .stage-top-bar {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    position: relative; z-index: 6;
+    margin-bottom: 8px;
+  }
+  .stage-banner {
+    background: rgba(255, 253, 246, 0.95);
+    border: 2.5px solid var(--wood-dark);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: clamp(.9rem, 2.2vw, 1.08rem);
+    font-weight: 900; color: var(--wood-deep);
+    box-shadow: 0 3px 0 rgba(91, 54, 21, 0.22);
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .stage-banner b { color: var(--coral-dark); font-size: 1.12em; }
+
+  /* 出口紅白欄杆互動裝置 */
+  .exit-gate {
+    flex: none;
+    background: rgba(255, 253, 246, 0.92);
+    border: 2.5px solid var(--wood-dark);
+    border-radius: 14px;
+    padding: 4px 10px 6px;
+    display: flex; align-items: center; gap: 7px;
+    box-shadow: 0 3px 0 rgba(91, 54, 21, 0.22);
+  }
+  .gate-light {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #E25B4A; border: 2px solid #8E2A1E;
+    box-shadow: 0 0 6px rgba(226, 91, 74, 0.5);
+    transition: background .25s, box-shadow .25s;
+  }
+  .exit-gate.open .gate-light {
+    background: #53C968; border-color: #216E31;
+    box-shadow: 0 0 12px rgba(83, 201, 104, 0.85);
+  }
+  .gate-arm-wrap {
+    position: relative; width: 54px; height: 26px;
+    display: flex; align-items: flex-end; justify-content: flex-end;
+  }
+  .gate-post {
+    width: 12px; height: 22px; border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, #E2B376, #A86B2F);
+    border: 2px solid #6E4116; position: relative; z-index: 2;
+  }
+  .gate-arm {
+    position: absolute; right: 7px; bottom: 13px;
+    width: 48px; height: 9px; border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, #E25241 0 7px, #FFFDF8 7px 14px);
+    border: 1.5px solid #8A2C21;
+    transform-origin: right center;
+    transform: rotate(0deg);
+    transition: transform .52s cubic-bezier(.22, 1.28, .36, 1);
+    z-index: 1;
+  }
+  .exit-gate.open .gate-arm { transform: rotate(62deg); }
+  .gate-lbl { font-size: .74rem; font-weight: 900; color: var(--wood-deep); white-space: nowrap; }
+
+  /* 停車場動態陣列廣場 */
+  .lot-viewport {
+    position: relative; z-index: 4;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 8px 6px;
+    display: flex;
+  }
+  .lot-viewport::-webkit-scrollbar { height: 7px; }
+  .lot-viewport::-webkit-scrollbar-thumb { background: rgba(124, 78, 32, 0.4); border-radius: 999px; }
+
+  .parking-lot {
+    flex: 0 0 auto;
+    width: max-content;
+    margin: 0 auto;
+    display: inline-flex; flex-direction: column; gap: 7px;
+    background: rgba(108, 114, 118, 0.46);
+    backdrop-filter: blur(2px);
+    border: 3px dashed rgba(255, 253, 245, 0.88);
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 16px rgba(45, 35, 22, 0.2), inset 0 2px 8px rgba(40, 44, 48, 0.18);
+    transition: transform .4s ease;
+  }
+  .parking-lot.celebrate .park-car {
+    animation: carHonkBounce .34s ease-in-out 3;
+  }
+  @keyframes carHonkBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.06); }
+  }
+
+  /* 單一車道排 */
+  .park-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 8px;
+    border-radius: 13px;
+    background: rgba(255, 253, 247, 0.16);
+    border: 2px solid transparent;
+    transition: background .22s, border-color .22s, box-shadow .22s, transform .22s;
+  }
+  .park-row.lit {
+    background: rgba(255, 241, 184, 0.72);
+    border-color: #E3A018;
+    box-shadow: 0 0 0 3px rgba(242, 184, 59, 0.5), 0 4px 12px rgba(189, 126, 16, 0.3);
+    transform: scale(1.012);
+  }
+  .park-row.err-row {
+    background: rgba(254, 225, 198, 0.8);
+    border-color: var(--warn);
+    animation: rowShake .36s ease;
+  }
+  @keyframes rowShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .row-tag {
+    flex: none;
+    min-width: 58px;
+    padding: 4px 8px; border-radius: 10px;
+    background: rgba(255, 252, 244, 0.94);
+    border: 2px solid #C99D62;
+    text-align: center;
+    font-size: .78rem; font-weight: 900; color: var(--wood-deep);
+    box-shadow: 0 2px 0 rgba(91, 54, 21, 0.2);
+  }
+  .park-row.lit .row-tag { background: #FFF2BA; border-color: #C78412; color: #754605; }
+
+  .row-bays { display: flex; align-items: center; gap: 6px; flex: 1; }
+  .park-bay {
+    position: relative;
+    width: var(--bay-w, 72px);
+    height: var(--bay-h, 54px);
+    border-radius: 11px;
+    background: rgba(248, 246, 240, 0.32);
+    border: 2.2px dashed rgba(255, 253, 245, 0.92);
+    display: grid; place-items: center;
+    flex: none;
+    user-select: none;
+    transition: background .15s, border-color .15s, transform .12s, box-shadow .18s;
+  }
+  .park-bay.interactive { cursor: pointer; touch-action: manipulation; }
+  .park-bay.interactive:hover { background: rgba(255, 252, 232, 0.85); border-color: #D98A0E; }
+  .park-bay.interactive:active { transform: scale(.95); }
+  .park-bay.bay-l-guide {
+    background: rgba(255, 248, 212, 0.78);
+    border: 2.6px dashed #E09B1B;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7), 0 2px 5px rgba(120, 74, 12, 0.16);
+  }
+  .park-bay.bay-corner {
+    background: rgba(255, 238, 174, 0.9);
+    border: 2.8px solid #D4850D;
+    box-shadow: 0 0 0 2.5px rgba(255, 214, 70, 0.45);
+  }
+  .park-bay.bay-l-guide .bay-num {
+    color: #7D4B09;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    font-size: .82rem;
+  }
+  .park-bay.bay-locked {
+    background: rgba(235, 232, 224, 0.16);
+    border: 1.8px dashed rgba(255, 253, 245, 0.42);
+    cursor: not-allowed;
+  }
+  .park-bay.bay-locked .bay-lock-dot {
+    font-size: .78rem; opacity: .45; pointer-events: none;
+  }
+  .park-bay.locked-nudge {
+    animation: bayNudge .32s ease;
+    border-color: rgba(232, 166, 98, 0.9);
+    background: rgba(254, 241, 225, 0.42);
+  }
+  @keyframes bayNudge {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(.93); }
+    75% { transform: scale(1.04); }
+  }
+  .park-bay.filled {
+    background: rgba(255, 253, 246, 0.52);
+    border-style: solid;
+    border-color: rgba(255, 253, 245, 0.9);
+  }
+  .park-bay.bay-l-guide.filled {
+    background: rgba(255, 250, 226, 0.85);
+    border-style: solid;
+    border-color: #D99217;
+  }
+  .park-bay.drop-over {
+    background: rgba(220, 248, 226, 0.92);
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(75, 163, 94, 0.45);
+    transform: scale(1.05);
+  }
+  .park-bay.err-bay {
+    border-color: var(--warn) !important;
+    background: rgba(254, 225, 198, 0.85) !important;
+    animation: bayNudge .36s ease;
+  }
+  .bay-num {
+    font-size: .76rem; font-weight: 900; color: rgba(255, 253, 246, 0.88);
+    text-shadow: 0 1px 2px rgba(45, 36, 26, 0.5);
+    pointer-events: none;
+  }
+
+  /* 車頭燈光暈 */
+  .headlight-glow {
+    position: absolute;
+    left: -8px; bottom: 8px;
+    width: 26px; height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 175, 0.95) 0%, rgba(255, 214, 70, 0.55) 48%, rgba(255, 214, 70, 0) 75%);
+    opacity: 0; pointer-events: none; z-index: 3;
+    transition: opacity .22s ease;
+  }
+  .park-row.lit .park-bay.filled .headlight-glow,
+  .parking-lot.celebrate .park-bay.filled .headlight-glow {
+    opacity: 1;
+    animation: beamPulse .7s ease-in-out infinite alternate;
+  }
+  @keyframes beamPulse { from { transform: scale(.92); opacity: .78; } to { transform: scale(1.18); opacity: 1; } }
+
+  .park-car {
+    position: relative; z-index: 2;
+    width: 90%; height: 88%;
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 3px 3px rgba(48, 32, 16, 0.28));
+    animation: driveIn .24s cubic-bezier(.22, 1.32, .36, 1);
+    pointer-events: none;
+  }
+  .park-car.no-anim { animation: none; }
+  .park-car.wave-pop { animation: wavePop .34s cubic-bezier(.22, 1.45, .36, 1) both; }
+  @keyframes driveIn { from { transform: translateX(18px) scale(.65); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+  @keyframes wavePop {
+    0% { transform: translateY(-16px) scale(.25); opacity: 0; }
+    65% { transform: translateY(2px) scale(1.12); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  /* 每排右側：跳數泡泡 */
+  .row-right { flex: none; display: flex; align-items: center; gap: 5px; min-width: 44px; justify-content: flex-end; }
+  .row-skip-bub {
+    min-width: 40px; height: 32px; padding: 0 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #FFE48A, #F3BA3D);
+    border: 2.5px solid #B57308;
+    color: #5A3208; font-weight: 900; font-size: .95rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 rgba(140, 86, 10, 0.35);
+    opacity: 0; transform: scale(.45);
+    transition: opacity .22s, transform .25s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  .row-skip-bub.show { opacity: 1; transform: scale(1); }
+  .row-skip-bub.final.show { background: var(--green-soft); border-color: var(--green); color: #1B6332; }
+
+  /* 關卡 3 調度單待機卡 */
+  .dispatch-standby {
+    margin: 0 auto;
+    background: rgba(255, 253, 247, 0.94);
+    border: 3px solid var(--wood-dark);
+    border-radius: 20px;
+    padding: 16px 22px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 6px 18px rgba(68, 44, 24, 0.2);
+    max-width: 470px;
+  }
+  .dispatch-standby img {
+    width: clamp(74px, 14vw, 104px); height: auto; object-fit: contain;
+    filter: drop-shadow(0 4px 5px rgba(55, 34, 12, 0.24));
+  }
+  .dispatch-standby-txt { text-align: left; }
+  .dispatch-tag {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    background: #FFF0C4; border: 1.5px solid #D99B26;
+    font-size: .78rem; font-weight: 900; color: #875206; margin-bottom: 5px;
+  }
+  .dispatch-standby-txt h3 { font-size: 1.12rem; font-weight: 900; color: var(--wood-deep); }
+  .dispatch-standby-txt p { font-size: .88rem; font-weight: 700; color: var(--ink-soft); margin-top: 3px; }
+
+  .scroll-tip {
+    position: absolute; bottom: 5px; right: 12px; z-index: 6;
+    background: rgba(67, 43, 24, 0.78); color: #fff;
+    padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800;
+    pointer-events: none;
+  }
+
+  /* ================= 互動答題與派車操作面板 ================= */
+  .work-card {
+    padding: clamp(14px, 2.2vw, 20px);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    text-align: center;
+  }
+  .ticket-eq {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 24px; border-radius: 18px;
+    background: #FFF8E6; border: 3px dashed #D69B3A;
+    font-size: clamp(1.55rem, 4.4vw, 2.2rem); font-weight: 900; color: var(--wood-deep);
+  }
+  .eq-ans-box {
+    min-width: 68px; padding: 2px 14px; border-radius: 12px;
+    background: #fff; border: 2.5px solid #C99648; color: var(--blue-dark);
+    display: inline-block;
+  }
+  .eq-ans-box.solved { background: var(--green-soft); border-color: var(--green); color: #1E6B37; }
+  .eq-ans-box.wrong { background: var(--warn-soft); border-color: var(--warn); color: #A84A0A; }
+
+  /* 小熊交通指揮官對話列 */
+  .marshal-row {
+    width: 100%; max-width: 760px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .marshal-avatar {
+    width: clamp(64px, 11vw, 84px); height: clamp(64px, 11vw, 84px);
+    object-fit: contain; flex: none;
+    filter: drop-shadow(0 4px 4px rgba(68, 44, 24, 0.24));
+    transform-origin: bottom center;
+  }
+  .marshal-avatar.cheering { animation: bearWave .36s ease-in-out 4; }
+  @keyframes bearWave {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    35% { transform: rotate(-9deg) translateY(-6px); }
+    70% { transform: rotate(8deg) translateY(-4px); }
+  }
+  .msg-bar {
+    flex: 1;
+    min-height: 48px; padding: 10px 16px; border-radius: 16px;
+    background: #FBF4E5; border: 2px solid #E2CCA7;
+    font-size: clamp(.94rem, 2.2vw, 1.08rem); font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    line-height: 1.45; text-align: left;
+  }
+  .msg-bar.good { background: var(--green-soft); border-color: #79C48A; color: #1E6435; }
+  .msg-bar.warn { background: var(--warn-soft); border-color: #E8A662; color: #8A430D; }
+
+  /* 連加與跳數提示列 */
+  .hint-strip {
+    width: 100%; max-width: 740px;
+    padding: 10px 14px; border-radius: 16px;
+    background: #FFF9E3; border: 2.5px solid #E8BE5A;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .hint-add-txt { font-size: 1rem; font-weight: 900; color: #7C4B0C; }
+  .skip-pills { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+  .sk-bub {
+    min-width: 34px; height: 32px; padding: 0 9px; border-radius: 999px;
+    background: #F2E4C2; border: 2px solid #D4B472;
+    font-weight: 900; font-size: .95rem; color: #86632A;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .2s, background .2s;
+  }
+  .sk-bub.lit { background: #FFD866; border-color: #C2800B; color: #543104; transform: scale(1.1); }
+  .sk-bub.final.lit { background: var(--green-soft); border-color: var(--green); color: #1D6434; }
+  .sk-arr { color: #B48A49; font-weight: 900; }
+
+  /* 四選一選項 */
+  .choices-grid {
+    width: 100%; max-width: 660px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+  }
+  .cbtn {
+    min-height: 62px; padding: 12px 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #FFFFFF, #FAF2E3);
+    border: 3px solid #CFA163;
+    box-shadow: 0 4px 0 #A9773A;
+    font-size: clamp(1.22rem, 3.3vw, 1.52rem); font-weight: 900; color: var(--wood-deep);
+    transition: transform .1s, background .14s, border-color .14s;
+  }
+  .cbtn:hover { background: #FFF5D8; transform: translateY(-2px); }
+  .cbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #A9773A; }
+  .cbtn.right { background: var(--green-soft); border-color: var(--green); box-shadow: 0 4px 0 var(--green-dark); color: #1D6635; }
+  .cbtn.wrong { background: var(--warn-soft); border-color: var(--warn); animation: shake .34s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* 內建數字鍵盤（關卡 3） */
+  .keypad-grid {
+    width: 100%; max-width: 390px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
+  }
+  .kbtn {
+    min-height: 56px; border-radius: 16px;
+    background: linear-gradient(180deg, #FFFFFF, #F8EFE0);
+    border: 2.5px solid #CCA064; box-shadow: 0 4px 0 #A47338;
+    font-size: 1.42rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .kbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #A47338; }
+  .kbtn.k-back { background: #FCEFE8; border-color: #DA8E6E; box-shadow: 0 4px 0 #B3603E; color: #963E1C; font-size: 1.15rem; }
+  .kbtn.k-ok { background: linear-gradient(180deg, #62BF74, #3E9450); border-color: var(--green-dark); box-shadow: 0 4px 0 var(--green-dark); color: #fff; font-size: 1.12rem; }
+
+  /* 關卡 2 拖拉候車區 */
+  .dock-panel {
+    width: 100%; max-width: 720px;
+    padding: 12px 14px; border-radius: 18px;
+    background: #F6F1E4; border: 2.5px dashed #C79A5E;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .dock-label { font-size: .92rem; font-weight: 800; color: var(--wood-deep); }
+  .dock-car-btn {
+    padding: 9px 18px; border-radius: 18px;
+    background: #FFFDF8; border: 3px solid #CFA163;
+    box-shadow: 0 4px 0 #A6753B;
+    display: inline-flex; align-items: center; gap: 12px;
+    cursor: grab; touch-action: none; user-select: none;
+    transition: transform .12s;
+  }
+  .dock-car-btn:hover { transform: translateY(-2px); background: #FFF7DF; }
+  .dock-car-btn:active { cursor: grabbing; transform: scale(.96); }
+  .dock-car-btn img { width: 72px; height: 54px; object-fit: contain; pointer-events: none; }
+  .dock-car-btn span { text-align: left; }
+  .dock-car-btn strong { display: block; font-size: 1rem; font-weight: 900; color: var(--wood-deep); }
+  .dock-car-btn small { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+
+  .tools-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .hint-btn {
+    padding: 9px 18px; border-radius: 999px;
+    background: #FFF3CC; border: 2.5px solid #D99B26;
+    box-shadow: 0 3px 0 #B37B12;
+    font-size: .94rem; font-weight: 900; color: #794B05;
+  }
+  .hint-btn:hover { background: #FFE8A6; }
+
+  /* 拖拉跟隨幽靈圖 */
+  .drag-ghost {
+    position: fixed; left: 0; top: 0; z-index: 9999;
+    width: 82px; height: 64px; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.1);
+    filter: drop-shadow(0 10px 14px rgba(55, 34, 12, 0.34));
+  }
+  .drag-ghost img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* ================= 結算畫面 ================= */
+  .result-card {
+    padding: clamp(22px, 4vw, 34px) 20px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .res-badge {
+    width: 122px; height: 122px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFF7D6, #F7CB63);
+    border: 4px solid #BD7E10;
+    box-shadow: 0 6px 0 #9D6508, 0 14px 26px rgba(157, 101, 8, 0.28);
+    display: grid; place-items: center;
+  }
+  .res-badge img { width: 92px; height: 92px; object-fit: contain; }
+  .res-stars { font-size: 2.3rem; letter-spacing: 6px; }
+  .res-title { font-size: clamp(1.45rem, 3.8vw, 2rem); font-weight: 900; color: var(--wood-deep); }
+  .res-sub { font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
+  .res-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0; }
+  .stat-box {
+    min-width: 112px; padding: 10px 14px; border-radius: 16px;
+    background: var(--cream); border: 2px solid var(--line);
+  }
+  .stat-box strong { display: block; font-size: 1.25rem; font-weight: 900; color: var(--wood-deep); }
+  .stat-box span { font-size: .8rem; font-weight: 800; color: var(--ink-soft); }
+  .res-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+
+  /* ================= 我的車庫圖鑑彈窗 & 解鎖新車慶祝彈窗 ================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(45, 30, 14, 0.58);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px;
+    animation: fadeIn .18s ease;
+  }
+  .modal-wood {
+    width: 100%; max-width: 780px; max-height: 90vh;
+    background: linear-gradient(180deg, #E2BA82, #CA9253);
+    border: 4px solid var(--wood-dark);
+    border-radius: 26px; padding: 12px;
+    box-shadow: 0 14px 36px rgba(32, 18, 6, 0.42);
+    display: flex; flex-direction: column;
+  }
+  .modal-card {
+    background: var(--paper); border: 3px solid #D8B480; border-radius: 18px;
+    padding: 16px 18px 18px;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .modal-head h2 { font-size: 1.32rem; font-weight: 900; color: var(--wood-deep); }
+  .close-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #F6EAD4; border: 2.5px solid var(--wood-dark);
+    font-size: 1.15rem; font-weight: 900; color: var(--wood-deep);
+    display: grid; place-items: center;
+  }
+  .close-btn:hover { background: #FFE4B3; }
+
+  .garage-progress {
+    background: #FFF6DC; border: 2px solid #E3B552; border-radius: 14px;
+    padding: 10px 14px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: .92rem; font-weight: 800; color: #754607;
+  }
+  .garage-bar {
+    width: 100%; height: 12px; border-radius: 999px;
+    background: #EFE0BE; overflow: hidden; margin-top: 6px;
+  }
+  .garage-bar-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #F5BE42, #4FB364);
+    transition: width .35s ease;
+  }
+
+  .garage-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px;
+  }
+  .g-card {
+    background: linear-gradient(180deg, #FFFDF8, #FAF0DC);
+    border: 2.5px solid #D9B47C; border-radius: 16px;
+    padding: 10px 8px 12px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    position: relative;
+    transition: transform .14s;
+  }
+  .g-card.unlocked { cursor: pointer; box-shadow: 0 3px 0 rgba(142, 91, 40, 0.24); }
+  .g-card.unlocked:hover { transform: translateY(-3px); border-color: #C78412; }
+  .g-card.unlocked:active { transform: scale(.96); }
+  .g-card.locked { background: #F2ECE0; border-style: dashed; border-color: #C9B99F; }
+
+  /* 隱藏版開篷巴士專屬全寬展示槽 */
+  .g-card.secret-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    text-align: left;
+    padding: 12px 16px;
+    gap: 16px;
+    background: linear-gradient(135deg, #FFF8DC 0%, #FFE8A3 55%, #FFE0B5 100%);
+    border: 3px solid #D98E14;
+    box-shadow: 0 4px 0 rgba(173, 108, 8, 0.28);
+  }
+  .g-card.secret-card.locked {
+    background: linear-gradient(135deg, #F6EFE2 0%, #EFE4CE 100%);
+    border: 3px dashed #C7A35D;
+  }
+  .g-card.secret-card .g-img-wrap { width: 132px; height: 96px; flex: none; }
+  .g-card.secret-card .g-img-wrap img { max-width: 126px; max-height: 92px; }
+  .g-secret-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+  .g-img-wrap {
+    width: 100%; height: 82px; display: grid; place-items: center; position: relative;
+  }
+  .g-img-wrap img {
+    max-width: 92%; max-height: 78px; object-fit: contain;
+    filter: drop-shadow(0 3px 3px rgba(55, 34, 12, 0.22));
+  }
+  .g-card.locked .g-img-wrap img { filter: brightness(0) opacity(.18); }
+  .g-lock {
+    position: absolute; font-size: 1.55rem;
+    filter: drop-shadow(0 2px 3px rgba(60, 40, 15, 0.3));
+  }
+  .g-name { font-size: .95rem; font-weight: 900; color: var(--wood-deep); }
+  .g-card.locked .g-name { color: #8F7C67; }
+  .g-bio { font-size: .76rem; font-weight: 700; color: var(--ink-soft); line-height: 1.38; }
+  .g-pill {
+    font-size: .72rem; font-weight: 900; padding: 2px 9px; border-radius: 999px;
+    background: var(--green-soft); color: #1E6B37; border: 1.5px solid #79C48A;
+  }
+  .g-pill.secret-pill { background: #FFF2BA; color: #8C4D04; border-color: #D89417; }
+  .g-card.locked .g-pill { background: #EAE1D1; color: #7C6955; border-color: #CFC1AA; }
+
+  .garage-footer {
+    margin-top: 14px; padding-top: 10px;
+    border-top: 2px dashed #E4D0AE;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: .8rem; font-weight: 700; color: var(--ink-soft);
+  }
+  .reset-garage-btn {
+    padding: 5px 12px; border-radius: 999px;
+    background: #F6EBDC; border: 1.8px solid #D0B58E;
+    font-size: .78rem; font-weight: 800; color: #7A5836;
+  }
+  .reset-garage-btn:hover { background: #FDE7E3; border-color: #D87A68; color: #A63322; }
+
+  /* 解鎖新車慶祝彈窗 */
+  .unlock-wood { max-width: 450px; }
+  .unlock-body {
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 8px 6px;
+  }
+  .unlock-glow {
+    width: 184px; height: 146px; border-radius: 24px;
+    background: radial-gradient(circle, #FFF8D8 0%, #FFE082 65%, #F6C348 100%);
+    border: 3.5px solid #C2800B;
+    box-shadow: 0 8px 22px rgba(202, 134, 12, 0.34);
+    display: grid; place-items: center;
+    animation: popUnlock .45s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  .unlock-glow.secret-glow {
+    background: radial-gradient(circle, #FFFCE6 0%, #FFD666 55%, #F59E2D 100%);
+    border-color: #B45309;
+    box-shadow: 0 0 0 6px rgba(255, 214, 102, 0.45), 0 12px 28px rgba(180, 83, 9, 0.4);
+  }
+  @keyframes popUnlock { from { transform: scale(.45) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+  .unlock-glow img { width: 152px; height: 122px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(68, 40, 12, 0.28)); }
+  .unlock-title { font-size: 1.45rem; font-weight: 900; color: #B8520A; }
+  .unlock-car-name { font-size: 1.25rem; font-weight: 900; color: var(--wood-deep); }
+  .unlock-car-bio { font-size: .95rem; font-weight: 700; color: var(--ink-soft); line-height: 1.45; }
+
+  @media (max-width: 820px) {
+    .opt-grid-3 { grid-template-columns: 1fr; }
+    .garage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .opt-grid-2 { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 10px 4px; }
+    .wrap { padding: 6px 10px 24px; }
+    .nav-pill { padding: 6px 11px; font-size: .84rem; min-height: 36px; }
+    .marshal-row { gap: 8px; }
+    .marshal-avatar { width: 58px; height: 58px; }
+    .stage-top-bar { flex-direction: column; align-items: stretch; }
+    .exit-gate { align-self: flex-end; }
+    .dispatch-standby { flex-direction: column; text-align: center; padding: 14px; }
+    .dispatch-standby-txt { text-align: center; }
+    .g-card.secret-card { flex-direction: column; text-align: center; }
+    .g-secret-info { align-items: center; }
+  }
+</style>
+</head>
+<body>
+  <!-- 遊戲主卡片外方的左上角獨立返回列 -->
+  <header class="topbar">
+    <div class="top-left">
+      <a class="nav-pill" id="link-root-home" href="../../../">← 返回主頁</a>
+      <a class="nav-pill park-pill" id="link-park-hub" href="../">← 車車樂園</a>
+    </div>
+    <div class="top-right">
+      <button class="nav-pill garage-pill" id="btn-open-garage-top" type="button">
+        <span>🏠 車庫圖鑑</span>
+        <span class="garage-count-tag" id="top-garage-badge">1/9</span>
+      </button>
+      <button class="nav-pill hidden" id="btn-back-setup" type="button">⚙️ 換關卡</button>
+      <button class="nav-pill icon-pill" id="btn-mute" type="button" aria-label="切換音效" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-spk"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="ico-spk"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path></g>
+      <g id="ico-mute"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></g>
+    </defs>
+  </svg>
+
+  <main class="wrap">
+    <!-- ================= 專屬設定頁 ================= -->
+    <section class="screen active" id="screen-setup" aria-label="停車場大管家設定頁">
+      <div class="wood-shell">
+        <div class="setup-hero" id="setup-hero">
+          <div class="setup-title-plaque">
+            <h1>🅿️ 停車場大管家</h1>
+            <p>每排輛數 × 排數 ＝ 總輛數</p>
+          </div>
+          <div class="setup-mini-lot" id="setup-mini-lot" aria-hidden="true"></div>
+        </div>
+
+        <div class="card setup-body">
+          <!-- 1. 乘數表範圍 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">1</span>
+              <span>選擇乘數表範圍</span>
+              <span class="sec-sub">（每排車輛數，排數 1–9）</span>
+            </div>
+            <div class="opt-grid-3" role="group" aria-label="乘數表範圍">
+              <button class="choice-card" type="button" data-range="starter" aria-pressed="false">
+                <span class="choice-ico">🌱</span>
+                <span>
+                  <strong>入門組</strong>
+                  <small>2、5、10 的乘數表</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-range="intermediate" aria-pressed="true">
+                <span class="choice-ico">⭐</span>
+                <span>
+                  <strong>進階組（預設）</strong>
+                  <small>2、3、4、5、6 的乘數表</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-range="full" aria-pressed="false">
+                <span class="choice-ico">🏆</span>
+                <span>
+                  <strong>完整組</strong>
+                  <small>2–9 基礎乘數表</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 模式切換 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">2</span>
+              <span>練習模式</span>
+            </div>
+            <div class="opt-grid-2" role="group" aria-label="練習模式">
+              <button class="choice-card" type="button" data-timing="relaxed" aria-pressed="true">
+                <span class="choice-ico">☀️</span>
+                <span>
+                  <strong>輕鬆練習（不限時）</strong>
+                  <small>安心排車點算，零壓力學陣列乘法</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-timing="timed" aria-pressed="false">
+                <span class="choice-ico">⏱️</span>
+                <span>
+                  <strong>計時挑戰</strong>
+                  <small>記錄完成 5 題所花時間，挑戰高效率調度</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 選擇關卡 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">3</span>
+              <span>選擇關卡</span>
+              <span class="sec-sub">（每回合 5 題・每完成一關就解鎖 1 台新車，集齊全部可解鎖隱藏版神車！）</span>
+            </div>
+            <div class="opt-grid-3" role="group" aria-label="關卡選擇">
+              <button class="choice-card" type="button" data-level="1" aria-pressed="true">
+                <span class="choice-ico">🅿️</span>
+                <span>
+                  <strong>關卡 1・點算停車場</strong>
+                  <small>看整齊車隊先選乘式，再算總輛數</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-level="2" aria-pressed="false">
+                <span class="choice-ico">🚦</span>
+                <span>
+                  <strong>關卡 2・指揮車隊停車</strong>
+                  <small>排好第 1 橫排與第 1 直列，自動停滿算總數</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-level="3" aria-pressed="false">
+                <span class="choice-ico">📋</span>
+                <span>
+                  <strong>關卡 3・進階調度員</strong>
+                  <small>看調度單作答，答錯展開迷你車隊跳數</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="l3-input-bar hidden" id="l3-input-bar">
+              <span>📋 關卡 3 作答方式：</span>
+              <div class="pill-group" role="group" aria-label="關卡 3 作答方式">
+                <button class="mini-pill" type="button" data-l3input="choices" aria-pressed="true">🎯 四選一選項</button>
+                <button class="mini-pill" type="button" data-l3input="keypad" aria-pressed="false">🔢 內建數字鍵盤</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-wrap">
+            <button class="big-btn btn-go" id="btn-start" type="button">🚦 打開閘門・開始調度！</button>
+            <button class="big-btn btn-gold" id="btn-open-garage-setup" type="button">🏠 我的車庫圖鑑（<span id="setup-garage-count">1 / 9</span>）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 遊戲畫面 ================= -->
+    <section class="screen" id="screen-game" aria-label="停車場大管家遊玩畫面">
+      <div class="wood-shell">
+        <!-- 進度列 -->
+        <div class="game-hud">
+          <div class="hud-left">
+            <span class="hud-chip" id="hud-level">關卡 1・點算停車場</span>
+            <span class="hud-chip blue" id="hud-q">第 1 / 5 題</span>
+            <div class="q-dots" id="hud-dots" aria-hidden="true"></div>
+          </div>
+          <div class="hud-right">
+            <span class="hud-chip gold" id="hud-score">🚗 已放行 0 隊</span>
+            <span class="hud-chip hidden" id="hud-timer">⏱️ 00:00</span>
+          </div>
+        </div>
+
+        <!-- 停車場主舞台 -->
+        <div class="stage-frame" id="stage-frame">
+          <div class="stage-top-bar">
+            <div class="stage-banner" id="stage-banner">每排停 <b>4</b> 輛警車，共有 <b>3</b> 排</div>
+            <div class="exit-gate" id="exit-gate" aria-label="停車場出口欄杆">
+              <span class="gate-light" aria-hidden="true"></span>
+              <div class="gate-arm-wrap" aria-hidden="true">
+                <div class="gate-arm"></div>
+                <div class="gate-post"></div>
+              </div>
+              <span class="gate-lbl" id="gate-lbl">待放行</span>
+            </div>
+          </div>
+
+          <div class="lot-viewport" id="lot-viewport">
+            <div class="parking-lot" id="parking-lot"></div>
+            <div class="dispatch-standby hidden" id="dispatch-standby">
+              <img id="dispatch-veh-img" src="" alt="" />
+              <div class="dispatch-standby-txt">
+                <span class="dispatch-tag">📋 今日調度單</span>
+                <h3 id="dispatch-title">每排 4 輛警車，共有 3 排</h3>
+                <p>先心算總共有幾輛車，答對馬上開閘放行！答錯會展開車隊亮燈幫你數喔～</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="scroll-tip hidden" id="scroll-tip">↔ 左右滑動查看整排車位</div>
+        </div>
+
+        <!-- 小熊指揮官與答題互動面板 -->
+        <div class="card work-card">
+          <div class="ticket-eq hidden" id="ticket-eq">
+            <span id="eq-a">4</span>
+            <span>×</span>
+            <span id="eq-b">3</span>
+            <span>=</span>
+            <span class="eq-ans-box" id="eq-ans">?</span>
+          </div>
+
+          <div class="marshal-row">
+            <img class="marshal-avatar" id="marshal-avatar" src="" alt="小熊交通指揮官" />
+            <div class="msg-bar" id="msg-bar" aria-live="polite">先看看停車場裡的車隊，選出正確的乘法算式吧！</div>
+          </div>
+
+          <!-- 連加與跳數提示列 -->
+          <div class="hint-strip hidden" id="hint-strip" aria-live="polite">
+            <div class="hint-add-txt" id="hint-add-txt">4 + 4 + 4</div>
+            <div class="skip-pills" id="hint-skip-pills"></div>
+          </div>
+
+          <!-- 關卡 2 候車派車區 -->
+          <div class="dock-panel hidden" id="dock-panel">
+            <div class="dock-label" id="dock-label">把車停進高亮的第 1 橫排（每排幾輛）與第 1 直列（共幾排），排好後其餘車位會自動停滿！</div>
+            <button class="dock-car-btn" id="dock-car-btn" type="button">
+              <img id="dock-car-img" src="" alt="" />
+              <span>
+                <strong id="dock-car-name">警車</strong>
+                <small>按住拖拉進停車格</small>
+              </span>
+            </button>
+            <div class="tools-row">
+              <button class="big-btn btn-go" id="btn-check-lot" type="button" style="min-height:46px;padding:8px 22px;font-size:1rem;">✓ 檢查車隊，準備算總數！</button>
+              <button class="big-btn btn-soft" id="btn-clear-lot" type="button" style="min-height:46px;padding:8px 18px;font-size:.94rem;">↺ 清空車位</button>
+            </div>
+          </div>
+
+          <!-- 四選一選項 -->
+          <div class="choices-grid hidden" id="choices-grid"></div>
+
+          <!-- 內建數字鍵盤（關卡 3） -->
+          <div class="keypad-grid hidden" id="keypad-grid"></div>
+
+          <!-- 輔助按鈕列 -->
+          <div class="tools-row">
+            <button class="hint-btn hidden" id="btn-hint" type="button">💡 小熊提示（逐排亮燈跳數）</button>
+            <button class="mini-pill hidden" id="btn-toggle-l3" type="button">切換作答方式</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 結算畫面 ================= -->
+    <section class="screen" id="screen-result" aria-label="停車場大管家結算畫面">
+      <div class="wood-shell">
+        <div class="card result-card">
+          <div class="res-badge"><img id="res-marshal-img" src="" alt="小熊指揮官勳章" /></div>
+          <div class="res-stars" id="res-stars" aria-label="獲得星星">★★★</div>
+          <h2 class="res-title" id="res-title">金牌停車場大管家！</h2>
+          <p class="res-sub" id="res-sub">每一排車隊都整整齊齊，全部順利開閘放行！</p>
+          <div class="res-stats" id="res-stats"></div>
+          <div class="res-actions">
+            <button class="big-btn btn-go" id="btn-replay" type="button">🔁 再玩一回合</button>
+            <button class="big-btn btn-gold" id="btn-open-garage-res" type="button">🏠 我的車庫圖鑑</button>
+            <button class="big-btn btn-soft" id="btn-res-setup" type="button">⚙️ 切換關卡</button>
+            <a class="big-btn btn-soft" id="res-link-park" href="../">← 車車樂園</a>
+            <a class="big-btn btn-soft" id="res-link-root" href="../../../">← 返回主頁</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 拖拉跟隨幽靈圖 -->
+  <div class="drag-ghost hidden" id="drag-ghost"><img id="drag-ghost-img" src="" alt="" /></div>
+
+  <!-- ================= 我的車庫圖鑑彈窗 ================= -->
+  <div class="modal-backdrop hidden" id="modal-garage" role="dialog" aria-modal="true" aria-labelledby="garage-title">
+    <div class="modal-wood">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="garage-title">🏠 我的車庫圖鑑</h2>
+          <button class="close-btn" id="btn-close-garage" type="button" aria-label="關閉圖鑑">✕</button>
+        </div>
+        <div class="garage-progress">
+          <span id="garage-prog-txt">已收集 1 / 9 款軟陶車車（含 1 款隱藏版）</span>
+          <span id="garage-next-txt">每完成 1 個關卡就能解鎖 1 台新車！</span>
+          <div class="garage-bar"><div class="garage-bar-fill" id="garage-bar-fill" style="width:11%"></div></div>
+        </div>
+        <div class="garage-grid" id="garage-grid"></div>
+        <div class="garage-footer">
+          <span>💾 車庫收集進度會自動儲存在這部裝置的瀏覽器裡，下次打開會保留！</span>
+          <button class="reset-garage-btn" id="btn-reset-garage" type="button">↺ 重置車庫（恢復只留警車）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 解鎖新車慶祝彈窗 ================= -->
+  <div class="modal-backdrop hidden" id="modal-unlock" role="dialog" aria-modal="true" aria-labelledby="unlock-heading">
+    <div class="modal-wood unlock-wood">
+      <div class="modal-card">
+        <div class="unlock-body">
+          <div class="unlock-title" id="unlock-heading">🎉 完成關卡・解鎖新車入庫！</div>
+          <div class="unlock-glow" id="unlock-glow"><img id="unlock-car-img" src="" alt="" /></div>
+          <div class="unlock-car-name" id="unlock-car-name">消防車</div>
+          <p class="unlock-car-bio" id="unlock-car-bio">背著白色雲梯、閃著紅燈的熱血救援小英雄！</p>
+          <button class="big-btn btn-go" id="btn-close-unlock" type="button" style="margin-top:6px;">✨ 收進車庫圖鑑！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const ASSETS = {
+    bg: "../assets/parking-bg.jpg",
+    marshal: "../assets/parking-marshal.png",
+    vehicles: [
+      { id: "police",     name: "警車",     secret: false, src: "../assets/veh-police.png",    bio: "紅藍警燈亮晶晶，守護車車樂園交通秩序的好幫手！" },
+      { id: "firetruck",  name: "消防車",   secret: false, src: "../assets/veh-firetruck.png", bio: "背著白色雲梯、閃著紅燈的熱血救援小英雄！" },
+      { id: "ambulance",  name: "救護車",   secret: false, src: "../assets/veh-ambulance.png", bio: "貼著愛心十字徽章，總是第一時間趕來幫忙！" },
+      { id: "bus",        name: "校巴",     secret: false, src: "../assets/veh-bus.png",       bio: "金黃色的大車廂，每天開開心心接送小朋友上學！" },
+      { id: "icecream",   name: "雪糕車",   secret: false, src: "../assets/veh-icecream.png",  bio: "車頂有一支大雪糕筒，叮叮咚咚帶來香甜快樂！" },
+      { id: "excavator",  name: "挖泥車",   secret: false, src: "../assets/veh-excavator.png", bio: "力氣超大的工程夥伴，揮舞圓圓鏟斗幫忙修馬路！" },
+      { id: "taxi",       name: "黃色的士", secret: false, src: "../assets/veh-taxi.png",      bio: "帶著格仔花紋與小車頂燈，隨時載乘客去兜風！" },
+      { id: "sportscar",  name: "紅色小跑車", secret: false, src: "../assets/veh-sportscar.png", bio: "流線型車身配上白色賽車條紋，帥氣又充滿活力！" },
+      { id: "opentopbus", name: "開篷巴士", secret: true,  src: "../assets/veh-opentopbus.png", bio: "👑 傳說級隱藏車款！紅金雙層開篷觀光巴士，吹著微風逛遍整個車車乘法樂園！" }
+    ]
+  };
+  const REGULAR_VEHICLES = ASSETS.vehicles.filter((v) => !v.secret);
+  const SECRET_VEHICLE = ASSETS.vehicles.find((v) => v.secret);
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // 套用背景與角色圖片
+  $("#setup-hero").style.backgroundImage = `url("${ASSETS.bg}")`;
+  $("#stage-frame").style.backgroundImage = `url("${ASSETS.bg}")`;
+  $("#marshal-avatar").src = ASSETS.marshal;
+  $("#res-marshal-img").src = ASSETS.marshal;
+
+  // ---------- Web Audio API 音效 ----------
+  let audioCtx = null;
+  let muted = store.get("vpark-muted", false);
+  function ac() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur = 0.12, type = "sine", vol = 0.14, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  const sfx = {
+    click() { tone(520, 0.06, "triangle", 0.1); },
+    park() { tone(440, 0.06, "sine", 0.12, 0); tone(660, 0.09, "sine", 0.13, 0.04); },
+    unpark() { tone(520, 0.06, "triangle", 0.09, 0); tone(370, 0.08, "triangle", 0.09, 0.05); },
+    softWrong() { tone(310, 0.12, "triangle", 0.12, 0); tone(245, 0.16, "triangle", 0.12, 0.11); },
+    stepOk() { tone(587.3, 0.09, "sine", 0.14, 0); tone(880, 0.15, "sine", 0.14, 0.08); },
+    skip(i) {
+      const sc = [392, 440, 494, 523.25, 587.3, 659.25, 740, 784, 880];
+      tone(sc[i % sc.length], 0.1, "triangle", 0.12, 0);
+    },
+    wavePop(i) {
+      const sc = [523.25, 587.33, 659.25, 739.99, 783.99, 880, 987.77, 1046.5, 1174.66];
+      tone(sc[i % sc.length], 0.08, "sine", 0.11, 0);
+    },
+    honk() {
+      [0, 0.19].forEach((d, idx) => {
+        const dur = idx === 0 ? 0.13 : 0.24;
+        tone(466.16, dur, "sawtooth", 0.06, d);
+        tone(587.33, dur, "triangle", 0.11, d);
+      });
+    },
+    barrier() {
+      tone(523.25, 0.1, "sine", 0.11, 0);
+      tone(659.25, 0.1, "sine", 0.11, 0.07);
+      tone(783.99, 0.16, "sine", 0.12, 0.14);
+    },
+    unlock(isSecret = false) {
+      const notes = isSecret
+        ? [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5, 1567.98]
+        : [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => tone(f, 0.22, "triangle", 0.15, i * 0.08));
+    },
+    win() {
+      [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => tone(f, 0.25, "triangle", 0.15, i * 0.09));
+    }
+  };
+
+  function renderMute() {
+    const b = $("#btn-mute");
+    b.querySelector("use").setAttribute("href", muted ? "#ico-mute" : "#ico-spk");
+    b.setAttribute("aria-pressed", String(muted));
+    b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+  }
+  $("#btn-mute").addEventListener("click", () => {
+    muted = !muted; store.set("vpark-muted", muted); renderMute(); if (!muted) sfx.click();
+  });
+  renderMute();
+
+  // ---------- 我的車庫圖鑑持久化進度（預設警車已解鎖！） ----------
+  const GARAGE_KEY = "vpark-garage-v2";
+  const validIds = new Set(ASSETS.vehicles.map((v) => v.id));
+  function loadGarage() {
+    const raw = store.get(GARAGE_KEY, null);
+    let unlocked = raw && Array.isArray(raw.unlocked) ? raw.unlocked.filter((id) => validIds.has(id)) : ["police"];
+    if (!unlocked.includes("police")) unlocked.unshift("police");
+    const roundsDone = raw && typeof raw.roundsDone === "number" ? raw.roundsDone : 0;
+    return { unlocked, roundsDone };
+  }
+  let garage = loadGarage();
+  saveGarage();
+
+  function saveGarage() {
+    store.set(GARAGE_KEY, garage);
+    updateGarageBadges();
+    renderSetupHeroFleet();
+  }
+
+  function updateGarageBadges() {
+    const n = garage.unlocked.length, total = ASSETS.vehicles.length;
+    $("#top-garage-badge").textContent = `${n}/${total}`;
+    $("#setup-garage-count").textContent = `${n} / ${total}`;
+  }
+
+  // 設定頁封面只展示「目前已經解鎖」的車車（絕不暴雷未解鎖車款！）
+  function renderSetupHeroFleet() {
+    const wrap = $("#setup-mini-lot");
+    if (!wrap) return;
+    const unlockedList = ASSETS.vehicles.filter((v) => garage.unlocked.includes(v.id));
+    // 優先顯示最新解鎖的最多 3 台（含警車）
+    const showcase = unlockedList.slice(-3);
+    wrap.innerHTML = `<img class="mini-marshal" src="${ASSETS.marshal}" alt="" />` +
+      showcase.map((v) => `<img src="${v.src}" alt="" />`).join("");
+  }
+
+  // 每完成一個關卡解鎖 1 台新車：先逐台解鎖其餘 7 款普通車，全部 8 款普通車齊全後「再完成 1 個關卡」才解鎖隱藏版開篷巴士！
+  function unlockOnRoundComplete() {
+    const lockedRegular = REGULAR_VEHICLES.filter((v) => !garage.unlocked.includes(v.id));
+    if (lockedRegular.length > 0) {
+      const picked = lockedRegular[0];
+      garage.unlocked.push(picked.id);
+      saveGarage();
+      return picked;
+    }
+    if (SECRET_VEHICLE && !garage.unlocked.includes(SECRET_VEHICLE.id)) {
+      garage.unlocked.push(SECRET_VEHICLE.id);
+      saveGarage();
+      return SECRET_VEHICLE;
+    }
+    return null;
+  }
+
+  let unlockResolver = null;
+  function showUnlockModal(veh) {
+    return new Promise((resolve) => {
+      unlockResolver = resolve;
+      const isSecret = Boolean(veh.secret);
+      $("#unlock-heading").textContent = isSecret ? "👑 解鎖傳說隱藏神車！" : "🎉 完成關卡・解鎖新車入庫！";
+      $("#unlock-glow").className = "unlock-glow" + (isSecret ? " secret-glow" : "");
+      $("#unlock-car-img").src = veh.src;
+      $("#unlock-car-name").textContent = isSecret ? `👑 隱藏版・${veh.name}` : veh.name;
+      $("#unlock-car-bio").textContent = veh.bio + "（下一回合就會出現在停車場裡囉！）";
+      $("#modal-unlock").classList.remove("hidden");
+      sfx.unlock(isSecret);
+    });
+  }
+  function closeUnlockModal() {
+    $("#modal-unlock").classList.add("hidden");
+    if (unlockResolver) { const r = unlockResolver; unlockResolver = null; r(); }
+  }
+  $("#btn-close-unlock").addEventListener("click", () => { ac(); sfx.click(); closeUnlockModal(); });
+  $("#modal-unlock").addEventListener("click", (e) => { if (e.target === $("#modal-unlock")) closeUnlockModal(); });
+
+  let resetConfirmArmed = false;
+  function renderGarageModal() {
+    resetConfirmArmed = false;
+    $("#btn-reset-garage").textContent = "↺ 重置車庫（恢復只留警車）";
+
+    const n = garage.unlocked.length, total = ASSETS.vehicles.length;
+    const regUnlocked = REGULAR_VEHICLES.filter((v) => garage.unlocked.includes(v.id)).length;
+    const secretUnlocked = garage.unlocked.includes(SECRET_VEHICLE.id);
+
+    $("#garage-prog-txt").textContent = `已收集 ${n} / ${total} 款軟陶車車（完成 ${garage.roundsDone} 回合）`;
+    if (secretUnlocked) {
+      $("#garage-next-txt").textContent = "👑 太強了！全部 8 款車車與隱藏版「開篷巴士」都收集齊全！";
+    } else if (regUnlocked < REGULAR_VEHICLES.length) {
+      $("#garage-next-txt").textContent = `每完成 1 個關卡就能解鎖 1 台新車，還差 ${REGULAR_VEHICLES.length - regUnlocked} 台普通車即可挑戰隱藏神車！`;
+    } else {
+      $("#garage-next-txt").textContent = "✨ 已集齊全部 8 款普通車！再完成 1 個關卡就會解鎖神秘隱藏神車！";
+    }
+    $("#garage-bar-fill").style.width = `${Math.round((n / total) * 100)}%`;
+
+    const grid = $("#garage-grid");
+    grid.innerHTML = "";
+
+    // 8 款普通車
+    REGULAR_VEHICLES.forEach((v) => {
+      const ok = garage.unlocked.includes(v.id);
+      const card = document.createElement("div");
+      card.className = "g-card " + (ok ? "unlocked" : "locked");
+      card.innerHTML = `
+        <div class="g-img-wrap">
+          <img src="${v.src}" alt="${ok ? v.name : "尚未解鎖車輛"}" />
+          ${ok ? "" : '<span class="g-lock" aria-hidden="true">🔒</span>'}
+        </div>
+        <div class="g-name">${ok ? v.name : "神秘車款"}</div>
+        <div class="g-bio">${ok ? v.bio : "完成關卡即可解鎖並出現在題目中！"}</div>
+        <span class="g-pill">${ok ? "已收藏 ✓" : "待解鎖"}</span>`;
+      if (ok) {
+        card.addEventListener("click", () => {
+          ac(); sfx.honk();
+          card.style.transform = "scale(1.06)";
+          setTimeout(() => { card.style.transform = ""; }, 200);
+        });
+      }
+      grid.appendChild(card);
+    });
+
+    // 第 9 款：隱藏版開篷巴士專屬全寬展示槽
+    const sCard = document.createElement("div");
+    sCard.className = "g-card secret-card " + (secretUnlocked ? "unlocked" : "locked");
+    const secretHint = regUnlocked < REGULAR_VEHICLES.length
+      ? `必須先集齊上方全部 8 款車車（目前 ${regUnlocked} / 8），再完成 1 個關卡就會現身！`
+      : "✨ 已經集齊全部 8 款普通車囉！現在只要再完成任意 1 個關卡，隱藏版神車就會登場！";
+    sCard.innerHTML = `
+      <div class="g-img-wrap">
+        <img src="${SECRET_VEHICLE.src}" alt="${secretUnlocked ? SECRET_VEHICLE.name : "隱藏神秘車款"}" />
+        ${secretUnlocked ? "" : '<span class="g-lock" aria-hidden="true">👑🔒</span>'}
+      </div>
+      <div class="g-secret-info">
+        <span class="g-pill ${secretUnlocked ? "secret-pill" : ""}">${secretUnlocked ? "👑 隱藏版神車已收藏 ✓" : "✨ 隱藏版神秘車款"}</span>
+        <div class="g-name">${secretUnlocked ? `👑 ${SECRET_VEHICLE.name}` : "？？？隱藏版神車"}</div>
+        <div class="g-bio">${secretUnlocked ? SECRET_VEHICLE.bio : secretHint}</div>
+      </div>`;
+    if (secretUnlocked) {
+      sCard.addEventListener("click", () => {
+        ac(); sfx.unlock(true);
+        sCard.style.transform = "scale(1.03)";
+        setTimeout(() => { sCard.style.transform = ""; }, 220);
+      });
+    }
+    grid.appendChild(sCard);
+  }
+
+  $("#btn-reset-garage").addEventListener("click", () => {
+    ac(); sfx.click();
+    if (!resetConfirmArmed) {
+      resetConfirmArmed = true;
+      $("#btn-reset-garage").textContent = "⚠️ 確定要清空重置？再點一次確認";
+      return;
+    }
+    garage = { unlocked: ["police"], roundsDone: 0 };
+    saveGarage();
+    renderGarageModal();
+  });
+
+  function openGarageModal() { ac(); sfx.click(); renderGarageModal(); $("#modal-garage").classList.remove("hidden"); }
+  function closeGarageModal() { $("#modal-garage").classList.add("hidden"); }
+  $("#btn-open-garage-top").addEventListener("click", openGarageModal);
+  $("#btn-open-garage-setup").addEventListener("click", openGarageModal);
+  $("#btn-open-garage-res").addEventListener("click", openGarageModal);
+  $("#btn-close-garage").addEventListener("click", () => { ac(); sfx.click(); closeGarageModal(); });
+  $("#modal-garage").addEventListener("click", (e) => { if (e.target === $("#modal-garage")) closeGarageModal(); });
+
+  // ---------- 遊戲設定與狀態 ----------
+  const RANGES = {
+    starter:      { label: "入門組（2、5、10）",      tables: [2, 5, 10] },
+    intermediate: { label: "進階組（2、3、4、5、6）", tables: [2, 3, 4, 5, 6] },
+    full:         { label: "完整組（2–9 基礎表）",    tables: [2, 3, 4, 5, 6, 7, 8, 9] }
+  };
+  const LEVEL_NAMES = {
+    1: "關卡 1・點算停車場",
+    2: "關卡 2・指揮車隊停車",
+    3: "關卡 3・進階調度員"
+  };
+
+  const G = {
+    range: "intermediate", // 預設進階組 2,3,4,5,6
+    timing: "relaxed",
+    level: 1,
+    l3Input: "choices",
+    totalQ: 5,             // 每回合 5 題
+    qIdx: 0,
+    questions: [],         // [{ a, b, ans, vehIdx }]
+    step: "eq",            // L1: eq->ans | L2: park->ans | L3: ans
+    grid: [],              // L2: b rows x a booleans
+    typed: "",
+    firstTryClean: 0,
+    hadMistake: false,
+    busy: false,
+    runId: 0,
+    hintId: 0,
+    startTime: 0,
+    timerHandle: null,
+    l3LotShown: false
+  };
+
+  function showScreen(id) {
+    if (id !== "screen-game") {
+      G.runId++;
+      G.hintId++;
+      G.busy = false;
+      stopTimer();
+      endDrag();
+    }
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function renderSetup() {
+    $$("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === G.range)));
+    $$("[data-timing]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.timing === G.timing)));
+    $$("[data-level]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.level) === G.level)));
+    $$("[data-l3input]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l3input === G.l3Input)));
+    $("#l3-input-bar").classList.toggle("hidden", G.level !== 3);
+  }
+  $$("[data-range]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.range = b.dataset.range; renderSetup(); }));
+  $$("[data-timing]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.timing = b.dataset.timing; renderSetup(); }));
+  $$("[data-level]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.level = Number(b.dataset.level); renderSetup(); }));
+  $$("[data-l3input]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.l3Input = b.dataset.l3input; renderSetup(); }));
+
+  // ---------- 計時器 ----------
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  function startTimer() {
+    stopTimer();
+    G.startTime = Date.now();
+    if (G.timing === "timed") {
+      $("#hud-timer").classList.remove("hidden");
+      $("#hud-timer").textContent = "⏱️ 00:00";
+      G.timerHandle = setInterval(() => {
+        const sec = Math.floor((Date.now() - G.startTime) / 1000);
+        $("#hud-timer").textContent = `⏱️ ${formatTime(sec)}`;
+      }, 500);
+    } else {
+      $("#hud-timer").classList.add("hidden");
+    }
+  }
+  function stopTimer() { if (G.timerHandle) { clearInterval(G.timerHandle); G.timerHandle = null; } }
+
+  // ---------- 生成 5 題合法整數題目（嚴格只從「已解鎖」車種抽選！） ----------
+  function generateQuestions() {
+    const tables = RANGES[G.range].tables;
+    const pool = [];
+    const maxB = G.level === 2 ? 6 : 9;
+    const minB = G.level === 2 ? 2 : 1;
+    tables.forEach((a) => {
+      for (let b = minB; b <= maxB; b++) pool.push({ a, b, ans: a * b });
+    });
+
+    const unlockedIndices = ASSETS.vehicles
+      .map((v, i) => (garage.unlocked.includes(v.id) ? i : -1))
+      .filter((i) => i >= 0);
+    if (!unlockedIndices.length) unlockedIndices.push(0);
+
+    const picked = [];
+    let bag = shuffle(pool);
+    let vehBag = shuffle(unlockedIndices);
+    for (let i = 0; i < G.totalQ; i++) {
+      if (!bag.length) bag = shuffle(pool);
+      let idx = bag.findIndex((q) => !picked.length || q.a !== picked[picked.length - 1].a || q.b !== picked[picked.length - 1].b);
+      if (idx === -1) idx = 0;
+      const baseQ = bag.splice(idx, 1)[0];
+
+      if (!vehBag.length) vehBag = shuffle(unlockedIndices);
+      // 若有多台已解鎖車，盡量避免連續兩題同一台
+      let vPos = vehBag.findIndex((vi) => unlockedIndices.length === 1 || !picked.length || vi !== picked[picked.length - 1].vehIdx);
+      if (vPos === -1) vPos = 0;
+      const vehIdx = vehBag.splice(vPos, 1)[0];
+
+      picked.push({ ...baseQ, vehIdx });
+    }
+    return picked;
+  }
+
+  // ---------- 內建數字鍵盤（關卡 3） ----------
+  function buildKeypad() {
+    const grid = $("#keypad-grid");
+    grid.innerHTML = "";
+    ["1","2","3","4","5","6","7","8","9","⌫","0","✓ 放行"].forEach((k) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "kbtn" + (k === "⌫" ? " k-back" : k.startsWith("✓") ? " k-ok" : "");
+      btn.textContent = k;
+      btn.addEventListener("click", () => {
+        if (G.busy || G.level !== 3) return;
+        ac();
+        if (k === "⌫") {
+          sfx.click(); G.typed = G.typed.slice(0, -1); updateEqAnsDisplay();
+        } else if (k.startsWith("✓")) {
+          submitKeypad();
+        } else {
+          if (G.typed.length >= 3) return;
+          sfx.click(); G.typed += k; updateEqAnsDisplay();
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function updateEqAnsDisplay(state = "") {
+    const el = $("#eq-ans");
+    el.textContent = G.typed || "?";
+    el.className = "eq-ans-box" + (state ? " " + state : "");
+  }
+
+  // ---------- 渲染停車場動態陣列 ----------
+  function computeBaySize(cols, rows) {
+    if (cols <= 4 && rows <= 4) return { w: 80, h: 60 };
+    if (cols <= 6 && rows <= 6) return { w: 68, h: 52 };
+    if (cols <= 8) return { w: 58, h: 46 };
+    return { w: 50, h: 42 };
+  }
+
+  function renderLot({ a, b, veh, grid, interactive = false, lMode = false, animCell = null, noAnim = false }) {
+    const lot = $("#parking-lot");
+    const rows = grid.length;
+    const cols = grid[0] ? grid[0].length : a;
+    const sz = computeBaySize(cols, rows);
+    lot.style.setProperty("--bay-w", `${sz.w}px`);
+    lot.style.setProperty("--bay-h", `${sz.h}px`);
+    lot.classList.remove("celebrate");
+    lot.innerHTML = "";
+
+    for (let r = 0; r < rows; r++) {
+      const row = document.createElement("div");
+      row.className = "park-row";
+      row.id = `park-row-${r}`;
+      row.dataset.row = r;
+
+      const baysHTML = grid[r].map((hasCar, c) => {
+        const isL = r === 0 || c === 0;
+        const isCorner = r === 0 && c === 0;
+        const isLocked = lMode && !isL;
+        const canTap = interactive && (!lMode || isL);
+        const cls = [
+          "park-bay",
+          canTap ? "interactive" : "",
+          lMode && isL ? "bay-l-guide" : "",
+          lMode && isCorner ? "bay-corner" : "",
+          isLocked ? "bay-locked" : "",
+          hasCar ? "filled" : ""
+        ].filter(Boolean).join(" ");
+
+        const shouldNoAnim = noAnim || (animCell && (animCell[0] !== r || animCell[1] !== c));
+        let innerHTML = "";
+        if (hasCar) {
+          innerHTML = `<span class="headlight-glow" aria-hidden="true"></span>
+            <img class="park-car${shouldNoAnim ? " no-anim" : ""}" src="${veh.src}" alt="${veh.name}" />`;
+        } else if (isLocked) {
+          innerHTML = `<span class="bay-lock-dot" aria-hidden="true">·</span>`;
+        } else if (lMode && isCorner) {
+          innerHTML = `<span class="bay-num">1★</span>`;
+        } else if (lMode && r === 0) {
+          innerHTML = `<span class="bay-num">${c + 1}</span>`;
+        } else if (lMode && c === 0) {
+          innerHTML = `<span class="bay-num">排${r + 1}</span>`;
+        } else {
+          innerHTML = `<span class="bay-num">${c + 1}</span>`;
+        }
+
+        return `<div class="${cls}" id="bay-${r}-${c}" data-row="${r}" data-col="${c}" data-dropbay="${r}-${c}">${innerHTML}</div>`;
+      }).join("");
+
+      const rightHTML = lMode
+        ? ""
+        : `<span class="row-skip-bub${r === b - 1 ? " final" : ""}" id="rowskip-${r}">${a * (r + 1)}</span>`;
+
+      row.innerHTML = `
+        <div class="row-tag">第 ${r + 1} 排</div>
+        <div class="row-bays">${baysHTML}</div>
+        ${lMode ? "" : `<div class="row-right">${rightHTML}</div>`}`;
+      lot.appendChild(row);
+    }
+
+    if (interactive) {
+      lot.querySelectorAll(".park-bay.interactive").forEach((bay) => {
+        bay.addEventListener("click", () => {
+          if (G.busy || G.step !== "park") return;
+          toggleBay(Number(bay.dataset.row), Number(bay.dataset.col));
+        });
+      });
+      lot.querySelectorAll(".park-bay.bay-locked").forEach((bay) => {
+        bay.addEventListener("click", () => {
+          if (G.busy || G.step !== "park") return;
+          nudgeLockedBay(bay);
+        });
+      });
+    }
+
+    requestAnimationFrame(() => {
+      const vp = $("#lot-viewport");
+      const needScroll = vp.scrollWidth > vp.clientWidth + 10;
+      $("#scroll-tip").classList.toggle("hidden", !needScroll);
+    });
+  }
+
+  function nudgeLockedBay(bay) {
+    ac(); sfx.softWrong();
+    if (bay) {
+      bay.classList.remove("locked-nudge");
+      void bay.offsetWidth;
+      bay.classList.add("locked-nudge");
+    }
+    setMsg("只要把高亮的 <b>第 1 橫排</b> 和 <b>第 1 直列</b> 排好就好囉！其餘車位會自動停滿！", "warn");
+  }
+
+  // ---------- 關卡 2：L 型引導停車／開走與 Pointer Events 拖拉 ----------
+  function toggleBay(r, c) {
+    if (r !== 0 && c !== 0) return;
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    ac();
+    let placed = false;
+    if (G.grid[r][c]) {
+      G.grid[r][c] = false;
+      sfx.unpark();
+    } else {
+      G.grid[r][c] = true;
+      placed = true;
+      sfx.park();
+    }
+    renderLot({ a: q.a, b: q.b, veh, grid: G.grid, interactive: true, lMode: true, animCell: placed ? [r, c] : null, noAnim: !placed });
+  }
+
+  let dragState = null;
+  $("#dock-car-btn").addEventListener("pointerdown", (e) => {
+    if (G.busy || G.level !== 2 || G.step !== "park") return;
+    e.preventDefault();
+    ac();
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    const ghost = $("#drag-ghost");
+    $("#drag-ghost-img").src = veh.src;
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+    ghost.classList.remove("hidden");
+    dragState = { pointerId: e.pointerId, hoveredBay: null };
+    window.addEventListener("pointermove", onDragMove, { passive: false });
+    window.addEventListener("pointerup", onDragEnd);
+    window.addEventListener("pointercancel", onDragEnd);
+  });
+
+  function onDragMove(e) {
+    if (!dragState) return;
+    e.preventDefault();
+    const ghost = $("#drag-ghost");
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const bay = el ? el.closest("[data-dropbay]") : null;
+    if (dragState.hoveredBay && dragState.hoveredBay !== bay) {
+      dragState.hoveredBay.classList.remove("drop-over");
+    }
+    dragState.hoveredBay = bay;
+    if (bay && bay.classList.contains("bay-l-guide") && !bay.classList.contains("filled")) {
+      bay.classList.add("drop-over");
+    }
+  }
+
+  function onDragEnd(e) {
+    if (!dragState) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const bay = el ? el.closest("[data-dropbay]") : null;
+    endDrag();
+    if (!bay) return;
+    const r = Number(bay.dataset.row), c = Number(bay.dataset.col);
+    if (r !== 0 && c !== 0) {
+      nudgeLockedBay(bay);
+      return;
+    }
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    if (!G.grid[r][c]) {
+      G.grid[r][c] = true;
+      sfx.park();
+      renderLot({ a: q.a, b: q.b, veh, grid: G.grid, interactive: true, lMode: true, animCell: [r, c] });
+    }
+  }
+
+  function endDrag() {
+    dragState = null;
+    $("#drag-ghost").classList.add("hidden");
+    $$(".park-bay.drop-over").forEach((el) => el.classList.remove("drop-over"));
+    window.removeEventListener("pointermove", onDragMove);
+    window.removeEventListener("pointerup", onDragEnd);
+    window.removeEventListener("pointercancel", onDragEnd);
+  }
+
+  // ---------- 開始遊戲與回合控制 ----------
+  function startGame() {
+    G.runId++;
+    G.hintId++;
+    G.qIdx = 0;
+    G.firstTryClean = 0;
+    G.questions = generateQuestions();
+    G.busy = false;
+
+    buildKeypad();
+    $("#hud-level").textContent = LEVEL_NAMES[G.level];
+    showScreen("screen-game");
+    startTimer();
+    loadQuestion();
+  }
+
+  function updateHUD() {
+    $("#hud-q").textContent = `第 ${Math.min(G.qIdx + 1, G.totalQ)} / ${G.totalQ} 題`;
+    $("#hud-score").textContent = `🚗 已放行 ${G.qIdx} 隊`;
+    $("#hud-dots").innerHTML = G.questions.map((_, i) => `<span class="q-dot ${i < G.qIdx ? "done" : i === G.qIdx ? "now" : ""}"></span>`).join("");
+  }
+
+  function setMsg(html, mood = "") {
+    const m = $("#msg-bar");
+    m.className = "msg-bar" + (mood ? " " + mood : "");
+    m.innerHTML = html;
+  }
+
+  function setGateOpen(open) {
+    $("#exit-gate").classList.toggle("open", open);
+    $("#gate-lbl").textContent = open ? "放行中！" : "待放行";
+  }
+
+  async function celebrateAndNext(myRun) {
+    G.busy = true;
+    $("#choices-grid").classList.add("hidden");
+    $("#keypad-grid").classList.add("hidden");
+    $("#dock-panel").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    $("#btn-toggle-l3").classList.add("hidden");
+
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $("#eq-ans").textContent = String(q.ans);
+    $("#eq-ans").className = "eq-ans-box solved";
+
+    if (G.level === 3 && !G.l3LotShown) {
+      G.l3LotShown = true;
+      $("#dispatch-standby").classList.add("hidden");
+      $("#parking-lot").classList.remove("hidden");
+      const fullGrid = Array.from({ length: q.b }, () => Array.from({ length: q.a }, () => true));
+      renderLot({ a: q.a, b: q.b, veh, grid: fullGrid, interactive: false });
+    }
+
+    setGateOpen(true);
+    $("#parking-lot").classList.add("celebrate");
+    const bear = $("#marshal-avatar");
+    bear.classList.remove("cheering"); void bear.offsetWidth; bear.classList.add("cheering");
+    setMsg(`🎉 叭——叭——！答對了 <b>${q.a} × ${q.b} = ${q.ans}</b>，欄杆升起，${veh.name}車隊順利放行！`, "good");
+    sfx.barrier();
+    setTimeout(() => { if (myRun === G.runId) sfx.honk(); }, 180);
+
+    await sleep(1250);
+    if (myRun !== G.runId) return;
+
+    if (!G.hadMistake) G.firstTryClean++;
+    G.qIdx++;
+    if (G.qIdx >= G.totalQ) {
+      stopTimer();
+      garage.roundsDone++;
+      const newlyUnlocked = unlockOnRoundComplete();
+      saveGarage();
+      if (newlyUnlocked) {
+        await showUnlockModal(newlyUnlocked);
+        if (myRun !== G.runId) return;
+      }
+      showResult(newlyUnlocked);
+    } else {
+      loadQuestion();
+    }
+  }
+
+  function loadQuestion() {
+    G.hintId++;
+    G.busy = false;
+    G.hadMistake = false;
+    G.typed = "";
+    G.l3LotShown = false;
+
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    updateHUD();
+    setGateOpen(false);
+    $("#marshal-avatar").classList.remove("cheering");
+
+    $("#hint-strip").classList.add("hidden");
+    $("#dock-panel").classList.add("hidden");
+    $("#choices-grid").classList.add("hidden");
+    $("#keypad-grid").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    $("#btn-toggle-l3").classList.add("hidden");
+    $("#ticket-eq").classList.add("hidden");
+    $("#eq-a").textContent = q.a;
+    $("#eq-b").textContent = q.b;
+    updateEqAnsDisplay();
+
+    if (G.level === 1) {
+      G.step = "eq";
+      $("#dispatch-standby").classList.add("hidden");
+      $("#parking-lot").classList.remove("hidden");
+      const fullGrid = Array.from({ length: q.b }, () => Array.from({ length: q.a }, () => true));
+      $("#stage-banner").innerHTML = `🅿️ 每排停 <b>${q.a}</b> 輛${veh.name}，共有 <b>${q.b}</b> 排`;
+      renderLot({ a: q.a, b: q.b, veh, grid: fullGrid, interactive: false });
+      renderL1Step1();
+    } else if (G.level === 2) {
+      G.step = "park";
+      $("#dispatch-standby").classList.add("hidden");
+      $("#parking-lot").classList.remove("hidden");
+      const lotCols = Math.min(11, q.a + 2);
+      const lotRows = Math.min(8, q.b + 2);
+      G.grid = Array.from({ length: lotRows }, () => Array.from({ length: lotCols }, () => false));
+      $("#stage-banner").innerHTML = `🚦 任務：請停成 <b>${q.b}</b> 排，每排 <b>${q.a}</b> 輛${veh.name}（${q.a} × ${q.b}）`;
+      $("#dock-car-img").src = veh.src;
+      $("#dock-car-name").textContent = veh.name;
+      renderLot({ a: q.a, b: q.b, veh, grid: G.grid, interactive: true, lMode: true });
+      $("#dock-panel").classList.remove("hidden");
+      setMsg(`把 <b>${veh.name}</b> 停進高亮的 <b>第 1 橫排（${q.a} 輛）</b> 與 <b>第 1 直列（${q.b} 排）</b>，排好後按「檢查車隊」，其餘車位會自動停滿！`);
+    } else {
+      G.step = "ans";
+      $("#parking-lot").classList.add("hidden");
+      $("#dispatch-standby").classList.remove("hidden");
+      $("#scroll-tip").classList.add("hidden");
+      $("#dispatch-veh-img").src = veh.src;
+      $("#dispatch-title").textContent = `每排 ${q.a} 輛${veh.name}，共有 ${q.b} 排`;
+      $("#stage-banner").innerHTML = `📋 調度單：每排 <b>${q.a}</b> 輛${veh.name}，共 <b>${q.b}</b> 排`;
+      renderL3AnswerUI();
+    }
+  }
+
+  // ---------- 選項生成（嚴格保證精確整數與概念辨析） ----------
+  function makeEqChoices(a, b) {
+    const opts = [{ text: `${a} × ${b}`, right: true, reason: "ok" }];
+    const seen = new Set([`${a} × ${b}`]);
+    const add = (text, reason) => { if (!seen.has(text)) { seen.add(text); opts.push({ text, right: false, reason }); } };
+    if (a !== b) add(`${b} × ${a}`, "swap");
+    add(`${a} + ${b}`, "add");
+    if (b < 9) add(`${a} × ${b + 1}`, "near");
+    if (b > 1) add(`${a} × ${b - 1}`, "near");
+    add(`${a + 1} × ${b}`, "near");
+    return shuffle(opts.slice(0, 4));
+  }
+
+  function makeNumChoices(a, b, ans) {
+    const vals = [ans];
+    const push = (v) => { if (Number.isInteger(v) && v >= 1 && !vals.includes(v)) vals.push(v); };
+    shuffle([a * (b + 1), a * Math.max(1, b - 1), a + b, ans + 2, ans - 2, ans + 1, ans - 1, ans + a, ans - a])
+      .forEach((v) => { if (vals.length < 4) push(v); });
+    let pad = 3;
+    while (vals.length < 4) { push(ans + pad); pad++; }
+    return shuffle(vals).map((v) => ({ text: String(v), val: v, right: v === ans }));
+  }
+
+  // ---------- 關卡 1：點算停車場 ----------
+  function renderL1Step1() {
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $("#ticket-eq").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    setMsg(`步驟 1：每排停 <b>${q.a}</b> 輛${veh.name}、共有 <b>${q.b}</b> 排，要選哪一道乘法算式？`);
+    renderChoiceButtons(makeEqChoices(q.a, q.b), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        sfx.stepOk();
+        G.step = "ans";
+        setTimeout(() => renderL1Step2(), 420);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        if (opt.reason === "swap") {
+          setMsg(`每排停 <b>${q.a}</b> 輛、共有 <b>${q.b}</b> 排，所以是 <b>${q.a} × ${q.b}</b> 喔！再選一次！`, "warn");
+        } else if (opt.reason === "add") {
+          setMsg(`這是加法不是乘法喔！每排 ${q.a} 輛、共 ${q.b} 排，要用「×」來表示！`, "warn");
+        } else {
+          setMsg(`差一點點！數數每排停 ${q.a} 輛、共有 ${q.b} 排，選出「每排輛數 × 排數」！`, "warn");
+        }
+      }
+    });
+  }
+
+  function renderL1Step2() {
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.remove("hidden");
+    setMsg(`步驟 2：算式答對囉！現在算算 <b>${q.a} × ${q.b}</b> 總共有幾輛${veh.name}？`);
+    renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        celebrateAndNext(G.runId);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        setMsg(`沒關係，不扣分！小熊幫你逐排亮起車頭燈跳數看看，再選一次喔！`, "warn");
+        runSkipHint();
+      }
+    });
+  }
+
+  // ---------- 關卡 2：L 型引導檢查＋波浪自動補齊動畫 ----------
+  $("#btn-clear-lot").addEventListener("click", () => {
+    if (G.busy || G.level !== 2 || G.step !== "park") return;
+    ac(); sfx.unpark();
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    const lotRows = G.grid.length, lotCols = G.grid[0].length;
+    G.grid = Array.from({ length: lotRows }, () => Array.from({ length: lotCols }, () => false));
+    renderLot({ a: q.a, b: q.b, veh, grid: G.grid, interactive: true, lMode: true });
+    setMsg(`已清空車位，重新把 <b>第 1 橫排（${q.a} 輛）</b> 與 <b>第 1 直列（${q.b} 排）</b> 排好吧！`);
+  });
+
+  $("#btn-check-lot").addEventListener("click", () => {
+    if (G.busy || G.level !== 2 || G.step !== "park") return;
+    ac();
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $$(".park-row.err-row").forEach((el) => el.classList.remove("err-row"));
+    $$(".park-bay.err-bay").forEach((el) => el.classList.remove("err-bay"));
+
+    const row1Count = G.grid[0].filter(Boolean).length;
+    const col1Count = G.grid.reduce((sum, row) => sum + (row[0] ? 1 : 0), 0);
+    const cornerOk = Boolean(G.grid[0][0]);
+    const row1Contig = G.grid[0].every((v, c) => (c < q.a ? v : !v));
+    const col1Contig = G.grid.every((row, r) => (r < q.b ? row[0] : !row[0]));
+
+    if (row1Count !== q.a || col1Count !== q.b) {
+      G.hadMistake = true;
+      sfx.softWrong();
+      if (row1Count !== q.a) {
+        const r0 = $("#park-row-0");
+        if (r0) r0.classList.add("err-row");
+      }
+      if (col1Count !== q.b) {
+        for (let r = 0; r < G.grid.length; r++) {
+          const b0 = $(`#bay-${r}-0`);
+          if (b0) b0.classList.add("err-bay");
+        }
+      }
+      setMsg(`目前 <b>第 1 橫排有 ${row1Count} 輛</b>（需要 ${q.a} 輛），<b>第 1 直列有 ${col1Count} 排</b>（需要 ${q.b} 排），增減修正後再按「檢查車隊」喔！`, "warn");
+      return;
+    }
+
+    if (!cornerOk) {
+      G.hadMistake = true;
+      sfx.softWrong();
+      const c0 = $("#bay-0-0");
+      if (c0) c0.classList.add("err-bay");
+      setMsg(`左上角 <b>1★</b> 是第 1 橫排與第 1 直列的共用車位，記得也要停進車子喔！`, "warn");
+      return;
+    }
+
+    if (!row1Contig || !col1Contig) {
+      G.hadMistake = true;
+      sfx.softWrong();
+      setMsg(`數量剛好對囉！請從左上角 <b>1★</b> 開始連續一格接一格排整齊，就能自動排滿整個停車場喔！`, "warn");
+      return;
+    }
+
+    runWaveAutoFill(G.runId);
+  });
+
+  async function runWaveAutoFill(myRun) {
+    G.busy = true;
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    sfx.stepOk();
+    $("#dock-panel").classList.add("hidden");
+    setMsg(`✨ 太棒了！第 1 橫排 <b>${q.a}</b> 輛、第 1 直列 <b>${q.b}</b> 排完全正確，其餘車隊自動進場停滿囉！`, "good");
+
+    // 整理成精準 b × a 長方形陣列（保留第 1 橫排與第 1 直列已停好的車，內部先空著準備波浪彈入）
+    const rectGrid = Array.from({ length: q.b }, (_, r) =>
+      Array.from({ length: q.a }, (_, c) => r === 0 || c === 0)
+    );
+    renderLot({ a: q.a, b: q.b, veh, grid: rectGrid, interactive: false, noAnim: true });
+
+    // 依對角線波浪順序 (r + c) 把剩餘內部車位逐波彈入填滿！
+    const maxWave = (q.b - 1) + (q.a - 1);
+    const waveDelay = maxWave > 8 ? 85 : 115;
+    let waveIdx = 0;
+    for (let d = 2; d <= maxWave; d++) {
+      if (myRun !== G.runId) return;
+      const cells = [];
+      for (let r = 1; r < q.b; r++) {
+        const c = d - r;
+        if (c >= 1 && c < q.a) cells.push([r, c]);
+      }
+      if (!cells.length) continue;
+      cells.forEach(([r, c]) => {
+        rectGrid[r][c] = true;
+        const bay = $(`#bay-${r}-${c}`);
+        if (bay) {
+          bay.classList.add("filled");
+          bay.innerHTML = `<span class="headlight-glow" aria-hidden="true"></span>
+            <img class="park-car wave-pop" src="${veh.src}" alt="${veh.name}" />`;
+        }
+      });
+      sfx.wavePop(waveIdx++);
+      await sleep(waveDelay);
+    }
+
+    if (myRun !== G.runId) return;
+    await sleep(220);
+    if (myRun !== G.runId) return;
+
+    G.grid = rectGrid;
+    G.busy = false;
+    G.step = "ans";
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.remove("hidden");
+    setMsg(`🎉 整個停車場都停滿囉（每排 <b>${q.a}</b> 輛、共 <b>${q.b}</b> 排）！現在算出 <b>${q.a} × ${q.b}</b> 總共有幾輛車就能開閘放行！`, "good");
+
+    renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        celebrateAndNext(G.runId);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        setMsg(`差一點點！一起看車隊逐排亮燈跳數，再選一次喔！`, "warn");
+        runSkipHint();
+      }
+    });
+  }
+
+  // ---------- 關卡 3：進階調度員 ----------
+  function renderL3AnswerUI() {
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.remove("hidden");
+    const tgl = $("#btn-toggle-l3");
+    tgl.textContent = G.l3Input === "choices" ? "🔢 改用數字鍵盤" : "🎯 改用四選一";
+    tgl.classList.remove("hidden");
+
+    setMsg(`調度員請計算：每排 <b>${q.a}</b> 輛${veh.name}、共 <b>${q.b}</b> 排，<b>${q.a} × ${q.b}</b> 等於多少？`);
+
+    if (G.l3Input === "choices") {
+      $("#keypad-grid").classList.add("hidden");
+      renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+        if (G.busy) return;
+        ac();
+        if (opt.right) {
+          btn.classList.add("right");
+          celebrateAndNext(G.runId);
+        } else {
+          handleL3Wrong(btn);
+        }
+      });
+    } else {
+      $("#choices-grid").classList.add("hidden");
+      $("#keypad-grid").classList.remove("hidden");
+      G.typed = "";
+      updateEqAnsDisplay();
+    }
+  }
+
+  function submitKeypad() {
+    if (G.typed === "") {
+      sfx.softWrong();
+      setMsg("請先按數字鍵盤輸入答案，再按「✓ 放行」喔！", "warn");
+      updateEqAnsDisplay("wrong");
+      return;
+    }
+    const q = G.questions[G.qIdx];
+    if (Number(G.typed) === q.ans) {
+      celebrateAndNext(G.runId);
+    } else {
+      handleL3Wrong(null);
+      G.typed = "";
+      setTimeout(() => { if (!G.busy && G.level === 3) updateEqAnsDisplay(); }, 450);
+    }
+  }
+
+  function ensureL3MiniLot() {
+    if (G.l3LotShown) return;
+    G.l3LotShown = true;
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    $("#dispatch-standby").classList.add("hidden");
+    $("#parking-lot").classList.remove("hidden");
+    const fullGrid = Array.from({ length: q.b }, () => Array.from({ length: q.a }, () => true));
+    renderLot({ a: q.a, b: q.b, veh, grid: fullGrid, interactive: false });
+  }
+
+  function handleL3Wrong(btn) {
+    G.hadMistake = true;
+    sfx.softWrong();
+    if (btn) { btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong"); }
+    else updateEqAnsDisplay("wrong");
+
+    const q = G.questions[G.qIdx];
+    const veh = ASSETS.vehicles[q.vehIdx];
+    ensureL3MiniLot();
+    setMsg(`沒關係，不扣分！已展開 <b>每排 ${q.a} 輛${veh.name}、共 ${q.b} 排</b> 的車隊陣列並亮燈跳數，看懂後再答一次！`, "warn");
+    runSkipHint();
+  }
+
+  $("#btn-toggle-l3").addEventListener("click", () => {
+    if (G.busy || G.level !== 3) return;
+    ac(); sfx.click();
+    G.l3Input = G.l3Input === "choices" ? "keypad" : "choices";
+    renderSetup();
+    renderL3AnswerUI();
+  });
+
+  // ---------- 通用四選一渲染 ----------
+  function renderChoiceButtons(opts, handler) {
+    const grid = $("#choices-grid");
+    grid.innerHTML = "";
+    opts.forEach((opt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cbtn";
+      b.textContent = opt.text;
+      b.addEventListener("click", () => handler(opt, b));
+      grid.appendChild(b);
+    });
+    grid.classList.remove("hidden");
+  }
+
+  // ---------- 逐排亮起車頭燈光暈＋連加與跳數提示 ----------
+  async function runSkipHint() {
+    const q = G.questions[G.qIdx];
+    if (!q || G.busy) return;
+    ac();
+    G.hintId++;
+    const myHint = G.hintId;
+
+    if (G.level === 3) ensureL3MiniLot();
+
+    const strip = $("#hint-strip");
+    strip.classList.remove("hidden");
+    $("#hint-add-txt").textContent = q.b === 1
+      ? `每排 ${q.a} 輛，只有 1 排`
+      : `連加：${Array.from({ length: q.b }, () => q.a).join(" + ")}`;
+
+    const pills = $("#hint-skip-pills");
+    pills.innerHTML = "";
+    for (let r = 0; r < q.b; r++) {
+      if (r > 0) pills.insertAdjacentHTML("beforeend", `<span class="sk-arr">→</span>`);
+      pills.insertAdjacentHTML("beforeend", `<span class="sk-bub${r === q.b - 1 ? " final" : ""}" id="skbub-${r}">${q.a * (r + 1)}</span>`);
+    }
+
+    $$(".park-row.lit").forEach((el) => el.classList.remove("lit"));
+    $$(".row-skip-bub.show").forEach((el) => el.classList.remove("show"));
+
+    for (let r = 0; r < q.b; r++) {
+      if (myHint !== G.hintId) return;
+      const row = $(`#park-row-${r}`);
+      const rSkip = $(`#rowskip-${r}`);
+      const pSkip = $(`#skbub-${r}`);
+      if (row) row.classList.add("lit");
+      if (rSkip) rSkip.classList.add("show");
+      if (pSkip) pSkip.classList.add("lit");
+      sfx.skip(r);
+      await sleep(360);
+    }
+  }
+
+  // ---------- 結算畫面 ----------
+  function showResult(newlyUnlocked) {
+    stopTimer();
+    const elapsedSec = Math.max(1, Math.floor((Date.now() - G.startTime) / 1000));
+    const starCount = G.firstTryClean >= 4 ? 3 : G.firstTryClean >= 2 ? 2 : 1;
+    $("#res-stars").textContent = "★".repeat(starCount) + "☆".repeat(3 - starCount);
+    $("#res-title").textContent = starCount === 3 ? "金牌停車場大管家！" : starCount === 2 ? "超級棒的交通指揮官！" : "順利完成車隊調度！";
+    const unlockNote = newlyUnlocked
+      ? `本次新解鎖「${newlyUnlocked.secret ? "👑 隱藏版・" : ""}${newlyUnlocked.name}」，下次就會登場！`
+      : `車庫已收集 ${garage.unlocked.length} / ${ASSETS.vehicles.length} 款軟陶車車！`;
+    $("#res-sub").textContent = `已完成「${LEVEL_NAMES[G.level]}・${RANGES[G.range].label}」全部 ${G.totalQ} 隊調度！${unlockNote}`;
+
+    const stats = [
+      { v: `${G.totalQ} 隊`, l: "順利放行" },
+      { v: `${G.firstTryClean} / ${G.totalQ}`, l: "一次答對" },
+      { v: `${garage.unlocked.length} / ${ASSETS.vehicles.length}`, l: "車庫圖鑑" }
+    ];
+    if (G.timing === "timed") stats.push({ v: formatTime(elapsedSec), l: "完成時間" });
+    $("#res-stats").innerHTML = stats.map((s) => `<div class="stat-box"><strong>${s.v}</strong><span>${s.l}</span></div>`).join("");
+
+    showScreen("screen-result");
+    sfx.win();
+  }
+
+  // ---------- 按鈕綁定 ----------
+  $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-hint").addEventListener("click", () => { runSkipHint(); });
+  $("#btn-back-setup").addEventListener("click", () => { ac(); sfx.click(); showScreen("screen-setup"); });
+  $("#btn-replay").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-res-setup").addEventListener("click", () => { ac(); sfx.click(); showScreen("screen-setup"); });
+
+  window.addEventListener("keydown", (e) => {
+    if (!$("#screen-game").classList.contains("active") || G.busy || G.level !== 3 || G.l3Input !== "keypad") return;
+    if (e.key >= "0" && e.key <= "9" && G.typed.length < 3) {
+      ac(); sfx.click(); G.typed += e.key; updateEqAnsDisplay();
+    } else if (e.key === "Backspace") {
+      ac(); sfx.click(); G.typed = G.typed.slice(0, -1); updateEqAnsDisplay();
+    } else if (e.key === "Enter") {
+      ac(); submitKeypad();
+    }
+  });
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
