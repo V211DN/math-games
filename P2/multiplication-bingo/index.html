@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>乘法賓果佔領戰 — 小二數學小遊戲</title>
+<meta name="description" content="小二乘法賓果佔領戰互動對戰數學遊戲：支援 1vs1 人機對戰與 2–4 人輪流對戰，依人數自動切換 4×4、5×5、6×6 棋盤，附香港小二乘數分組圖解與跳數提示。" />
+<link rel="manifest" href="../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#C68B4B" />
+<link rel="apple-touch-icon" href="../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F6EFE2;
+    --bg-warm: #EDE0C8;
+    --paper: #FFFBF2;
+    --paper-soft: #FAF3E5;
+    --wood-light: #DFB074;
+    --wood: #C48B4B;
+    --wood-dark: #8E5B28;
+    --wood-deep: #68401B;
+    --felt: #E9DEC6;
+    --line: #E0CEB3;
+    --ink: #3E2B1F;
+    --ink-soft: #785E4B;
+    --gold: #F0B435;
+    --gold-deep: #C48312;
+    --good: #3A9456;
+    --good-soft: #E5F6EA;
+    --warn: #D97A24;
+    --warn-soft: #FEF1E1;
+
+    /* 4 位玩家代表色 */
+    --p1: #E2584B; --p1-soft: #FDEAE7; --p1-dark: #AE3429; --p1-ring: #F4A59C;
+    --p2: #3A8FD6; --p2-soft: #E6F3FC; --p2-dark: #22629A; --p2-ring: #98C6EE;
+    --p3: #3E9E5D; --p3-soft: #E5F6EB; --p3-dark: #266E3E; --p3-ring: #9AD6AE;
+    --p4: #E78F22; --p4-soft: #FEF2E0; --p4-dark: #B0630D; --p4-ring: #F5C789;
+
+    --shadow: 0 12px 30px rgba(84, 52, 22, 0.12);
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans CNS", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 90% 55% at 18% 0%, #FFF7E4 0%, transparent 65%),
+      radial-gradient(ellipse 80% 50% at 88% 100%, #EBD9B9 0%, transparent 65%),
+      var(--bg);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* ================= 頂部列（位於主卡片外方） ================= */
+  .topbar {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 16px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .home-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 999px;
+    background: var(--paper); border: 2px solid var(--line);
+    color: var(--ink); text-decoration: none; font-weight: 800; font-size: .95rem;
+    box-shadow: 0 3px 0 var(--line);
+    transition: transform .12s, background .15s;
+  }
+  .home-link:hover { background: #FFF5E2; }
+  .home-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .top-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 42px; padding: 0 14px; border-radius: 999px;
+    background: var(--paper); border: 2px solid var(--line);
+    color: var(--ink); font-weight: 800; font-size: .9rem;
+    box-shadow: 0 3px 0 var(--line);
+    transition: transform .12s, background .15s;
+  }
+  .top-btn:hover { background: #FFF5E2; }
+  .top-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+  .icon-btn { width: 42px; padding: 0; }
+
+  /* ================= 主容器 ================= */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 8px 14px 28px;
+  }
+  .screen { display: none; animation: fadeIn .24s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--paper);
+    border: 3px solid var(--line);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ================= 首頁 ================= */
+  .hero {
+    text-align: center;
+    padding: 4px 10px 14px;
+  }
+  .hero-art {
+    width: min(350px, 86vw);
+    height: auto;
+    margin: 0 auto 4px;
+    display: block;
+    filter: drop-shadow(0 6px 12px rgba(104, 64, 27, 0.14));
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 5vw, 2.45rem);
+    color: var(--wood-deep);
+    letter-spacing: 1.5px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .hero p {
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: clamp(.94rem, 2.4vw, 1.05rem);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .setup-card {
+    padding: clamp(16px, 3vw, 26px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .sec-head {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.1rem; font-weight: 900; color: var(--wood-deep);
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .sec-num {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: var(--wood); color: #fff;
+    display: inline-grid; place-items: center; font-size: .95rem;
+    box-shadow: 0 3px 0 var(--wood-dark);
+  }
+  .sec-sub { font-size: .88rem; font-weight: 700; color: var(--ink-soft); }
+
+  .opt-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 680px) {
+    .opt-grid-2, .opt-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .choice-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 15px; border-radius: 20px; text-align: left;
+    background: var(--paper-soft); border: 2.5px solid var(--line);
+    box-shadow: 0 4px 0 var(--line);
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .choice-card:hover { background: #FFF7E8; }
+  .choice-card:active { transform: translateY(2px); }
+  .choice-card[aria-pressed="true"] {
+    background: #FFF2D8;
+    border-color: var(--wood);
+    box-shadow: 0 4px 0 var(--wood-dark);
+  }
+  .choice-ico {
+    width: 50px; height: 50px; border-radius: 15px;
+    background: #fff; border: 2px solid var(--line);
+    display: grid; place-items: center; flex: none;
+  }
+  .choice-card[aria-pressed="true"] .choice-ico {
+    border-color: var(--wood);
+    background: #FFFDF8;
+  }
+  .choice-card strong { display: block; font-size: 1.06rem; color: var(--ink); }
+  .choice-card small { display: block; font-size: .85rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+
+  /* 多人人數細選盒 */
+  .sub-panel {
+    margin-top: 12px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    background: #FBF4E6;
+    border: 2px dashed var(--wood-light);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sub-panel-title {
+    font-size: .92rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .count-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .count-grid { grid-template-columns: 1fr; } }
+
+  .count-btn {
+    padding: 10px 12px; border-radius: 15px; text-align: left;
+    background: #fff; border: 2.5px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .count-btn:active { transform: translateY(2px); }
+  .count-btn[aria-pressed="true"] {
+    background: #FFF1D2; border-color: var(--wood); box-shadow: 0 3px 0 var(--wood-dark);
+  }
+  .count-btn strong { display: block; font-size: .98rem; color: var(--ink); }
+  .count-btn small { display: block; font-size: .82rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+
+  /* 玩家陣容與規則預覽條 */
+  .roster-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 15px; border-radius: 18px;
+    background: #F5ECD9; border: 2px solid var(--line);
+  }
+  .roster-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .roster-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px 5px 7px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--line);
+    font-weight: 900; font-size: .88rem;
+  }
+  .roster-chip svg { width: 22px; height: 22px; display: block; }
+  .roster-chip.p1 { border-color: var(--p1-ring); color: var(--p1-dark); background: var(--p1-soft); }
+  .roster-chip.p2 { border-color: var(--p2-ring); color: var(--p2-dark); background: var(--p2-soft); }
+  .roster-chip.p3 { border-color: var(--p3-ring); color: var(--p3-dark); background: var(--p3-soft); }
+  .roster-chip.p4 { border-color: var(--p4-ring); color: var(--p4-dark); background: var(--p4-soft); }
+
+  .rule-pill {
+    font-size: .88rem; font-weight: 900; color: var(--wood-deep);
+    background: #FFF9EC; padding: 6px 12px; border-radius: 999px;
+    border: 2px solid var(--wood-light);
+  }
+
+  .start-wrap { display: flex; justify-content: center; padding-top: 2px; }
+  .big-btn {
+    min-width: 210px; min-height: 58px; padding: 12px 30px; border-radius: 20px;
+    font-size: clamp(1.08rem, 3.2vw, 1.28rem); font-weight: 900; letter-spacing: 1px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+    transition: transform .12s, box-shadow .12s, filter .15s;
+  }
+  .big-btn:hover { filter: brightness(1.03); }
+  .big-btn:active { transform: translateY(3px); }
+  .btn-wood {
+    background: linear-gradient(180deg, #D59852 0%, #BD7E38 100%);
+    color: #fff; box-shadow: 0 6px 0 var(--wood-deep);
+  }
+  .btn-wood:active { box-shadow: 0 2px 0 var(--wood-deep); }
+  .btn-soft {
+    background: var(--paper-soft); color: var(--ink);
+    border: 2.5px solid var(--line); box-shadow: 0 5px 0 var(--line);
+  }
+  .btn-soft:active { box-shadow: 0 2px 0 var(--line); }
+
+  /* ================= 遊戲畫面 ================= */
+  .game-shell {
+    padding: clamp(12px, 2.2vw, 22px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 玩家記分板 */
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .p-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 18px;
+    background: var(--paper-soft); border: 2.5px solid var(--line);
+    transition: transform .18s, box-shadow .18s, border-color .18s, background .18s;
+    position: relative;
+  }
+  .p-card .p-ico {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: #fff; border: 2px solid var(--line);
+    display: grid; place-items: center; flex: none;
+  }
+  .p-card .p-ico svg { width: 28px; height: 28px; display: block; }
+  .p-card .p-info { min-width: 0; flex: 1; }
+  .p-card .p-name {
+    font-weight: 900; font-size: .95rem; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .p-card .p-score { font-size: .83rem; font-weight: 800; color: var(--ink-soft); margin-top: 2px; }
+  .p-card .turn-tag {
+    display: none;
+    position: absolute; top: -9px; right: 10px;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: .72rem; font-weight: 900; color: #fff;
+    letter-spacing: .5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .p-card.active { transform: translateY(-2px); }
+  .p-card.active .turn-tag { display: inline-block; }
+
+  .p-card.p1.active { background: var(--p1-soft); border-color: var(--p1); box-shadow: 0 5px 0 var(--p1-ring); }
+  .p-card.p1 .p-name { color: var(--p1-dark); }
+  .p-card.p1 .turn-tag { background: var(--p1); }
+
+  .p-card.p2.active { background: var(--p2-soft); border-color: var(--p2); box-shadow: 0 5px 0 var(--p2-ring); }
+  .p-card.p2 .p-name { color: var(--p2-dark); }
+  .p-card.p2 .turn-tag { background: var(--p2); }
+
+  .p-card.p3.active { background: var(--p3-soft); border-color: var(--p3); box-shadow: 0 5px 0 var(--p3-ring); }
+  .p-card.p3 .p-name { color: var(--p3-dark); }
+  .p-card.p3 .turn-tag { background: var(--p3); }
+
+  .p-card.p4.active { background: var(--p4-soft); border-color: var(--p4); box-shadow: 0 5px 0 var(--p4-ring); }
+  .p-card.p4 .p-name { color: var(--p4-dark); }
+  .p-card.p4 .turn-tag { background: var(--p4); }
+
+  /* 雙欄桌遊舞台：左棋盤、右題目與提示 */
+  .arena {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .arena { grid-template-columns: 1fr; gap: 14px; }
+    .side-col { order: -1; }
+  }
+
+  /* 木質賓果棋盤 */
+  .board-frame {
+    background: linear-gradient(155deg, var(--wood-light) 0%, var(--wood) 52%, #B57A39 100%);
+    border: 3px solid var(--wood-dark);
+    border-radius: 26px;
+    padding: clamp(10px, 1.8vw, 16px);
+    box-shadow: 0 9px 0 var(--wood-deep), 0 16px 28px rgba(80, 48, 18, 0.22);
+    position: relative;
+  }
+  .board-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 4px 10px;
+    color: #FFF9EE; font-weight: 900; font-size: .92rem;
+    text-shadow: 0 1px 2px rgba(72, 42, 14, 0.45);
+  }
+  .board-badge {
+    background: rgba(84, 48, 16, 0.34);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: .82rem; font-weight: 800;
+  }
+
+  .board-bed {
+    background: var(--felt);
+    border-radius: 18px;
+    padding: clamp(7px, 1.4vw, 12px);
+    box-shadow: inset 0 4px 10px rgba(92, 60, 26, 0.22);
+  }
+
+  .bingo-grid {
+    display: grid;
+    gap: clamp(6px, 1.2vw, 10px);
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .bingo-grid.size-4 { grid-template-columns: repeat(4, 1fr); }
+  .bingo-grid.size-5 { grid-template-columns: repeat(5, 1fr); }
+  .bingo-grid.size-6 { grid-template-columns: repeat(6, 1fr); gap: clamp(5px, .9vw, 8px); }
+
+  .tile {
+    aspect-ratio: 1 / 1;
+    border-radius: clamp(11px, 2vw, 16px);
+    background: linear-gradient(180deg, #FFFDF8 0%, #FAF1DF 100%);
+    border: 2.5px solid #DECBB0;
+    box-shadow: 0 4px 0 #CBB493;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform .12s, box-shadow .12s, border-color .15s, background .18s;
+  }
+  .tile:not(.owned):not(.locked):hover {
+    transform: translateY(-2px);
+    border-color: var(--wood);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF3DA 100%);
+    box-shadow: 0 6px 0 var(--wood);
+  }
+  .tile:not(.owned):not(.locked):active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #CBB493;
+  }
+  .tile.locked { cursor: default; }
+
+  .tile-num {
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -.5px;
+    transition: opacity .18s, transform .18s;
+  }
+  .size-4 .tile-num { font-size: clamp(1.45rem, 4.4vw, 2.15rem); }
+  .size-5 .tile-num { font-size: clamp(1.2rem, 3.6vw, 1.75rem); }
+  .size-6 .tile-num { font-size: clamp(1.02rem, 3vw, 1.48rem); }
+
+  /* 已被佔領的印章狀態 */
+  .tile.owned { cursor: default; }
+  .tile.owned .tile-num {
+    position: absolute;
+    top: 4px; right: 6px;
+    font-size: clamp(.66rem, 1.5vw, .82rem);
+    opacity: .85;
+  }
+  .size-6 .tile.owned .tile-num { top: 2px; right: 4px; font-size: clamp(.58rem, 1.3vw, .72rem); }
+
+  .stamp-mark {
+    width: 66%; height: 66%;
+    display: grid; place-items: center;
+    pointer-events: none;
+    animation: stampDrop .36s cubic-bezier(.22, 1.35, .36, 1);
+  }
+  .stamp-mark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+  @keyframes stampDrop {
+    0% { opacity: 0; transform: scale(1.75) rotate(-14deg); }
+    65% { opacity: 1; transform: scale(.92) rotate(4deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .tile.owner-0 { background: var(--p1-soft); border-color: var(--p1); box-shadow: 0 4px 0 var(--p1-dark); }
+  .tile.owner-0 .tile-num { color: var(--p1-dark); }
+  .tile.owner-1 { background: var(--p2-soft); border-color: var(--p2); box-shadow: 0 4px 0 var(--p2-dark); }
+  .tile.owner-1 .tile-num { color: var(--p2-dark); }
+  .tile.owner-2 { background: var(--p3-soft); border-color: var(--p3); box-shadow: 0 4px 0 var(--p3-dark); }
+  .tile.owner-2 .tile-num { color: var(--p3-dark); }
+  .tile.owner-3 { background: var(--p4-soft); border-color: var(--p4); box-shadow: 0 4px 0 var(--p4-dark); }
+  .tile.owner-3 .tile-num { color: var(--p4-dark); }
+
+  /* 答錯抖動 / 答案高亮 / 獲勝連線閃爍 */
+  .tile.wrong-shake {
+    animation: shake .38s ease;
+    border-color: var(--warn) !important;
+    background: var(--warn-soft) !important;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+    88% { transform: translateX(3px); }
+  }
+
+  .tile.reveal-ans {
+    border-color: var(--gold-deep) !important;
+    background: #FFF3C4 !important;
+    box-shadow: 0 0 0 4px rgba(240, 180, 53, 0.45), 0 4px 0 var(--gold-deep) !important;
+    animation: pulseGold .75s ease infinite alternate;
+  }
+  @keyframes pulseGold {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .tile.win-cell {
+    z-index: 2;
+    border-color: #E2A217 !important;
+    box-shadow: 0 0 0 5px rgba(240, 180, 53, 0.65), 0 6px 0 var(--gold-deep) !important;
+    animation: winPop .65s ease infinite alternate;
+  }
+  @keyframes winPop {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-3px) scale(1.06); }
+  }
+
+  /* 側邊題目與提示面板 */
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prompt-card {
+    background: var(--paper-soft);
+    border: 3px solid var(--line);
+    border-radius: 24px;
+    padding: 16px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    transition: border-color .2s, background .2s;
+  }
+  .prompt-card.turn-p1 { border-color: var(--p1-ring); background: linear-gradient(180deg, #FFF7F5 0%, var(--paper) 100%); }
+  .prompt-card.turn-p2 { border-color: var(--p2-ring); background: linear-gradient(180deg, #F3F9FE 0%, var(--paper) 100%); }
+  .prompt-card.turn-p3 { border-color: var(--p3-ring); background: linear-gradient(180deg, #F2FBF5 0%, var(--paper) 100%); }
+  .prompt-card.turn-p4 { border-color: var(--p4-ring); background: linear-gradient(180deg, #FFF9EE 0%, var(--paper) 100%); }
+
+  .prompt-top {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .who-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px 5px 7px; border-radius: 999px;
+    font-weight: 900; font-size: .92rem;
+    background: #fff; border: 2px solid var(--line);
+  }
+  .who-pill svg { width: 22px; height: 22px; display: block; }
+  .who-pill.p1 { color: var(--p1-dark); border-color: var(--p1-ring); background: var(--p1-soft); }
+  .who-pill.p2 { color: var(--p2-dark); border-color: var(--p2-ring); background: var(--p2-soft); }
+  .who-pill.p3 { color: var(--p3-dark); border-color: var(--p3-ring); background: var(--p3-soft); }
+  .who-pill.p4 { color: var(--p4-dark); border-color: var(--p4-ring); background: var(--p4-soft); }
+
+  .chances-pill {
+    font-size: .84rem; font-weight: 900;
+    padding: 5px 11px; border-radius: 999px;
+    background: #FFF6E0; border: 2px solid #EBD08D; color: #8F5D0A;
+  }
+  .chances-pill.warn { background: var(--warn-soft); border-color: #F0B478; color: #A6520B; }
+
+  .eq-stage {
+    width: 100%;
+    padding: 16px 12px;
+    border-radius: 20px;
+    background: #fff;
+    border: 2.5px solid var(--line);
+    box-shadow: inset 0 2px 6px rgba(104, 64, 27, 0.06);
+  }
+  .eq-sub {
+    font-size: .84rem; font-weight: 800; color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .eq-big {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: clamp(2.1rem, 6.2vw, 2.85rem);
+    font-weight: 900; line-height: 1.1; color: var(--ink);
+  }
+  .eq-a { color: var(--wood-deep); }
+  .eq-op { color: var(--wood); font-size: .85em; }
+  .eq-b { color: var(--p2-dark); }
+  .eq-q {
+    min-width: 58px; padding: 2px 12px; border-radius: 14px;
+    background: #FFF5DC; border: 2.5px dashed var(--gold); color: var(--gold-deep);
+    transition: all .2s;
+  }
+  .eq-q.solved {
+    background: var(--good-soft); border-style: solid; border-color: var(--good); color: var(--good);
+  }
+
+  /* 電腦思考動畫 */
+  .cpu-think {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--p2-soft); border: 2px solid var(--p2-ring);
+    color: var(--p2-dark); font-weight: 900; font-size: .95rem;
+  }
+  .think-dots { display: inline-flex; gap: 4px; }
+  .think-dots i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--p2);
+    animation: dotBounce 1s infinite ease-in-out;
+  }
+  .think-dots i:nth-child(2) { animation-delay: .16s; }
+  .think-dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: .4; }
+    40% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .msg-bar {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    border-radius: 16px;
+    background: #F6EFE0;
+    border: 2px solid var(--line);
+    font-size: .95rem; font-weight: 800; line-height: 1.45;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-bar.good { background: var(--good-soft); border-color: #9ED8AF; color: #216638; }
+  .msg-bar.warn { background: var(--warn-soft); border-color: #F3C28E; color: #9A4A0A; }
+
+  .action-row {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hint-btn {
+    padding: 10px 18px; border-radius: 15px;
+    background: #FFF4D4; border: 2.5px solid var(--gold);
+    color: #875507; font-weight: 900; font-size: .95rem;
+    box-shadow: 0 4px 0 #D9A129;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .12s, box-shadow .12s, background .15s;
+  }
+  .hint-btn:hover { background: #FFECB8; }
+  .hint-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #D9A129; }
+  .hint-btn.nudge { animation: gentleNudge .6s ease 2; }
+  @keyframes gentleNudge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  /* 小幫手提示抽屜（嚴格遵循：每份數量 × 份數） */
+  .hint-box {
+    background: #FFFDF6;
+    border: 2.5px solid var(--gold);
+    border-radius: 22px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    animation: fadeIn .2s ease;
+  }
+  .hint-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 900; color: #8A5506; font-size: .95rem;
+  }
+  .hint-rule-txt {
+    font-size: .92rem; font-weight: 800; color: var(--ink);
+    background: #FFF6DC; padding: 7px 11px; border-radius: 12px;
+    text-align: center;
+  }
+  .hint-groups {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  .dot-group {
+    background: #FFF8EA;
+    border: 2px solid #EBD5A7;
+    border-radius: 13px;
+    padding: 6px 8px 5px;
+    min-width: 58px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  .dot-group.lit {
+    background: #FFF0BE;
+    border-color: var(--gold-deep);
+    transform: translateY(-2px);
+  }
+  .dots-wrap {
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+    align-items: center;
+    min-height: 24px;
+  }
+  .dot-item {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FF967D 0%, #DF5545 75%);
+    box-shadow: inset 0 -1px 1px rgba(0,0,0,.18);
+  }
+  .dot-group-tag {
+    font-size: .74rem; font-weight: 900; color: var(--ink-soft);
+  }
+
+  .hint-add {
+    text-align: center;
+    font-size: .98rem; font-weight: 900; color: var(--wood-deep);
+    letter-spacing: .5px;
+    word-break: break-word;
+  }
+  .skip-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+  }
+  .skip-bubble {
+    min-width: 34px; height: 30px; padding: 0 8px;
+    border-radius: 999px;
+    background: #F4EAD4; border: 2px solid var(--line);
+    font-weight: 900; font-size: .88rem; color: var(--ink-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .22s;
+  }
+  .skip-bubble.lit {
+    background: #FFE59A; border-color: var(--gold-deep); color: var(--wood-deep);
+    transform: scale(1.08);
+  }
+  .skip-bubble.final.lit {
+    background: var(--good-soft); border-color: var(--good); color: #1F6B38;
+  }
+  .skip-arr { font-weight: 900; color: var(--wood); font-size: .85rem; }
+
+  /* ================= 結算畫面 ================= */
+  .result-card {
+    max-width: 680px;
+    margin: 10px auto 0;
+    padding: clamp(22px, 4vw, 34px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .winner-emblem {
+    width: 108px; height: 108px; border-radius: 50%;
+    background: #FFF5D6; border: 4px solid var(--gold);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px rgba(196, 131, 18, 0.22);
+    animation: stampDrop .5s cubic-bezier(.22, 1.35, .36, 1);
+  }
+  .winner-emblem svg { width: 68px; height: 68px; display: block; }
+  .result-title { font-size: clamp(1.5rem, 4.5vw, 2.05rem); color: var(--wood-deep); }
+  .result-sub { font-size: 1.02rem; font-weight: 800; color: var(--ink-soft); }
+
+  .res-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .res-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 14px; border-radius: 18px;
+    background: var(--paper-soft); border: 2.5px solid var(--line);
+    text-align: left;
+  }
+  .res-item.win { background: #FFF8E0; border-color: var(--gold); box-shadow: 0 4px 0 #DFAD35; }
+  .res-item svg { width: 34px; height: 34px; flex: none; }
+  .res-item strong { display: block; font-size: .98rem; color: var(--ink); }
+  .res-item span { display: block; font-size: .84rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+
+  .res-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* 慶祝紙花 */
+  .conf {
+    position: fixed; top: -24px; width: 14px; height: 14px;
+    pointer-events: none; z-index: 999;
+    animation: confFall linear forwards;
+  }
+  @keyframes confFall {
+    to { transform: translateY(108vh) rotate(540deg); opacity: .85; }
+  }
+
+  /* ================= 認識乘法教學與熱身小教室 ================= */
+  .learn-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 18px; border-radius: 22px;
+    background: linear-gradient(135deg, #FFF7DF 0%, #FDECC4 100%);
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 5px 0 #DFB045;
+    flex-wrap: wrap;
+  }
+  .learn-banner-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .learn-ico {
+    width: 52px; height: 52px; border-radius: 16px; flex: none;
+    background: #fff; border: 2px solid #EBC46B;
+    display: grid; place-items: center;
+  }
+  .learn-banner strong { display: block; font-size: 1.08rem; color: var(--wood-deep); }
+  .learn-banner small { display: block; font-size: .87rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+  .btn-learn {
+    padding: 11px 18px; border-radius: 16px;
+    background: linear-gradient(180deg, #4AB06C 0%, #379256 100%);
+    color: #fff; font-weight: 900; font-size: .98rem;
+    box-shadow: 0 4px 0 #24683B;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .12s, box-shadow .12s, filter .15s;
+  }
+  .btn-learn:hover { filter: brightness(1.04); }
+  .btn-learn:active { transform: translateY(2px); box-shadow: 0 2px 0 #24683B; }
+
+  .learn-card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 26px);
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .learn-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .learn-head h2 { font-size: clamp(1.3rem, 3.8vw, 1.7rem); color: var(--wood-deep); }
+  .learn-tabs {
+    display: inline-flex; gap: 6px; padding: 5px;
+    border-radius: 18px; background: #EFE4CE; border: 2px solid var(--line);
+  }
+  .ltab {
+    padding: 9px 16px; border-radius: 13px;
+    font-weight: 900; font-size: .95rem; color: var(--ink-soft);
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .ltab[aria-selected="true"] {
+    background: #fff; color: var(--wood-deep);
+    box-shadow: 0 3px 0 var(--line);
+  }
+
+  .learn-pane { display: flex; flex-direction: column; gap: 16px; }
+
+  .rule-callout {
+    padding: 13px 16px; border-radius: 18px;
+    background: #FFF6DC; border: 2px solid #EBD08D;
+    text-align: center; font-weight: 800; font-size: .98rem; color: var(--ink);
+    line-height: 1.5;
+  }
+  .rule-callout .hl-a { color: var(--p1-dark); background: var(--p1-soft); padding: 2px 8px; border-radius: 8px; }
+  .rule-callout .hl-b { color: var(--p2-dark); background: var(--p2-soft); padding: 2px 8px; border-radius: 8px; }
+  .rule-callout .hl-c { color: var(--p3-dark); background: var(--p3-soft); padding: 2px 8px; border-radius: 8px; }
+
+  .stepper-row {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  }
+  @media (max-width: 580px) { .stepper-row { grid-template-columns: 1fr; } }
+  .stepper-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 18px;
+    background: var(--paper-soft); border: 2.5px solid var(--line);
+  }
+  .stepper-box.box-a { border-color: var(--p1-ring); background: #FFF8F6; }
+  .stepper-box.box-b { border-color: var(--p2-ring); background: #F4FAFE; }
+  .stepper-label strong { display: block; font-size: .98rem; }
+  .stepper-box.box-a .stepper-label strong { color: var(--p1-dark); }
+  .stepper-box.box-b .stepper-label strong { color: var(--p2-dark); }
+  .stepper-label small { display: block; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+  .stepper-ctrl { display: inline-flex; align-items: center; gap: 8px; }
+  .step-btn {
+    width: 42px; height: 42px; border-radius: 13px;
+    background: #fff; border: 2.5px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+    font-size: 1.35rem; font-weight: 900; color: var(--ink);
+    display: grid; place-items: center;
+    transition: transform .1s;
+  }
+  .step-btn:active { transform: translateY(2px); }
+  .step-btn:disabled { opacity: .4; pointer-events: none; }
+  .step-val { min-width: 34px; text-align: center; font-size: 1.45rem; font-weight: 900; }
+
+  .concept-stage {
+    padding: 18px 16px; border-radius: 22px;
+    background: #FBF6EC; border: 2.5px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .concept-groups {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%;
+  }
+  .c-plate {
+    background: #fff; border: 2.5px solid #E6D2AE;
+    border-radius: 18px; padding: 10px 12px 8px;
+    min-width: 74px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    box-shadow: 0 4px 0 #E5D4B7;
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  .c-plate.lit {
+    background: #FFF3C6; border-color: var(--gold-deep);
+    box-shadow: 0 4px 0 var(--gold-deep);
+    transform: translateY(-3px) scale(1.04);
+  }
+  .c-dots { display: grid; gap: 4px; justify-items: center; align-items: center; min-height: 28px; }
+  .c-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FF967D 0%, #E2584B 78%);
+    box-shadow: inset 0 -1px 2px rgba(0,0,0,.18);
+  }
+  .c-plate-tag { font-size: .78rem; font-weight: 900; color: var(--p2-dark); }
+
+  .formula-bridge {
+    width: 100%;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  @media (max-width: 620px) { .formula-bridge { grid-template-columns: 1fr; } }
+  .bridge-box {
+    padding: 12px 14px; border-radius: 16px;
+    background: #fff; border: 2px solid var(--line);
+    text-align: center;
+  }
+  .bridge-box small { display: block; font-size: .82rem; font-weight: 800; color: var(--ink-soft); margin-bottom: 4px; }
+  .bridge-math { font-size: clamp(1.1rem, 3vw, 1.35rem); font-weight: 900; color: var(--ink); word-break: break-word; }
+  .bridge-mult { font-size: clamp(1.45rem, 4vw, 1.85rem); font-weight: 900; }
+  .bridge-tags {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 4px; font-size: .78rem; font-weight: 800;
+  }
+
+  .compare-card {
+    padding: 14px 16px; border-radius: 20px;
+    background: #F4F9FE; border: 2px dashed var(--p2-ring);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .compare-head { font-weight: 900; font-size: .96rem; color: var(--p2-dark); text-align: center; }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-side {
+    background: #fff; border: 2px solid var(--line); border-radius: 16px;
+    padding: 11px 12px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .compare-side strong { font-size: 1.05rem; color: var(--wood-deep); }
+  .compare-side small { font-size: .84rem; font-weight: 800; color: var(--ink-soft); }
+
+  /* 熱身小練習 */
+  .quiz-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .quiz-range-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qr-pill {
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--paper-soft); border: 2px solid var(--line);
+    font-size: .84rem; font-weight: 900; color: var(--ink-soft);
+  }
+  .qr-pill[aria-pressed="true"] {
+    background: #FFF1D2; border-color: var(--wood); color: var(--wood-deep);
+  }
+  .quiz-count-ctrl {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--paper-soft); border: 2px solid var(--line);
+    font-size: .86rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .qstep-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--line);
+    font-size: 1.05rem; font-weight: 900; color: var(--ink);
+    display: inline-grid; place-items: center; line-height: 1;
+    transition: transform .1s, background .15s;
+  }
+  .qstep-btn:hover { background: #FFF2D8; border-color: var(--wood); }
+  .qstep-btn:active { transform: scale(.94); }
+  .qstep-btn:disabled { opacity: .38; pointer-events: none; }
+  .qcount-val { min-width: 38px; text-align: center; color: var(--p1-dark); font-weight: 900; }
+  .quiz-progress { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: .9rem; color: var(--wood-deep); flex-wrap: wrap; }
+  .q-dots { display: inline-flex; gap: 6px; }
+  .q-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #E8DCC4; border: 2px solid var(--line);
+    transition: all .2s;
+  }
+  .q-dot.done { background: var(--good); border-color: var(--p3-dark); }
+  .q-dot.now { background: var(--gold); border-color: var(--gold-deep); transform: scale(1.18); }
+
+  .quiz-stage {
+    padding: 18px 16px; border-radius: 22px;
+    background: #FBF6EC; border: 2.5px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    text-align: center;
+  }
+  .quiz-step-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: #FFF0CC; border: 2px solid var(--gold);
+    color: #875507; font-size: .84rem; font-weight: 900;
+  }
+  .quiz-q-title { font-size: clamp(1.15rem, 3.4vw, 1.45rem); font-weight: 900; color: var(--ink); }
+  .quiz-big-eq {
+    font-size: clamp(2rem, 6vw, 2.75rem); font-weight: 900; color: var(--wood-deep);
+    background: #fff; border: 2.5px solid var(--line); border-radius: 18px;
+    padding: 10px 26px;
+  }
+  .quiz-choices {
+    width: 100%; max-width: 520px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  }
+  .qbtn {
+    min-height: 60px; padding: 12px 14px; border-radius: 18px;
+    background: #fff; border: 2.5px solid #D8C5A8;
+    box-shadow: 0 5px 0 #CBB493;
+    font-size: clamp(1.25rem, 4vw, 1.55rem); font-weight: 900; color: var(--ink);
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .qbtn:hover { background: #FFF7E8; border-color: var(--wood); }
+  .qbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #CBB493; }
+  .qbtn.right { background: var(--good-soft); border-color: var(--good); color: #1E6837; box-shadow: 0 5px 0 var(--p3-dark); }
+  .qbtn.wrong { background: var(--warn-soft); border-color: var(--warn); color: #9A4A0A; animation: shake .36s ease; }
+
+  .quiz-done-box {
+    padding: 24px 18px; border-radius: 22px;
+    background: linear-gradient(180deg, #FFF9E6 0%, #FFFDF8 100%);
+    border: 3px solid var(--gold);
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .quiz-done-box h3 { font-size: clamp(1.35rem, 4vw, 1.75rem); color: var(--wood-deep); }
+  .quiz-done-box p { font-size: 1rem; font-weight: 800; color: var(--ink-soft); }
+  .learn-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+</style>
+</head>
+<body>
+  <!-- 頂部列：位於遊戲主卡片外方 -->
+  <header class="topbar">
+    <a class="home-link" href="../../">← 返回主頁</a>
+    <div class="top-right">
+      <button class="top-btn hidden" id="btn-back-setup" type="button">返回遊戲主頁</button>
+      <button class="top-btn icon-btn" id="btn-mute" type="button" aria-pressed="false" aria-label="靜音">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <use href="#ico-spk"></use>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SVG 共用圖示定義 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="ico-spk">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+      </g>
+      <g id="ico-mute">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </g>
+    </defs>
+  </svg>
+
+  <main class="wrap">
+    <!-- ================= 開局首頁 ================= -->
+    <section class="screen active" id="screen-home" aria-label="遊戲設定首頁">
+      <div class="hero">
+        <!-- 溫馨木質賓果桌遊插畫 -->
+        <svg class="hero-art" viewBox="0 0 360 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 木質桌遊底板 -->
+          <rect x="64" y="16" width="152" height="96" rx="18" fill="#C48B4B" stroke="#7A4B1F" stroke-width="3"/>
+          <rect x="74" y="25" width="132" height="76" rx="12" fill="#EFE4CC"/>
+          <!-- 4x3 裝飾棋格 -->
+          <rect x="81" y="31" width="26" height="20" rx="5" fill="#FDEAE7" stroke="#E2584B" stroke-width="2"/>
+          <path d="M94 35 L95.8 39.2 L100.3 39.6 L96.9 42.6 L97.9 47 L94 44.7 L90.1 47 L91.1 42.6 L87.7 39.6 L92.2 39.2 Z" fill="#E2584B"/>
+
+          <rect x="112" y="31" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="125" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">15</text>
+
+          <rect x="143" y="31" width="26" height="20" rx="5" fill="#E6F3FC" stroke="#3A8FD6" stroke-width="2"/>
+          <polygon points="156,35 162,41 156,47 150,41" fill="#3A8FD6"/>
+
+          <rect x="174" y="31" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="187" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">20</text>
+
+          <rect x="81" y="55" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="94" y="69" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">8</text>
+
+          <rect x="112" y="55" width="26" height="20" rx="5" fill="#FDEAE7" stroke="#E2584B" stroke-width="2"/>
+          <path d="M125 59 L126.8 63.2 L131.3 63.6 L127.9 66.6 L128.9 71 L125 68.7 L121.1 71 L122.1 66.6 L118.7 63.6 L123.2 63.2 Z" fill="#E2584B"/>
+
+          <rect x="143" y="55" width="26" height="20" rx="5" fill="#E5F6EB" stroke="#3E9E5D" stroke-width="2"/>
+          <circle cx="153.5" cy="63" r="3" fill="#3E9E5D"/><circle cx="158.5" cy="63" r="3" fill="#3E9E5D"/>
+          <circle cx="153.5" cy="67.5" r="3" fill="#3E9E5D"/><circle cx="158.5" cy="67.5" r="3" fill="#3E9E5D"/>
+
+          <rect x="174" y="55" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="187" y="69" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">18</text>
+
+          <rect x="81" y="79" width="26" height="20" rx="5" fill="#FEF2E0" stroke="#E78F22" stroke-width="2"/>
+          <circle cx="94" cy="89" r="5" fill="#E78F22"/>
+
+          <rect x="112" y="79" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="125" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">24</text>
+
+          <rect x="143" y="79" width="26" height="20" rx="5" fill="#FDEAE7" stroke="#E2584B" stroke-width="2"/>
+          <path d="M156 83 L157.8 87.2 L162.3 87.6 L158.9 90.6 L159.9 95 L156 92.7 L152.1 95 L153.1 90.6 L149.7 87.6 L154.2 87.2 Z" fill="#E2584B"/>
+
+          <rect x="174" y="79" width="26" height="20" rx="5" fill="#FFFDF8" stroke="#D8C4A6" stroke-width="1.8"/>
+          <text x="187" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5A402D">12</text>
+
+          <!-- 金色連線高光 -->
+          <line x1="94" y1="41" x2="156" y2="89" stroke="#F0B435" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 0" opacity=".75"/>
+
+          <!-- 右側乘法題目卡 -->
+          <g transform="rotate(6 266 56)">
+            <rect x="218" y="22" width="106" height="68" rx="15" fill="#FFFDF7" stroke="#C48B4B" stroke-width="3"/>
+            <rect x="226" y="30" width="90" height="52" rx="10" fill="#FFF4D6"/>
+            <text x="271" y="64" text-anchor="middle" font-size="22" font-weight="900" fill="#68401B">4 × 3 = ?</text>
+          </g>
+
+          <!-- 左側可愛印章木柄 -->
+          <g transform="rotate(-14 42 74)">
+            <rect x="28" y="66" width="28" height="22" rx="6" fill="#E2584B" stroke="#8E2D24" stroke-width="2.5"/>
+            <path d="M36 66 C36 52 34 45 42 45 C50 45 48 52 48 66 Z" fill="#DFB074" stroke="#7A4B1F" stroke-width="2.5"/>
+            <circle cx="42" cy="43" r="8" fill="#E9BC80" stroke="#7A4B1F" stroke-width="2.5"/>
+          </g>
+        </svg>
+
+        <h1>乘法賓果佔領戰</h1>
+        <p>輪流算乘法、蓋印章搶地盤，最快連成 4 格一條線就獲勝！</p>
+      </div>
+
+      <div class="card setup-card">
+        <!-- 認識乘法教學入口 -->
+        <div class="learn-banner">
+          <div class="learn-banner-left">
+            <span class="learn-ico" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                <rect x="5" y="7" width="12" height="22" rx="3" fill="#FFF4D4" stroke="#C48B4B" stroke-width="2.2"/>
+                <rect x="19" y="7" width="12" height="22" rx="3" fill="#FFFDF8" stroke="#C48B4B" stroke-width="2.2"/>
+                <path d="M17 9 V27" stroke="#8E5B28" stroke-width="2"/>
+                <circle cx="11" cy="15" r="2.2" fill="#E2584B"/>
+                <circle cx="11" cy="21" r="2.2" fill="#E2584B"/>
+                <text x="25" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#22629A">×</text>
+              </svg>
+            </span>
+            <div>
+              <strong>認識乘法・熱身小教室</strong>
+              <small>剛接觸乘法嗎？先用圖解認識「每份數量 × 份數」，自選 1–10 題小練習再開始對戰！</small>
+            </div>
+          </div>
+          <button class="btn-learn" id="btn-open-learn" type="button">📖 先學後玩 ➜</button>
+        </div>
+
+        <!-- 1. 選擇對戰模式 -->
+        <div>
+          <div class="sec-head">
+            <span class="sec-num">1</span>
+            <span>選擇對戰模式</span>
+          </div>
+          <div class="opt-grid-2" role="group" aria-label="對戰模式">
+            <button class="choice-card" type="button" data-mode="cpu" aria-pressed="true">
+              <span class="choice-ico" aria-hidden="true">
+                <!-- 1 vs 電腦可愛貓頭鷹棋子圖示 -->
+                <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="19" r="13" fill="#E6F3FC" stroke="#3A8FD6" stroke-width="2.4"/>
+                  <path d="M9 12 L13 15 L15 10 Z" fill="#3A8FD6"/>
+                  <path d="M27 12 L23 15 L21 10 Z" fill="#3A8FD6"/>
+                  <circle cx="13.5" cy="18.5" r="3.4" fill="#fff" stroke="#22629A" stroke-width="1.8"/>
+                  <circle cx="22.5" cy="18.5" r="3.4" fill="#fff" stroke="#22629A" stroke-width="1.8"/>
+                  <circle cx="13.5" cy="18.5" r="1.5" fill="#22629A"/>
+                  <circle cx="22.5" cy="18.5" r="1.5" fill="#22629A"/>
+                  <polygon points="18,21 20.4,24 15.6,24" fill="#F0B435"/>
+                </svg>
+              </span>
+              <span>
+                <strong>人機對戰（1 vs 電腦）</strong>
+                <small>與可愛的電腦小對手切磋，使用 4 × 4 棋盤！</small>
+              </span>
+            </button>
+
+            <button class="choice-card" type="button" data-mode="multi" aria-pressed="false">
+              <span class="choice-ico" aria-hidden="true">
+                <!-- 多人印章圖示 -->
+                <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                  <circle cx="13" cy="14" r="6" fill="#FDEAE7" stroke="#E2584B" stroke-width="2.2"/>
+                  <circle cx="23" cy="14" r="6" fill="#E6F3FC" stroke="#3A8FD6" stroke-width="2.2"/>
+                  <circle cx="13" cy="24" r="6" fill="#E5F6EB" stroke="#3E9E5D" stroke-width="2.2"/>
+                  <circle cx="23" cy="24" r="6" fill="#FEF2E0" stroke="#E78F22" stroke-width="2.2"/>
+                </svg>
+              </span>
+              <span>
+                <strong>多人輪流對戰（2–4 人）</strong>
+                <small>同裝置輪流蓋章，依人數自動擴大棋盤！</small>
+              </span>
+            </button>
+          </div>
+
+          <!-- 多人對戰人數選擇 -->
+          <div class="sub-panel hidden" id="multi-count-panel">
+            <div class="sub-panel-title">選擇遊玩人數（棋盤大小自動調整）</div>
+            <div class="count-grid" role="group" aria-label="多人人數選擇">
+              <button class="count-btn" type="button" data-count="2" aria-pressed="true">
+                <strong>2 人對戰</strong>
+                <small>4 × 4 棋盤（16 格）</small>
+              </button>
+              <button class="count-btn" type="button" data-count="3" aria-pressed="false">
+                <strong>3 人對戰</strong>
+                <small>5 × 5 棋盤（25 格）</small>
+              </button>
+              <button class="count-btn" type="button" data-count="4" aria-pressed="false">
+                <strong>4 人對戰</strong>
+                <small>6 × 6 棋盤（36 格）</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 選擇乘數表範圍 -->
+        <div>
+          <div class="sec-head">
+            <span class="sec-num">2</span>
+            <span>選擇乘數表範圍</span>
+            <span class="sec-sub">（每份數量 × 份數 1–9）</span>
+          </div>
+          <div class="opt-grid-3" role="group" aria-label="乘數表範圍">
+            <button class="choice-card" type="button" data-range="starter" aria-pressed="true">
+              <span class="choice-ico" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11" fill="#E5F6EB" stroke="#3E9E5D" stroke-width="2.2"/>
+                  <path d="M14 21 V11 M14 14 C10 14 8 11 9 8 C12 8 14 10 14 14 Z M14 13 C18 13 20 10 19 7 C16 7 14 9 14 13 Z" stroke="#266E3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#7AD197"/>
+                </svg>
+              </span>
+              <span>
+                <strong>入門組</strong>
+                <small>2、5、10 的乘數表</small>
+              </span>
+            </button>
+
+            <button class="choice-card" type="button" data-range="intermediate" aria-pressed="false">
+              <span class="choice-ico" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11" fill="#FFF3D4" stroke="#E78F22" stroke-width="2.2"/>
+                  <path d="M14 6.5 L16.2 11.2 L21.4 11.8 L17.5 15.3 L18.5 20.5 L14 17.9 L9.5 20.5 L10.5 15.3 L6.6 11.8 L11.8 11.2 Z" fill="#F0B435" stroke="#B0630D" stroke-width="1.6"/>
+                </svg>
+              </span>
+              <span>
+                <strong>進階組</strong>
+                <small>2、3、4、5、6 的乘數表</small>
+              </span>
+            </button>
+
+            <button class="choice-card" type="button" data-range="full" aria-pressed="false">
+              <span class="choice-ico" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="14" r="11" fill="#FDEAE7" stroke="#E2584B" stroke-width="2.2"/>
+                  <path d="M7 18 L9.5 10 L14 14 L18.5 10 L21 18 Z" fill="#E2584B" stroke="#AE3429" stroke-width="1.6" stroke-linejoin="round"/>
+                  <rect x="7.5" y="18.5" width="13" height="2.8" rx="1.4" fill="#AE3429"/>
+                </svg>
+              </span>
+              <span>
+                <strong>完整組</strong>
+                <small>2–9 基礎乘數表</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 陣容與規則預覽 -->
+        <div class="roster-bar">
+          <div class="roster-chips" id="roster-chips"></div>
+          <span class="rule-pill" id="rule-summary">4 × 4 棋盤・連成 4 格一條線獲勝</span>
+        </div>
+
+        <div class="start-wrap">
+          <button class="big-btn btn-wood" id="btn-start" type="button">開始賓果佔領戰！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 認識乘法教學與熱身小教室 ================= -->
+    <section class="screen" id="screen-learn" aria-label="認識乘法教學與熱身小教室">
+      <div class="card learn-card">
+        <div class="learn-head">
+          <h2>📖 認識乘法・熱身小教室</h2>
+          <div class="learn-tabs" role="tablist" aria-label="學習分頁">
+            <button class="ltab" id="tab-concept" type="button" role="tab" aria-selected="true">👀 1. 認識乘法意思</button>
+            <button class="ltab" id="tab-practice" type="button" role="tab" aria-selected="false">✏️ 2. 熱身小練習</button>
+          </div>
+        </div>
+
+        <!-- 分頁一：互動圖解認識乘法 -->
+        <div class="learn-pane" id="pane-concept">
+          <div class="rule-callout">
+            乘法就是「相同數字的連加」！記住口訣：
+            <span class="hl-a">每份數量</span> × <span class="hl-b">份數</span> ＝ <span class="hl-c">總數</span>
+          </div>
+
+          <div class="stepper-row">
+            <div class="stepper-box box-a">
+              <div class="stepper-label">
+                <strong>每盤有幾顆（每份數量）</strong>
+                <small>調一調每盤的圓點數（2–10）</small>
+              </div>
+              <div class="stepper-ctrl">
+                <button class="step-btn" id="btn-a-minus" type="button" aria-label="減少每盤數量">−</button>
+                <span class="step-val" id="val-a" style="color:var(--p1-dark)">4</span>
+                <button class="step-btn" id="btn-a-plus" type="button" aria-label="增加每盤數量">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-box box-b">
+              <div class="stepper-label">
+                <strong>共有幾盤（份數）</strong>
+                <small>調一調總共有幾盤（1–9）</small>
+              </div>
+              <div class="stepper-ctrl">
+                <button class="step-btn" id="btn-b-minus" type="button" aria-label="減少盤數">−</button>
+                <span class="step-val" id="val-b" style="color:var(--p2-dark)">3</span>
+                <button class="step-btn" id="btn-b-plus" type="button" aria-label="增加盤數">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="concept-stage">
+            <div class="concept-groups" id="concept-groups"></div>
+
+            <div class="formula-bridge">
+              <div class="bridge-box">
+                <small id="concept-desc">每盤有 4 顆，共有 3 盤 → 連加表示</small>
+                <div class="bridge-math" id="concept-add">4 + 4 + 4 = 12</div>
+              </div>
+              <div class="bridge-box">
+                <small>寫成乘法算式</small>
+                <div class="bridge-mult" id="concept-mult">
+                  <span style="color:var(--p1-dark)">4</span> × <span style="color:var(--p2-dark)">3</span> = <span style="color:var(--p3-dark)">12</span>
+                </div>
+                <div class="bridge-tags">
+                  <span style="color:var(--p1-dark)">▲ 每份數量</span>
+                  <span style="color:var(--p2-dark)">▲ 份數</span>
+                  <span style="color:var(--p3-dark)">▲ 總數</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="skip-row" id="concept-skip"></div>
+
+            <button class="hint-btn" id="btn-concept-skip" type="button">▶ 逐盤跳數一次給我看！</button>
+          </div>
+
+          <!-- 易錯順序辨析卡片 -->
+          <div class="compare-card" id="compare-card">
+            <div class="compare-head" id="compare-head">🔍 小小辨析：4 × 3 和 3 × 4 畫出來的圖有什麼不同？</div>
+            <div class="compare-grid" id="compare-grid"></div>
+          </div>
+
+          <div class="learn-footer">
+            <button class="big-btn btn-wood" id="btn-go-practice" type="button">✏️ 我明白了！去做熱身練習 ➜</button>
+          </div>
+        </div>
+
+        <!-- 分頁二：熱身小練習（可自選 1–10 題） -->
+        <div class="learn-pane hidden" id="pane-practice">
+          <div class="quiz-topbar">
+            <div class="quiz-range-pills" role="group" aria-label="練習乘數表範圍">
+              <button class="qr-pill" type="button" data-qrange="starter" aria-pressed="true">入門組（2、5、10）</button>
+              <button class="qr-pill" type="button" data-qrange="intermediate" aria-pressed="false">進階組（2–6）</button>
+              <button class="qr-pill" type="button" data-qrange="full" aria-pressed="false">完整組（2–9）</button>
+            </div>
+            <div class="quiz-count-ctrl" aria-label="練習題數選擇">
+              <span>題數：</span>
+              <button class="qstep-btn" id="btn-qc-minus" type="button" aria-label="減少題數">−</button>
+              <span class="qcount-val" id="val-qcount">5 題</span>
+              <button class="qstep-btn" id="btn-qc-plus" type="button" aria-label="增加題數">+</button>
+            </div>
+            <div class="quiz-progress">
+              <span id="quiz-prog-txt">第 1 / 5 題</span>
+              <span class="q-dots" id="quiz-dots"></span>
+            </div>
+          </div>
+
+          <div class="quiz-stage" id="quiz-stage">
+            <span class="quiz-step-badge" id="quiz-badge">第 1 題・看圖認乘法算式</span>
+            <div class="quiz-q-title" id="quiz-q-title">這幅圖可以用哪一道乘法算式表示？</div>
+            <div class="concept-groups" id="quiz-visual"></div>
+            <div class="quiz-big-eq hidden" id="quiz-big-eq">4 × 3 = ?</div>
+            <div class="quiz-choices" id="quiz-choices"></div>
+            <div class="msg-bar" id="quiz-msg">請先看清楚「每盤有幾顆」和「共有幾盤」，再點選答案喔！</div>
+            <div class="action-row" id="quiz-actions">
+              <button class="hint-btn" id="btn-quiz-hint" type="button">💡 看跳數提示</button>
+            </div>
+            <div class="hint-box hidden" id="quiz-hint-box" style="width:100%">
+              <div class="hint-rule-txt" id="quiz-hint-rule"></div>
+              <div class="concept-groups hidden" id="quiz-hint-visual"></div>
+              <div class="hint-add" id="quiz-hint-add"></div>
+              <div class="skip-row" id="quiz-hint-skip"></div>
+            </div>
+          </div>
+
+          <div class="quiz-done-box hidden" id="quiz-done-box">
+            <div style="font-size:2.6rem" aria-hidden="true">🌟</div>
+            <h3>熱身練習全部完成！</h3>
+            <p id="quiz-done-sub">你已經熟悉「每份數量 × 份數」囉，快去挑戰乘法賓果佔領戰吧！</p>
+            <div class="learn-footer">
+              <button class="big-btn btn-wood" id="btn-learn-start-game" type="button">🏁 立即開始賓果對戰！</button>
+              <button class="big-btn btn-soft" id="btn-quiz-retry" type="button">↻ 再練習 5 題</button>
+              <button class="big-btn btn-soft" id="btn-learn-to-home" type="button">回首頁選人數與棋盤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 遊戲對戰畫面 ================= -->
+    <section class="screen" id="screen-game" aria-label="乘法賓果對戰畫面">
+      <div class="card game-shell">
+        <!-- 玩家分數列 -->
+        <div class="scoreboard" id="scoreboard"></div>
+
+        <!-- 桌遊主舞台 -->
+        <div class="arena">
+          <!-- 左側：木質棋盤 -->
+          <div class="board-frame">
+            <div class="board-head">
+              <span id="board-title">4 × 4 乘法賓果盤</span>
+              <span class="board-badge" id="board-rule-tag">橫／直／斜連成 4 格獲勝</span>
+            </div>
+            <div class="board-bed">
+              <div class="bingo-grid size-4" id="bingo-grid" role="grid" aria-label="乘法賓果棋盤"></div>
+            </div>
+          </div>
+
+          <!-- 右側：算式與小幫手 -->
+          <div class="side-col">
+            <div class="prompt-card turn-p1" id="prompt-card">
+              <div class="prompt-top">
+                <span class="who-pill p1" id="who-pill"></span>
+                <span class="chances-pill" id="chances-pill">❤️❤️ 還有 2 次機會</span>
+              </div>
+
+              <div class="eq-stage">
+                <div class="eq-sub" id="eq-sub">請在棋盤上點擊正確答案的空格蓋章！</div>
+                <div class="eq-big" id="eq-big" aria-live="polite">
+                  <span class="eq-a" id="eq-a">4</span>
+                  <span class="eq-op">×</span>
+                  <span class="eq-b" id="eq-b">3</span>
+                  <span class="eq-op">=</span>
+                  <span class="eq-q" id="eq-q">?</span>
+                </div>
+              </div>
+
+              <div class="cpu-think hidden" id="cpu-think" aria-live="polite">
+                <span>電腦思考中</span>
+                <span class="think-dots"><i></i><i></i><i></i></span>
+              </div>
+
+              <div class="msg-bar" id="msg-bar" aria-live="polite">點選棋盤上對應的數字格子，蓋上你的印章吧！</div>
+
+              <div class="action-row" id="action-row">
+                <button class="hint-btn" id="btn-hint" type="button">💡 小幫手提示</button>
+              </div>
+            </div>
+
+            <!-- 小幫手分組圖解抽屜 -->
+            <div class="hint-box hidden" id="hint-box" aria-live="polite">
+              <div class="hint-head">
+                <span>💡 乘法小幫手（每份數量 × 份數）</span>
+                <button type="button" id="btn-replay-hint" style="font-size:.82rem;font-weight:900;color:var(--wood-deep);text-decoration:underline;">再看一次跳數</button>
+              </div>
+              <div class="hint-rule-txt" id="hint-rule-txt">每組有 4 顆，共有 3 組</div>
+              <div class="hint-groups" id="hint-groups"></div>
+              <div class="hint-add" id="hint-add">4 + 4 + 4</div>
+              <div class="skip-row" id="skip-row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 勝利結算畫面 ================= -->
+    <section class="screen" id="screen-result" aria-label="遊戲結算畫面">
+      <div class="card result-card">
+        <div class="winner-emblem" id="winner-emblem"></div>
+        <h2 class="result-title" id="res-title">玩家 1 連線獲勝！</h2>
+        <p class="result-sub" id="res-sub">成功連成 4 格一條線！</p>
+        <div class="res-grid" id="res-grid"></div>
+        <div class="res-actions">
+          <button class="big-btn btn-wood" id="btn-rematch" type="button">↻ 再玩一次</button>
+          <button class="big-btn btn-soft" id="btn-to-home" type="button">回首頁調整設定</button>
+          <a class="big-btn btn-soft" href="../../">← 返回主頁</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  // ---------- 本地儲存安全包裝 ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // ---------- Web Audio 音效 ----------
+  let audioCtx = null;
+  let muted = store.get("mbingo-muted", false);
+  function ac() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  const sfx = {
+    click() { tone(520, 0.06, "triangle", 0.1); },
+    stamp() {
+      tone(330, 0.07, "triangle", 0.15, 0);
+      tone(587.3, 0.11, "sine", 0.16, 0.05);
+      tone(880, 0.16, "sine", 0.15, 0.11);
+    },
+    softWrong() {
+      tone(300, 0.12, "triangle", 0.13, 0);
+      tone(245, 0.16, "triangle", 0.13, 0.11);
+    },
+    miss() {
+      tone(280, 0.12, "sine", 0.12, 0);
+      tone(235, 0.14, "sine", 0.12, 0.12);
+      tone(195, 0.22, "sine", 0.12, 0.25);
+    },
+    think() {
+      tone(440, 0.07, "sine", 0.07, 0);
+      tone(523.25, 0.07, "sine", 0.07, 0.13);
+    },
+    skip(i) {
+      const scale = [392, 440, 494, 523.25, 587.3, 659.25, 740, 784, 880];
+      tone(scale[i % scale.length], 0.09, "triangle", 0.1, 0);
+    },
+    lineWin() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.24, "triangle", 0.16, i * 0.09));
+    }
+  };
+
+  function renderMute() {
+    const b = $("#btn-mute");
+    b.querySelector("use").setAttribute("href", muted ? "#ico-mute" : "#ico-spk");
+    b.setAttribute("aria-pressed", String(muted));
+    b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+  }
+  $("#btn-mute").addEventListener("click", () => {
+    muted = !muted; store.set("mbingo-muted", muted); renderMute(); if (!muted) sfx.click();
+  });
+  renderMute();
+
+  // ---------- 4 款客製桌遊印章 SVG ----------
+  const PLAYER_STYLES = [
+    { key: "p1", name: "玩家 1", colorName: "珊瑚紅", stampName: "星形印章", color: "#E2584B", dark: "#AE3429", soft: "#FDEAE7" },
+    { key: "p2", name: "玩家 2", colorName: "天空藍", stampName: "寶石印章", color: "#3A8FD6", dark: "#22629A", soft: "#E6F3FC" },
+    { key: "p3", name: "玩家 3", colorName: "草地綠", stampName: "四葉草印章", color: "#3E9E5D", dark: "#266E3E", soft: "#E5F6EB" },
+    { key: "p4", name: "玩家 4", colorName: "陽光橘", stampName: "太陽印章", color: "#E78F22", dark: "#B0630D", soft: "#FEF2E0" }
+  ];
+
+  function stampSVG(idx, isCpu = false) {
+    if (idx === 0) {
+      // 1P 珊瑚紅星星印章
+      return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="#FFFDF9" stroke="#E2584B" stroke-width="4" stroke-dasharray="6 3"/>
+        <path d="M32 13 L37.2 24.1 L49.4 25.5 L40.3 33.9 L42.7 46 L32 40 L21.3 46 L23.7 33.9 L14.6 25.5 L26.8 24.1 Z" fill="#E2584B" stroke="#AE3429" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="28.3" cy="30.5" r="1.7" fill="#FFFDF9"/>
+        <circle cx="35.7" cy="30.5" r="1.7" fill="#FFFDF9"/>
+        <path d="M29.4 34.8 Q32 37.2 34.6 34.8" stroke="#FFFDF9" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if (idx === 1) {
+      if (isCpu) {
+        // 電腦小貓頭鷹印章
+        return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="27" fill="#FFFDF9" stroke="#3A8FD6" stroke-width="4" stroke-dasharray="6 3"/>
+          <circle cx="32" cy="35" r="16" fill="#3A8FD6" stroke="#22629A" stroke-width="2.4"/>
+          <path d="M18 22 L24 27 L27 18 Z" fill="#3A8FD6" stroke="#22629A" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M46 22 L40 27 L37 18 Z" fill="#3A8FD6" stroke="#22629A" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="26" cy="34" r="5.3" fill="#fff" stroke="#22629A" stroke-width="2"/>
+          <circle cx="38" cy="34" r="5.3" fill="#fff" stroke="#22629A" stroke-width="2"/>
+          <circle cx="26" cy="34" r="2.3" fill="#22629A"/>
+          <circle cx="38" cy="34" r="2.3" fill="#22629A"/>
+          <polygon points="32,37 35.8,42 28.2,42" fill="#F4C144" stroke="#B0770E" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      // 2P 天空藍寶石印章
+      return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="#FFFDF9" stroke="#3A8FD6" stroke-width="4" stroke-dasharray="6 3"/>
+        <polygon points="32,14 48,28 32,50 16,28" fill="#3A8FD6" stroke="#22629A" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="32,14 40,28 32,50 24,28" fill="#6BB3EB" opacity=".65"/>
+        <line x1="16" y1="28" x2="48" y2="28" stroke="#22629A" stroke-width="2"/>
+        <circle cx="28.5" cy="32" r="1.7" fill="#FFFDF9"/>
+        <circle cx="35.5" cy="32" r="1.7" fill="#FFFDF9"/>
+      </svg>`;
+    }
+    if (idx === 2) {
+      // 3P 草地綠四葉草印章
+      return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="#FFFDF9" stroke="#3E9E5D" stroke-width="4" stroke-dasharray="6 3"/>
+        <circle cx="25" cy="25" r="8.5" fill="#3E9E5D" stroke="#266E3E" stroke-width="2.2"/>
+        <circle cx="39" cy="25" r="8.5" fill="#3E9E5D" stroke="#266E3E" stroke-width="2.2"/>
+        <circle cx="25" cy="38" r="8.5" fill="#3E9E5D" stroke="#266E3E" stroke-width="2.2"/>
+        <circle cx="39" cy="38" r="8.5" fill="#3E9E5D" stroke="#266E3E" stroke-width="2.2"/>
+        <circle cx="32" cy="31.5" r="5" fill="#7AD197"/>
+        <path d="M32 42 Q33 49 38 51" stroke="#266E3E" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+    // 4P 陽光橘太陽印章
+    return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="27" fill="#FFFDF9" stroke="#E78F22" stroke-width="4" stroke-dasharray="6 3"/>
+      <g stroke="#E78F22" stroke-width="3.4" stroke-linecap="round">
+        <line x1="32" y1="12" x2="32" y2="17"/>
+        <line x1="32" y1="47" x2="32" y2="52"/>
+        <line x1="12" y1="32" x2="17" y2="32"/>
+        <line x1="47" y1="32" x2="52" y2="32"/>
+        <line x1="17.8" y1="17.8" x2="21.4" y2="21.4"/>
+        <line x1="42.6" y1="42.6" x2="46.2" y2="46.2"/>
+        <line x1="46.2" y1="17.8" x2="42.6" y2="21.4"/>
+        <line x1="21.4" y1="42.6" x2="17.8" y2="46.2"/>
+      </g>
+      <circle cx="32" cy="32" r="12.5" fill="#F4B038" stroke="#B0630D" stroke-width="2.4"/>
+      <circle cx="28" cy="30.5" r="1.7" fill="#68401B"/>
+      <circle cx="36" cy="30.5" r="1.7" fill="#68401B"/>
+      <path d="M29 35.2 Q32 37.8 35 35.2" stroke="#68401B" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  // ---------- 乘數表範圍 ----------
+  const TABLE_RANGES = {
+    starter:      { label: "入門組（2、5、10）",      tables: [2, 5, 10] },
+    intermediate: { label: "進階組（2、3、4、5、6）", tables: [2, 3, 4, 5, 6] },
+    full:         { label: "完整組（2–9 基礎表）",    tables: [2, 3, 4, 5, 6, 7, 8, 9] }
+  };
+
+  // ---------- 遊戲狀態 ----------
+  const G = {
+    mode: "cpu",         // "cpu" (1 vs 電腦) | "multi" (2-4人)
+    multiCount: 2,       // 2 | 3 | 4
+    range: "starter",    // "starter" | "intermediate" | "full"
+    size: 4,             // 4 | 5 | 6
+    winLen: 4,
+    players: [],         // [{ idx, key, name, isCpu, score }]
+    board: [],           // [{ idx, num, owner: null | playerIdx }]
+    winLines: [],        // Array of [i0, i1, i2, i3]
+    productMap: {},      // ans -> [{ a, b, ans }]
+    turn: 0,
+    currentQ: null,      // { a, b, ans }
+    lastQKey: "",
+    attemptsLeft: 2,
+    busy: false,
+    phase: "play",       // "play" | "done"
+    hintOpen: false,
+    hintRunId: 0,
+    runId: 0
+  };
+
+  // ---------- 認識乘法小教室狀態 ----------
+  const L = {
+    tab: "concept", // "concept" | "practice"
+    a: 4,           // 每份數量 (2-10)
+    b: 3,           // 份數 (1-9)
+    animId: 0,
+    quizCount: 5,   // 可自選 1–10 題
+    quizIdx: 0,
+    eqStep: "eq",
+    quizList: [],   // [{ type: "eq" | "visualSum" | "mental", a, b, ans }]
+    quizLocked: false
+  };
+
+  const activePlayerCount = () => (G.mode === "cpu" ? 2 : G.multiCount);
+  const gridSizeForCount = (n) => (n <= 2 ? 4 : n === 3 ? 5 : 6);
+  const isCpuTurn = () => G.players[G.turn] && G.players[G.turn].isCpu;
+
+  // ---------- 畫面切換 ----------
+  function showScreen(id) {
+    if (id !== "screen-game") {
+      G.runId++;
+      G.hintRunId++;
+      G.busy = false;
+    }
+    if (id !== "screen-learn") {
+      L.animId++;
+      L.quizLocked = false;
+    }
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game" && id !== "screen-learn");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  // ---------- 首頁渲染 ----------
+  function renderSetup() {
+    $$("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === G.mode)));
+    $$("[data-count]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.count) === G.multiCount)));
+    $$("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === G.range)));
+    $("#multi-count-panel").classList.toggle("hidden", G.mode !== "multi");
+
+    const count = activePlayerCount();
+    const size = gridSizeForCount(count);
+    const chips = [];
+    for (let i = 0; i < count; i++) {
+      const st = PLAYER_STYLES[i];
+      const isCpu = G.mode === "cpu" && i === 1;
+      const label = isCpu ? "電腦" : st.name;
+      chips.push(`<span class="roster-chip ${st.key}">${stampSVG(i, isCpu)}<span>${label}</span></span>`);
+    }
+    $("#roster-chips").innerHTML = chips.join("");
+    $("#rule-summary").textContent = `${size} × ${size} 棋盤（${size * size} 格）・連成 4 格一條線獲勝`;
+  }
+
+  $$("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.mode = b.dataset.mode; renderSetup();
+  }));
+  $$("[data-count]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.multiCount = Number(b.dataset.count); renderSetup();
+  }));
+  $$("[data-range]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.range = b.dataset.range; renderSetup();
+  }));
+
+  // ---------- 計算所有 4 格連線組合 ----------
+  function buildWinLines(N, len = 4) {
+    const lines = [];
+    const id = (r, c) => r * N + c;
+    // 橫線
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c <= N - len; c++) {
+        const line = [];
+        for (let k = 0; k < len; k++) line.push(id(r, c + k));
+        lines.push(line);
+      }
+    }
+    // 直線
+    for (let r = 0; r <= N - len; r++) {
+      for (let c = 0; c < N; c++) {
+        const line = [];
+        for (let k = 0; k < len; k++) line.push(id(r + k, c));
+        lines.push(line);
+      }
+    }
+    // 左上到右下斜線
+    for (let r = 0; r <= N - len; r++) {
+      for (let c = 0; c <= N - len; c++) {
+        const line = [];
+        for (let k = 0; k < len; k++) line.push(id(r + k, c + k));
+        lines.push(line);
+      }
+    }
+    // 右上到左下斜線
+    for (let r = 0; r <= N - len; r++) {
+      for (let c = len - 1; c < N; c++) {
+        const line = [];
+        for (let k = 0; k < len; k++) line.push(id(r + k, c - k));
+        lines.push(line);
+      }
+    }
+    return lines;
+  }
+
+  // ---------- 建置乘數表題庫與棋盤數字 ----------
+  function buildProductMap(tables) {
+    const map = {};
+    tables.forEach((a) => {
+      for (let b = 1; b <= 9; b++) {
+        const ans = a * b;
+        if (!map[ans]) map[ans] = [];
+        map[ans].push({ a, b, ans });
+      }
+    });
+    return map;
+  }
+
+  function generateBoardNumbers(size, tables, productMap) {
+    const total = size * size;
+    const distinct = Object.keys(productMap).map(Number);
+
+    let nums = [];
+    if (total <= distinct.length) {
+      // 依所選乘數表平均抽樣不重複乘積，讓每個乘數表都有登場機會
+      const byTable = tables.map((a) => shuffle(Array.from({ length: 9 }, (_, i) => a * (i + 1))));
+      const used = new Set();
+      let progress = true;
+      while (nums.length < total && progress) {
+        progress = false;
+        for (const list of byTable) {
+          if (nums.length >= total) break;
+          while (list.length) {
+            const v = list.pop();
+            if (!used.has(v)) {
+              used.add(v);
+              nums.push(v);
+              progress = true;
+              break;
+            }
+          }
+        }
+      }
+      // 補齊（保險防呆）
+      const rem = shuffle(distinct.filter((v) => !used.has(v)));
+      while (nums.length < total && rem.length) nums.push(rem.pop());
+    } else {
+      // 棋盤格數大於不重複乘積數：每個不重複乘積至少出現一次，其餘合理重複（盡量均勻）
+      nums = shuffle(distinct);
+      while (nums.length < total) {
+        const extra = shuffle(distinct);
+        for (const v of extra) {
+          if (nums.length >= total) break;
+          nums.push(v);
+        }
+      }
+    }
+
+    // 洗牌並盡量避免相同數字緊鄰（上下左右）
+    let best = shuffle(nums);
+    let bestAdj = countAdjacentDups(best, size);
+    for (let t = 0; t < 30 && bestAdj > 0; t++) {
+      const cand = shuffle(nums);
+      const adj = countAdjacentDups(cand, size);
+      if (adj < bestAdj) { best = cand; bestAdj = adj; }
+    }
+    return best;
+  }
+
+  function countAdjacentDups(arr, N) {
+    let c = 0;
+    for (let r = 0; r < N; r++) {
+      for (let col = 0; col < N; col++) {
+        const v = arr[r * N + col];
+        if (col + 1 < N && arr[r * N + col + 1] === v) c++;
+        if (r + 1 < N && arr[(r + 1) * N + col] === v) c++;
+      }
+    }
+    return c;
+  }
+
+  // ---------- 開始新對戰 ----------
+  function startGame() {
+    G.runId++;
+    G.hintRunId++;
+    const count = activePlayerCount();
+    G.size = gridSizeForCount(count);
+    G.winLen = 4;
+    G.turn = 0;
+    G.lastQKey = "";
+    G.busy = false;
+    G.phase = "play";
+
+    G.players = [];
+    for (let i = 0; i < count; i++) {
+      const st = PLAYER_STYLES[i];
+      const isCpu = G.mode === "cpu" && i === 1;
+      G.players.push({
+        idx: i,
+        key: st.key,
+        name: isCpu ? "電腦" : st.name,
+        isCpu,
+        score: 0
+      });
+    }
+
+    const rangeCfg = TABLE_RANGES[G.range];
+    G.productMap = buildProductMap(rangeCfg.tables);
+    G.winLines = buildWinLines(G.size, G.winLen);
+
+    const nums = generateBoardNumbers(G.size, rangeCfg.tables, G.productMap);
+    G.board = nums.map((num, idx) => ({ idx, num, owner: null }));
+
+    $("#board-title").textContent = `${G.size} × ${G.size} 乘法賓果盤（${rangeCfg.label}）`;
+    $("#board-rule-tag").textContent = "橫／直／斜連成 4 格獲勝";
+
+    renderScoreboard();
+    renderBoard();
+    showScreen("screen-game");
+    startTurn();
+  }
+
+  // ---------- 繪製記分板與棋盤 ----------
+  function renderScoreboard() {
+    const sb = $("#scoreboard");
+    sb.innerHTML = G.players.map((p) => `
+      <div class="p-card ${p.key} ${G.phase === "play" && G.turn === p.idx ? "active" : ""}" id="pcard-${p.idx}">
+        <span class="turn-tag">輪到你</span>
+        <div class="p-ico">${stampSVG(p.idx, p.isCpu)}</div>
+        <div class="p-info">
+          <div class="p-name">${p.name}</div>
+          <div class="p-score" id="pscore-${p.idx}">已佔 ${p.score} 格</div>
+        </div>
+      </div>`).join("");
+  }
+
+  function updateScoreboard() {
+    G.players.forEach((p) => {
+      const card = $(`#pcard-${p.idx}`);
+      if (!card) return;
+      card.classList.toggle("active", G.phase === "play" && G.turn === p.idx);
+      const tag = card.querySelector(".turn-tag");
+      if (tag) tag.textContent = p.isCpu ? "思考中" : "輪到你";
+      $(`#pscore-${p.idx}`).textContent = `已佔 ${p.score} 格`;
+    });
+  }
+
+  function renderBoard() {
+    const grid = $("#bingo-grid");
+    grid.className = `bingo-grid size-${G.size}`;
+    grid.innerHTML = "";
+    G.board.forEach((cell) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile";
+      btn.id = `tile-${cell.idx}`;
+      btn.dataset.idx = cell.idx;
+      btn.setAttribute("aria-label", `數字 ${cell.num}`);
+      btn.innerHTML = `<span class="tile-num">${cell.num}</span>`;
+      btn.addEventListener("click", () => onTileClick(cell.idx));
+      grid.appendChild(btn);
+    });
+  }
+
+  function setBoardLocked(locked) {
+    G.board.forEach((cell) => {
+      const el = $(`#tile-${cell.idx}`);
+      if (el) el.classList.toggle("locked", locked || cell.owner !== null);
+    });
+  }
+
+  function setMsg(html, mood = "") {
+    const m = $("#msg-bar");
+    m.className = "msg-bar" + (mood ? " " + mood : "");
+    m.innerHTML = html;
+  }
+
+  // ---------- 抽題（保證場上至少有 1 個可佔領空格） ----------
+  function drawQuestion() {
+    const emptyCells = G.board.filter((c) => c.owner === null);
+    if (!emptyCells.length) return null;
+
+    const availNums = [...new Set(emptyCells.map((c) => c.num))];
+    let candidates = [];
+    availNums.forEach((n) => {
+      const eqs = G.productMap[n];
+      if (eqs && eqs.length) candidates.push(...eqs);
+    });
+
+    // 盡量不連續抽到完全一樣的算式
+    const nonRepeat = candidates.filter((q) => `${q.a}x${q.b}` !== G.lastQKey);
+    if (nonRepeat.length) candidates = nonRepeat;
+
+    const picked = candidates[rand(0, candidates.length - 1)];
+    G.lastQKey = `${picked.a}x${picked.b}`;
+    return picked;
+  }
+
+  // ---------- 開始新回合 ----------
+  function startTurn() {
+    if (G.phase !== "play") return;
+
+    const q = drawQuestion();
+    if (!q) {
+      finishByCount();
+      return;
+    }
+
+    G.currentQ = q;
+    G.attemptsLeft = 2;
+    G.busy = false;
+    closeHint();
+    clearTileEffects();
+
+    const p = G.players[G.turn];
+    const cpu = p.isCpu;
+
+    $("#prompt-card").className = `prompt-card turn-${p.key}`;
+    const wp = $("#who-pill");
+    wp.className = `who-pill ${p.key}`;
+    wp.innerHTML = `${stampSVG(p.idx, p.isCpu)}<span>輪到 ${p.name}</span>`;
+
+    const cp = $("#chances-pill");
+    cp.className = "chances-pill";
+    cp.textContent = "❤️❤️ 還有 2 次機會";
+    cp.classList.remove("hidden");
+
+    $("#eq-a").textContent = q.a;
+    $("#eq-b").textContent = q.b;
+    const eqQ = $("#eq-q");
+    eqQ.textContent = "?";
+    eqQ.className = "eq-q";
+
+    const hintBtn = $("#btn-hint");
+    hintBtn.classList.remove("nudge");
+
+    updateScoreboard();
+
+    if (cpu) {
+      $("#eq-sub").textContent = "電腦正在算這道乘法題……";
+      $("#cpu-think").classList.remove("hidden");
+      $("#action-row").classList.add("hidden");
+      setBoardLocked(true);
+      setMsg(`輪到 <b>電腦</b> 算 ${q.a} × ${q.b}，看看牠會佔領哪一格！`);
+      runCpuTurn(G.runId);
+    } else {
+      $("#eq-sub").textContent = "請在棋盤上點擊正確答案的空格蓋章！";
+      $("#cpu-think").classList.add("hidden");
+      $("#action-row").classList.remove("hidden");
+      setBoardLocked(false);
+
+      const matchCount = G.board.filter((c) => c.owner === null && c.num === q.ans).length;
+      if (matchCount > 1) {
+        setMsg(`請 <b>${p.name}</b> 算出 <b>${q.a} × ${q.b}</b>，場上有好幾格相同數字可以策略性搶位喔！`);
+      } else {
+        setMsg(`請 <b>${p.name}</b> 算出 <b>${q.a} × ${q.b}</b>，直接點擊棋盤空格蓋章！`);
+      }
+    }
+  }
+
+  function clearTileEffects() {
+    $$(".tile.wrong-shake, .tile.reveal-ans").forEach((el) => {
+      el.classList.remove("wrong-shake", "reveal-ans");
+    });
+  }
+
+  // ---------- 玩家點擊棋盤 ----------
+  function onTileClick(cellIdx) {
+    if (G.phase !== "play" || G.busy || isCpuTurn()) return;
+    const cell = G.board[cellIdx];
+    if (!cell || cell.owner !== null) return;
+    ac();
+    evaluatePick(cellIdx, G.runId);
+  }
+
+  // ---------- 判斷蓋章結果（玩家與電腦共用） ----------
+  async function evaluatePick(cellIdx, myRun) {
+    if (myRun !== G.runId || G.phase !== "play") return;
+    const cell = G.board[cellIdx];
+    const p = G.players[G.turn];
+    const q = G.currentQ;
+    const tileEl = $(`#tile-${cellIdx}`);
+    if (!cell || cell.owner !== null || !q) return;
+
+    if (cell.num === q.ans) {
+      // 答對！蓋上專屬印章
+      G.busy = true;
+      setBoardLocked(true);
+      $("#cpu-think").classList.add("hidden");
+      $("#action-row").classList.add("hidden");
+      $("#chances-pill").classList.add("hidden");
+      closeHint();
+
+      cell.owner = p.idx;
+      p.score++;
+      sfx.stamp();
+
+      const eqQ = $("#eq-q");
+      eqQ.textContent = String(q.ans);
+      eqQ.classList.add("solved");
+
+      if (tileEl) {
+        tileEl.classList.remove("wrong-shake", "reveal-ans");
+        tileEl.classList.add("owned", `owner-${p.idx}`);
+        tileEl.setAttribute("aria-label", `數字 ${cell.num}，已由 ${p.name} 佔領`);
+        tileEl.innerHTML = `<span class="tile-num">${cell.num}</span><span class="stamp-mark">${stampSVG(p.idx, p.isCpu)}</span>`;
+      }
+      updateScoreboard();
+
+      // 檢查是否 4 格連線獲勝
+      const winningLines = getPlayerWinningLines(p.idx);
+      if (winningLines.length) {
+        G.phase = "done";
+        sfx.lineWin();
+        const winSet = new Set(winningLines.flat());
+        winSet.forEach((idx) => {
+          const el = $(`#tile-${idx}`);
+          if (el) el.classList.add("win-cell");
+        });
+        setMsg(`🎉 賓果！<b>${p.name}</b> 成功連成 4 格一條線獲勝！`, "good");
+        spawnConfetti(34);
+        await sleep(1450);
+        if (myRun !== G.runId) return;
+        showResult({ type: "line", winners: [p] });
+        return;
+      }
+
+      // 檢查是否棋盤已全滿
+      if (G.board.every((c) => c.owner !== null)) {
+        setMsg(`所有格子都被佔領完畢，來看看誰佔領最多格！`, "good");
+        await sleep(950);
+        if (myRun !== G.runId) return;
+        finishByCount();
+        return;
+      }
+
+      setMsg(
+        p.isCpu
+          ? `電腦算對了！${q.a} × ${q.b} = <b>${q.ans}</b>，蓋上印章！`
+          : `太棒了！${q.a} × ${q.b} = <b>${q.ans}</b>，${p.name} 成功佔領一格！`,
+        "good"
+      );
+      await sleep(900);
+      if (myRun !== G.runId) return;
+      G.turn = (G.turn + 1) % G.players.length;
+      startTurn();
+      return;
+    }
+
+    // 點錯格子
+    G.attemptsLeft--;
+    if (tileEl) {
+      tileEl.classList.remove("wrong-shake");
+      void tileEl.offsetWidth;
+      tileEl.classList.add("wrong-shake");
+    }
+
+    if (G.attemptsLeft === 1) {
+      sfx.softWrong();
+      const cp = $("#chances-pill");
+      cp.className = "chances-pill warn";
+      cp.textContent = "❤️ 還剩 1 次機會";
+
+      if (p.isCpu) {
+        setMsg(`電腦選了 <b>${cell.num}</b>，算錯囉！還剩 <b>1 次機會</b>，再想一想……`, "warn");
+      } else {
+        setMsg(`差一點點！這格是 <b>${cell.num}</b>，還剩 <b>1 次機會</b>，可以按「💡 小幫手提示」看圖解喔！`, "warn");
+        const hb = $("#btn-hint");
+        hb.classList.remove("nudge"); void hb.offsetWidth; hb.classList.add("nudge");
+      }
+      return;
+    }
+
+    // 第 2 次仍答錯：公佈正確答案並高亮正確空格，換下一位
+    G.busy = true;
+    setBoardLocked(true);
+    $("#cpu-think").classList.add("hidden");
+    $("#action-row").classList.add("hidden");
+    $("#chances-pill").classList.add("hidden");
+    sfx.miss();
+
+    const eqQ = $("#eq-q");
+    eqQ.textContent = String(q.ans);
+    eqQ.classList.add("solved");
+
+    // 亮起場上正確答案的空格讓學生對照記憶
+    G.board.forEach((c) => {
+      if (c.owner === null && c.num === q.ans) {
+        const el = $(`#tile-${c.idx}`);
+        if (el) el.classList.add("reveal-ans");
+      }
+    });
+
+    setMsg(
+      p.isCpu
+        ? `電腦又選錯了（${cell.num}）！正確答案是 <b>${q.ans}</b>，換你進攻！`
+        : `正確答案是 <b>${q.a} × ${q.b} = ${q.ans}</b>（已用金色標示），沒關係，換下一位！`,
+      "warn"
+    );
+
+    await sleep(1750);
+    if (myRun !== G.runId) return;
+    G.turn = (G.turn + 1) % G.players.length;
+    startTurn();
+  }
+
+  function getPlayerWinningLines(playerIdx) {
+    return G.winLines.filter((line) => line.every((idx) => G.board[idx].owner === playerIdx));
+  }
+
+  function finishByCount() {
+    G.phase = "done";
+    const maxScore = Math.max(...G.players.map((p) => p.score));
+    const winners = G.players.filter((p) => p.score === maxScore);
+    sfx.lineWin();
+    spawnConfetti(30);
+    showResult({ type: "count", winners, maxScore });
+  }
+
+  // ---------- 電腦策略與回合自動化（1 vs 電腦） ----------
+  function pickBestCpuCell(matchingCells, cpuIdx) {
+    const oppIdx = 1 - cpuIdx;
+    const center = (G.size - 1) / 2;
+    let best = matchingCells[0];
+    let bestScore = -1e9;
+
+    for (const cell of matchingCells) {
+      let score = 0;
+      for (const line of G.winLines) {
+        if (!line.includes(cell.idx)) continue;
+        let cpuCnt = 0, oppCnt = 0;
+        for (const id of line) {
+          if (id === cell.idx) continue;
+          const own = G.board[id].owner;
+          if (own === cpuIdx) cpuCnt++;
+          else if (own === oppIdx) oppCnt++;
+        }
+        // 直接連線致勝
+        if (cpuCnt === G.winLen - 1 && oppCnt === 0) score += 1000;
+        // 阻擋玩家差一格連線
+        else if (oppCnt === G.winLen - 1 && cpuCnt === 0) score += 280;
+        // 累積我方雙連／單連
+        else if (oppCnt === 0 && cpuCnt === 2) score += 45;
+        else if (oppCnt === 0 && cpuCnt === 1) score += 14;
+        // 順便阻擋玩家雙連
+        else if (cpuCnt === 0 && oppCnt === 2) score += 26;
+      }
+      // 偏好棋盤中央
+      const r = Math.floor(cell.idx / G.size);
+      const c = cell.idx % G.size;
+      const dist = Math.abs(r - center) + Math.abs(c - center);
+      score += Math.max(0, 6 - dist * 2) + Math.random() * 2;
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = cell;
+      }
+    }
+    return best;
+  }
+
+  function pickCpuWrongCell(ans, excludeIdx = -1) {
+    const wrongEmpty = G.board.filter((c) => c.owner === null && c.num !== ans && c.idx !== excludeIdx);
+    if (!wrongEmpty.length) return null;
+    // 優先挑數字接近正確答案的空格，看起來更像真實思考
+    wrongEmpty.sort((a, b) => Math.abs(a.num - ans) - Math.abs(b.num - ans));
+    const pool = wrongEmpty.slice(0, Math.min(4, wrongEmpty.length));
+    return pool[rand(0, pool.length - 1)];
+  }
+
+  async function runCpuTurn(myRun) {
+    sfx.think();
+    await sleep(1050);
+    if (myRun !== G.runId || G.phase !== "play" || !isCpuTurn()) return;
+
+    const q = G.currentQ;
+    const cpuIdx = G.turn;
+    const matching = G.board.filter((c) => c.owner === null && c.num === q.ans);
+
+    // 親民正確率：首猜 68%，錯後二次修正 35% → 總體回合答對率約 79%（介於 75%–80%）
+    const hit1 = Math.random() < 0.68;
+    if (hit1 && matching.length) {
+      const targetCell = pickBestCpuCell(matching, cpuIdx);
+      await evaluatePick(targetCell.idx, myRun);
+      return;
+    }
+
+    const wrong1 = pickCpuWrongCell(q.ans);
+    if (!wrong1) {
+      // 若場上只剩正確答案的空格，就直接選對
+      if (matching.length) await evaluatePick(pickBestCpuCell(matching, cpuIdx).idx, myRun);
+      return;
+    }
+
+    await evaluatePick(wrong1.idx, myRun);
+    if (myRun !== G.runId || G.phase !== "play" || !isCpuTurn() || G.attemptsLeft !== 1) return;
+
+    sfx.think();
+    await sleep(980);
+    if (myRun !== G.runId || G.phase !== "play" || !isCpuTurn()) return;
+
+    const hit2 = Math.random() < 0.35;
+    if (hit2 && matching.length) {
+      const targetCell = pickBestCpuCell(matching, cpuIdx);
+      await evaluatePick(targetCell.idx, myRun);
+    } else {
+      const wrong2 = pickCpuWrongCell(q.ans, wrong1.idx) || wrong1;
+      await evaluatePick(wrong2.idx, myRun);
+    }
+  }
+
+  // ---------- 初學者小幫手提示（嚴格：每份數量 a × 份數 b） ----------
+  function closeHint() {
+    G.hintOpen = false;
+    G.hintRunId++;
+    $("#hint-box").classList.add("hidden");
+  }
+
+  async function showHint() {
+    if (!G.currentQ || G.phase !== "play" || G.busy || isCpuTurn()) return;
+    ac(); sfx.click();
+    G.hintOpen = true;
+    G.hintRunId++;
+    const myHint = G.hintRunId;
+    const { a, b } = G.currentQ;
+
+    $("#hint-box").classList.remove("hidden");
+    $("#hint-rule-txt").textContent = `每組有 ${a} 顆，共有 ${b} 組（${a} × ${b}）`;
+
+    // 圓點排法：讓小二學生一眼看清每組幾顆（10 顆排 5×2，6-9 顆排兩排，1-5 顆排一排）
+    const cols = a <= 5 ? a : Math.ceil(a / 2);
+    const groupsEl = $("#hint-groups");
+    groupsEl.innerHTML = "";
+    for (let g = 1; g <= b; g++) {
+      const card = document.createElement("div");
+      card.className = "dot-group";
+      card.id = `hgrp-${g}`;
+      let dots = "";
+      for (let d = 0; d < a; d++) dots += `<span class="dot-item"></span>`;
+      card.innerHTML = `<div class="dots-wrap" style="grid-template-columns:repeat(${cols}, 10px)">${dots}</div><span class="dot-group-tag">第 ${g} 組</span>`;
+      groupsEl.appendChild(card);
+    }
+
+    // 連加算式
+    $("#hint-add").textContent = b === 1
+      ? `只有 1 組，共 ${a} 顆`
+      : Array.from({ length: b }, () => a).join(" + ");
+
+    // 跳數泡泡（a → 2a → ... → a*b）
+    const skipEl = $("#skip-row");
+    skipEl.innerHTML = "";
+    for (let g = 1; g <= b; g++) {
+      if (g > 1) {
+        const arr = document.createElement("span");
+        arr.className = "skip-arr";
+        arr.textContent = "→";
+        skipEl.appendChild(arr);
+      }
+      const bub = document.createElement("span");
+      bub.className = "skip-bubble" + (g === b ? " final" : "");
+      bub.id = `hbub-${g}`;
+      bub.textContent = String(a * g);
+      skipEl.appendChild(bub);
+    }
+
+    // 逐組亮燈動畫
+    for (let g = 1; g <= b; g++) {
+      if (myHint !== G.hintRunId || !G.hintOpen) return;
+      const grp = $(`#hgrp-${g}`);
+      const bub = $(`#hbub-${g}`);
+      if (grp) grp.classList.add("lit");
+      if (bub) bub.classList.add("lit");
+      sfx.skip(g - 1);
+      await sleep(340);
+    }
+  }
+
+  // ---------- 結算畫面 ----------
+  function showResult({ type, winners, maxScore }) {
+    const isTie = winners.length > 1;
+    const emblem = $("#winner-emblem");
+
+    if (isTie) {
+      emblem.innerHTML = `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M12 44 L18 20 L32 30 L46 20 L52 44 Z" fill="#F0B435" stroke="#A66D0D" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="12" y="45" width="40" height="7" rx="3.5" fill="#C48312"/>
+      </svg>`;
+      $("#res-title").textContent = "精彩平手！";
+      $("#res-sub").textContent = `${winners.map((w) => w.name).join("、")} 同樣佔領了 ${maxScore} 格，難分高下！`;
+    } else {
+      const w = winners[0];
+      emblem.innerHTML = stampSVG(w.idx, w.isCpu);
+      if (type === "line") {
+        $("#res-title").textContent = `${w.name} 連線獲勝！`;
+        $("#res-sub").textContent = `恭喜 ${w.name} 率先連成 4 格一條線，共佔領 ${w.score} 格！`;
+      } else {
+        $("#res-title").textContent = `${w.name} 佔領王獲勝！`;
+        $("#res-sub").textContent = `棋盤全滿！${w.name} 以 ${w.score} 格拿下最多領地！`;
+      }
+    }
+
+    const winIds = new Set(winners.map((w) => w.idx));
+    const sorted = G.players.slice().sort((a, b) => b.score - a.score);
+    $("#res-grid").innerHTML = sorted.map((p) => `
+      <div class="res-item ${winIds.has(p.idx) ? "win" : ""}">
+        ${stampSVG(p.idx, p.isCpu)}
+        <div>
+          <strong>${winIds.has(p.idx) ? "👑 " : ""}${p.name}</strong>
+          <span>共佔領 ${p.score} 格</span>
+        </div>
+      </div>`).join("");
+
+    showScreen("screen-result");
+  }
+
+  function spawnConfetti(count) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#E2584B", "#3A8FD6", "#3E9E5D", "#E78F22", "#F0B435"];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("div");
+      el.className = "conf";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.background = colors[i % colors.length];
+      el.style.borderRadius = i % 2 === 0 ? "50%" : "3px";
+      el.style.animationDuration = (1.8 + Math.random() * 1.8) + "s";
+      el.style.animationDelay = (Math.random() * 0.5) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+  }
+
+  // ---------- 認識乘法小教室（互動圖解 ＋ 5 題熱身練習） ----------
+  function renderPlatesHTML(a, b, idPrefix = "", compact = false) {
+    const cols = a <= 5 ? a : Math.ceil(a / 2);
+    const dotSize = compact ? 8 : 12;
+    const gap = compact ? 3 : 4;
+    let html = "";
+    for (let g = 1; g <= b; g++) {
+      let dots = "";
+      for (let d = 0; d < a; d++) {
+        dots += `<span class="c-dot" style="width:${dotSize}px;height:${dotSize}px"></span>`;
+      }
+      const idAttr = idPrefix ? ` id="${idPrefix}-${g}"` : "";
+      const minW = compact ? 44 : 72;
+      const pad = compact ? "6px 7px 5px" : "10px 12px 8px";
+      html += `<div class="c-plate"${idAttr} style="min-width:${minW}px;padding:${pad}">
+        <div class="c-dots" style="grid-template-columns:repeat(${cols}, ${dotSize}px);gap:${gap}px">${dots}</div>
+        <span class="c-plate-tag">${compact ? `${g}` : `第 ${g} 盤`}</span>
+      </div>`;
+    }
+    return html;
+  }
+
+  function renderSkipHTML(a, b, idPrefix = "") {
+    let html = "";
+    for (let g = 1; g <= b; g++) {
+      if (g > 1) html += `<span class="skip-arr">→</span>`;
+      const idAttr = idPrefix ? ` id="${idPrefix}-${g}"` : "";
+      html += `<span class="skip-bubble${g === b ? " final" : ""}"${idAttr}>${a * g}</span>`;
+    }
+    return html;
+  }
+
+  function openLearn(tab = "concept") {
+    L.tab = tab;
+    switchLearnTab(tab, false);
+    showScreen("screen-learn");
+  }
+
+  function switchLearnTab(tab, playSfx = true) {
+    if (playSfx) { ac(); sfx.click(); }
+    L.tab = tab;
+    L.animId++;
+    $("#tab-concept").setAttribute("aria-selected", String(tab === "concept"));
+    $("#tab-practice").setAttribute("aria-selected", String(tab === "practice"));
+    $("#pane-concept").classList.toggle("hidden", tab !== "concept");
+    $("#pane-practice").classList.toggle("hidden", tab !== "practice");
+
+    if (tab === "concept") {
+      renderConcept();
+    } else {
+      startWarmupQuiz();
+    }
+  }
+
+  function renderConcept() {
+    L.animId++;
+    const a = L.a, b = L.b, total = a * b;
+    $("#val-a").textContent = a;
+    $("#val-b").textContent = b;
+    $("#btn-a-minus").disabled = a <= 2;
+    $("#btn-a-plus").disabled = a >= 10;
+    $("#btn-b-minus").disabled = b <= 1;
+    $("#btn-b-plus").disabled = b >= 9;
+
+    $("#concept-groups").innerHTML = renderPlatesHTML(a, b, "cplate", false);
+    $("#concept-desc").textContent = `每盤有 ${a} 顆，共有 ${b} 盤 → 連加表示`;
+    $("#concept-add").textContent = b === 1
+      ? `只有 1 盤，共 ${a} 顆`
+      : `${Array.from({ length: b }, () => a).join(" + ")} = ${total}`;
+    $("#concept-mult").innerHTML = `<span style="color:var(--p1-dark)">${a}</span> × <span style="color:var(--p2-dark)">${b}</span> = <span style="color:var(--p3-dark)">${total}</span>`;
+    $("#concept-skip").innerHTML = renderSkipHTML(a, b, "cskip");
+
+    // 易錯順序辨析卡片
+    const cmpGrid = $("#compare-grid");
+    if (a === b) {
+      $("#compare-head").textContent = `🔍 現在每盤 ${a} 顆、共 ${b} 盤，兩個數字剛好一樣！調一調數字就能比較順序喔！`;
+      cmpGrid.innerHTML = `
+        <div class="compare-side" style="grid-column:1 / -1">
+          <strong>${a} × ${b} = ${total}</strong>
+          <small>每盤 ${a} 顆，共有 ${b} 盤</small>
+          <div class="concept-groups">${renderPlatesHTML(a, b, "", true)}</div>
+        </div>`;
+    } else {
+      $("#compare-head").textContent = `🔍 小小辨析：${a} × ${b} 和 ${b} × ${a} 的意思有什麼不同？`;
+      cmpGrid.innerHTML = `
+        <div class="compare-side">
+          <strong>${a} × ${b} = ${total}</strong>
+          <small>每盤有 <span style="color:var(--p1-dark)">${a} 顆</span>，共有 <span style="color:var(--p2-dark)">${b} 盤</span></small>
+          <div class="concept-groups">${renderPlatesHTML(a, b, "", true)}</div>
+        </div>
+        <div class="compare-side">
+          <strong>${b} × ${a} = ${total}</strong>
+          <small>每盤有 <span style="color:var(--p1-dark)">${b} 顆</span>，共有 <span style="color:var(--p2-dark)">${a} 盤</span></small>
+          <div class="concept-groups">${renderPlatesHTML(b, a, "", true)}</div>
+        </div>`;
+    }
+  }
+
+  async function playConceptSkip() {
+    ac();
+    L.animId++;
+    const myAnim = L.animId;
+    const b = L.b;
+    $$("#concept-groups .c-plate, #concept-skip .skip-bubble").forEach((el) => el.classList.remove("lit"));
+    for (let g = 1; g <= b; g++) {
+      if (myAnim !== L.animId) return;
+      const plate = $(`#cplate-${g}`);
+      const bub = $(`#cskip-${g}`);
+      if (plate) plate.classList.add("lit");
+      if (bub) bub.classList.add("lit");
+      sfx.skip(g - 1);
+      await sleep(360);
+    }
+  }
+
+  // ---------- 熱身小練習（可自選 1–10 題） ----------
+  function buildWarmupQuiz(n = L.quizCount) {
+    const count = Math.max(1, Math.min(10, n));
+    const tables = TABLE_RANGES[G.range].tables;
+    const used = new Set();
+    const pickPair = (minB, maxB, avoidEqual) => {
+      for (let t = 0; t < 40; t++) {
+        const a = tables[rand(0, tables.length - 1)];
+        const b = rand(minB, maxB);
+        if (avoidEqual && a === b) continue;
+        const key = `${a}x${b}`;
+        if (!used.has(key)) {
+          used.add(key);
+          return { a, b, ans: a * b };
+        }
+      }
+      const a = tables[rand(0, tables.length - 1)];
+      const b = rand(minB, maxB);
+      return { a, b, ans: a * b };
+    };
+
+    const eqCount = count === 1 ? 1 : Math.max(1, Math.round(count * 0.4));
+    const mentalCount = count <= 2 ? 0 : Math.max(1, Math.round(count * 0.25));
+    const visCount = Math.max(0, count - eqCount - mentalCount);
+
+    const list = [];
+    for (let i = 0; i < eqCount; i++) list.push({ type: "eq", ...pickPair(2, Math.min(7, 5 + i), true) });
+    for (let i = 0; i < visCount; i++) list.push({ type: "visualSum", ...pickPair(2, Math.min(8, 6 + i), false) });
+    for (let i = 0; i < mentalCount; i++) list.push({ type: "mental", ...pickPair(2, 9, false) });
+    return list;
+  }
+
+  function renderQuizCountCtrl() {
+    $("#val-qcount").textContent = `${L.quizCount} 題`;
+    $("#btn-qc-minus").disabled = L.quizCount <= 1;
+    $("#btn-qc-plus").disabled = L.quizCount >= 10;
+    $("#btn-quiz-retry").textContent = `↻ 再練習 ${L.quizCount} 題`;
+  }
+
+  function startWarmupQuiz() {
+    L.animId++;
+    L.quizIdx = 0;
+    L.quizLocked = false;
+    L.quizList = buildWarmupQuiz(L.quizCount);
+    renderQuizCountCtrl();
+    $$("[data-qrange]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.qrange === G.range)));
+    $("#quiz-stage").classList.remove("hidden");
+    $("#quiz-done-box").classList.add("hidden");
+    renderWarmupQuestion();
+  }
+
+  function renderWarmupProgress() {
+    const total = L.quizList.length;
+    const cur = Math.min(L.quizIdx + 1, total);
+    $("#quiz-prog-txt").textContent = L.quizIdx >= total ? `完成 ${total} / ${total} 題` : `第 ${cur} / ${total} 題`;
+    $("#quiz-dots").innerHTML = L.quizList.map((_, i) => {
+      const cls = i < L.quizIdx ? "done" : i === L.quizIdx ? "now" : "";
+      return `<span class="q-dot ${cls}"></span>`;
+    }).join("");
+  }
+
+  function makeEqChoices(a, b) {
+    const opts = [{ text: `${a} × ${b}`, right: true, reason: "ok" }];
+    const seen = new Set([`${a} × ${b}`]);
+    const addOpt = (text, reason) => {
+      if (!seen.has(text)) { seen.add(text); opts.push({ text, right: false, reason }); }
+    };
+    if (a !== b) addOpt(`${b} × ${a}`, "swap");
+    addOpt(`${a} + ${b}`, "add");
+    if (b < 9) addOpt(`${a} × ${b + 1}`, "near");
+    if (b > 1) addOpt(`${a} × ${b - 1}`, "near");
+    addOpt(`${a + 1} × ${b}`, "near");
+    return shuffle(opts.slice(0, 4));
+  }
+
+  function makeNumChoices(a, b, ans) {
+    const vals = [ans];
+    const push = (v) => { if (Number.isInteger(v) && v >= 1 && !vals.includes(v)) vals.push(v); };
+    const cands = shuffle([a * (b + 1), a * Math.max(1, b - 1), a + b, ans + 2, ans - 2, ans + 1, ans - 1, ans + a, ans - a]);
+    cands.forEach((v) => { if (vals.length < 4) push(v); });
+    let pad = 3;
+    while (vals.length < 4) { push(ans + pad); pad++; }
+    return shuffle(vals).map((v) => ({ text: String(v), val: v, right: v === ans }));
+  }
+
+  function setQuizMsg(html, mood = "") {
+    const m = $("#quiz-msg");
+    m.className = "msg-bar" + (mood ? " " + mood : "");
+    m.innerHTML = html;
+  }
+
+  function renderWarmupQuestion() {
+    L.animId++;
+    L.quizLocked = false;
+    renderWarmupProgress();
+
+    const q = L.quizList[L.quizIdx];
+    const num = L.quizIdx + 1;
+    L.eqStep = q.type === "eq" ? "eq" : "ans";
+    const vis = $("#quiz-visual");
+    const bigEq = $("#quiz-big-eq");
+    const hintBox = $("#quiz-hint-box");
+    const hintBtn = $("#btn-quiz-hint");
+
+    hintBox.classList.add("hidden");
+
+    if (q.type === "eq") {
+      $("#quiz-badge").textContent = `第 ${num} 題・步驟 1：看圖選乘法算式`;
+      $("#quiz-q-title").textContent = "這幅圖可以用哪一道乘法算式表示？";
+      vis.innerHTML = renderPlatesHTML(q.a, q.b, "qplate", false);
+      vis.classList.remove("hidden");
+      bigEq.classList.add("hidden");
+      hintBtn.classList.add("hidden");
+      setQuizMsg("數一數「每盤有幾顆」，再數「共有幾盤」，記住：每份數量 × 份數！");
+
+      const choices = makeEqChoices(q.a, q.b);
+      renderQuizButtons(choices);
+    } else if (q.type === "visualSum") {
+      $("#quiz-badge").textContent = `第 ${num} 題・看圖算總數`;
+      $("#quiz-q-title").textContent = `每盤有 ${q.a} 顆，共有 ${q.b} 盤，總共有幾顆？`;
+      vis.innerHTML = renderPlatesHTML(q.a, q.b, "qplate", false);
+      vis.classList.remove("hidden");
+      bigEq.textContent = `${q.a} × ${q.b} = ?`;
+      bigEq.classList.remove("hidden");
+      hintBtn.textContent = "💡 看連加與跳數提示";
+      hintBtn.classList.remove("hidden");
+      setQuizMsg(`可以看著圖一盤一盤跳數，選出 ${q.a} × ${q.b} 的正確答案！`);
+
+      renderQuizButtons(makeNumChoices(q.a, q.b, q.ans));
+    } else {
+      $("#quiz-badge").textContent = `第 ${num} 題・心算小試身手`;
+      $("#quiz-q-title").textContent = "算一算這道乘法題的答案是多少？";
+      vis.innerHTML = "";
+      vis.classList.add("hidden");
+      bigEq.textContent = `${q.a} × ${q.b} = ?`;
+      bigEq.classList.remove("hidden");
+      hintBtn.textContent = "💡 顯示分組圖解提示";
+      hintBtn.classList.remove("hidden");
+      setQuizMsg(`想想看：每盤 ${q.a} 顆、共有 ${q.b} 盤，總共有幾顆？`);
+
+      renderQuizButtons(makeNumChoices(q.a, q.b, q.ans));
+    }
+  }
+
+  function renderQuizButtons(choices) {
+    const wrap = $("#quiz-choices");
+    wrap.innerHTML = "";
+    choices.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "qbtn";
+      btn.textContent = opt.text;
+      btn.addEventListener("click", () => onWarmupAnswer(opt, btn));
+      wrap.appendChild(btn);
+    });
+  }
+
+  async function onWarmupAnswer(opt, btn) {
+    if (L.quizLocked) return;
+    ac();
+    const q = L.quizList[L.quizIdx];
+    const num = L.quizIdx + 1;
+
+    if (opt.right) {
+      L.quizLocked = true;
+      btn.classList.add("right");
+      sfx.stamp();
+
+      // 步驟 1（選對乘法算式）→ 接著進入步驟 2（選出總數答案）
+      if (q.type === "eq" && L.eqStep === "eq") {
+        setQuizMsg(`🎉 算式答對了！每盤有 ${q.a} 顆、共有 ${q.b} 盤 → <b>${q.a} × ${q.b}</b>，現在再選出答案吧！`, "good");
+        const myAnim = ++L.animId;
+        await sleep(780);
+        if (myAnim !== L.animId) return;
+
+        L.eqStep = "ans";
+        L.quizLocked = false;
+        $("#quiz-badge").textContent = `第 ${num} 題・步驟 2：選出正確答案`;
+        $("#quiz-q-title").textContent = `算一算，${q.a} × ${q.b} 總共有幾顆？`;
+        const bigEq = $("#quiz-big-eq");
+        bigEq.textContent = `${q.a} × ${q.b} = ?`;
+        bigEq.classList.remove("hidden");
+        const hintBtn = $("#btn-quiz-hint");
+        hintBtn.textContent = "💡 看連加與跳數提示";
+        hintBtn.classList.remove("hidden");
+        renderQuizButtons(makeNumChoices(q.a, q.b, q.ans));
+        setQuizMsg(`看著上面的圖一盤一盤數，選出 <b>${q.a} × ${q.b}</b> 的正確答案！`);
+        return;
+      }
+
+      $("#quiz-big-eq").textContent = `${q.a} × ${q.b} = ${q.ans}`;
+      setQuizMsg(`🎉 太棒了！<b>${q.a} × ${q.b} = ${q.ans}</b>！`, "good");
+      const myAnim = ++L.animId;
+      await sleep(1050);
+      if (myAnim !== L.animId) return;
+      L.quizIdx++;
+      if (L.quizIdx >= L.quizList.length) {
+        showWarmupDone();
+      } else {
+        renderWarmupQuestion();
+      }
+      return;
+    }
+
+    // 答錯：不扣分，溫和引導後可重選
+    sfx.softWrong();
+    btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+
+    if (q.type === "eq" && L.eqStep === "eq") {
+      if (opt.reason === "swap") {
+        setQuizMsg(`留意順序喔！每盤有 <b>${q.a} 顆</b>、共有 <b>${q.b} 盤</b>，要寫成「每份數量 × 份數」，再選一次！`, "warn");
+      } else if (opt.reason === "add") {
+        setQuizMsg(`這是加法不是乘法喔！共有 ${q.b} 盤、每盤都是 ${q.a} 顆，要用「×」來表示！`, "warn");
+      } else {
+        setQuizMsg(`差一點點！數一數每盤有 <b>${q.a} 顆</b>、共有 <b>${q.b} 盤</b>，再試一次喔！`, "warn");
+      }
+    } else {
+      setQuizMsg(`差一點點！一起看看下方的圖解與跳數提示，再選出正確答案吧！`, "warn");
+      showWarmupHint();
+    }
+  }
+
+  async function showWarmupHint() {
+    const q = L.quizList[L.quizIdx];
+    if (!q || (q.type === "eq" && L.eqStep === "eq")) return;
+    ac();
+    L.animId++;
+    const myAnim = L.animId;
+
+    const box = $("#quiz-hint-box");
+    box.classList.remove("hidden");
+    $("#quiz-hint-rule").textContent = `每盤有 ${q.a} 顆，共有 ${q.b} 盤（${q.a} × ${q.b}）`;
+
+    const hVis = $("#quiz-hint-visual");
+    if (q.type === "mental") {
+      hVis.innerHTML = renderPlatesHTML(q.a, q.b, "qhplate", false);
+      hVis.classList.remove("hidden");
+    } else {
+      hVis.classList.add("hidden");
+    }
+
+    $("#quiz-hint-add").textContent = q.b === 1
+      ? `只有 1 盤，共 ${q.a} 顆`
+      : Array.from({ length: q.b }, () => q.a).join(" + ");
+    $("#quiz-hint-skip").innerHTML = renderSkipHTML(q.a, q.b, "qhskip");
+
+    const platePrefix = q.type === "mental" ? "qhplate" : "qplate";
+    $$("#quiz-visual .c-plate, #quiz-hint-visual .c-plate").forEach((el) => el.classList.remove("lit"));
+
+    for (let g = 1; g <= q.b; g++) {
+      if (myAnim !== L.animId) return;
+      const pl = $(`#${platePrefix}-${g}`);
+      const bub = $(`#qhskip-${g}`);
+      if (pl) pl.classList.add("lit");
+      if (bub) bub.classList.add("lit");
+      sfx.skip(g - 1);
+      await sleep(320);
+    }
+  }
+
+  function showWarmupDone() {
+    renderWarmupProgress();
+    $("#quiz-stage").classList.add("hidden");
+    $("#quiz-done-box").classList.remove("hidden");
+    $("#quiz-done-sub").textContent = `你已完成「${TABLE_RANGES[G.range].label}」${L.quizCount} 題熱身練習，快去挑戰乘法賓果佔領戰吧！`;
+    sfx.lineWin();
+    spawnConfetti(24);
+  }
+
+  // ---------- 按鈕事件 ----------
+  $("#btn-open-learn").addEventListener("click", () => { ac(); sfx.click(); openLearn("concept"); });
+  $("#tab-concept").addEventListener("click", () => switchLearnTab("concept", true));
+  $("#tab-practice").addEventListener("click", () => switchLearnTab("practice", true));
+  $("#btn-a-minus").addEventListener("click", () => { if (L.a > 2) { ac(); sfx.click(); L.a--; renderConcept(); } });
+  $("#btn-a-plus").addEventListener("click", () => { if (L.a < 10) { ac(); sfx.click(); L.a++; renderConcept(); } });
+  $("#btn-b-minus").addEventListener("click", () => { if (L.b > 1) { ac(); sfx.click(); L.b--; renderConcept(); } });
+  $("#btn-b-plus").addEventListener("click", () => { if (L.b < 9) { ac(); sfx.click(); L.b++; renderConcept(); } });
+  $("#btn-concept-skip").addEventListener("click", playConceptSkip);
+  $("#btn-go-practice").addEventListener("click", () => switchLearnTab("practice", true));
+  $$("[data-qrange]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.range = b.dataset.qrange; renderSetup(); startWarmupQuiz();
+  }));
+  $("#btn-qc-minus").addEventListener("click", () => {
+    if (L.quizCount > 1) { ac(); sfx.click(); L.quizCount--; startWarmupQuiz(); }
+  });
+  $("#btn-qc-plus").addEventListener("click", () => {
+    if (L.quizCount < 10) { ac(); sfx.click(); L.quizCount++; startWarmupQuiz(); }
+  });
+  $("#btn-quiz-hint").addEventListener("click", showWarmupHint);
+  $("#btn-quiz-retry").addEventListener("click", () => { ac(); sfx.click(); startWarmupQuiz(); });
+  $("#btn-learn-start-game").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-learn-to-home").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-home"); });
+
+  $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-hint").addEventListener("click", showHint);
+  $("#btn-replay-hint").addEventListener("click", showHint);
+  $("#btn-back-setup").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-home"); });
+  $("#btn-rematch").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-to-home").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-home"); });
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>
