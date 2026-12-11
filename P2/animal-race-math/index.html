@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>森林賽跑大冒險 — 小二數學小遊戲</title>
-<meta name="description" content="小二雙人同裝置動物直路賽跑數學遊戲：0 → 100 擲骰加法競賽，支援單骰與雙骰炸彈模式、數字鍵盤與四選一作答。" />
+<meta name="description" content="小二森林動物直路賽跑數學遊戲：支援單人對戰電腦與雙人對戰，0 → 100 擲骰加法競賽、單骰與雙骰炸彈模式、數字鍵盤與四選一作答。" />
 <link rel="manifest" href="../../manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -213,6 +213,26 @@
   .choice-card[aria-pressed="true"] .choice-ico { background: #fff; border-color: var(--olive); }
   .choice-card strong { display: block; font-size: 1.08rem; color: var(--ink); }
   .choice-card small { display: block; font-size: .86rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+
+  .cpu-skill-wrap {
+    margin-top: 10px; padding: 12px 14px; border-radius: 18px;
+    background: var(--p2-soft); border: 2.5px dashed var(--p2-border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cpu-skill-label { font-weight: 900; font-size: .92rem; color: var(--p2-dark); }
+  .cpu-skill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .cpu-skill-grid { grid-template-columns: 1fr; } }
+  .skill-btn {
+    padding: 9px 10px; border-radius: 14px; text-align: left;
+    background: #fff; border: 2.5px solid var(--p2-border); box-shadow: 0 3px 0 var(--p2-border);
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .skill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--p2-border); }
+  .skill-btn[aria-pressed="true"] {
+    background: #E2F1FC; border-color: var(--p2); box-shadow: 0 3px 0 var(--p2);
+  }
+  .skill-btn strong { display: block; font-size: .96rem; color: var(--ink); }
+  .skill-btn small { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
 
   .start-wrap { display: flex; justify-content: center; margin-top: 4px; }
   .big-btn {
@@ -774,14 +794,55 @@
       </svg>
       <span class="tag">小二・100 以內加法競賽</span>
       <h1 id="game-title">森林賽跑大冒險</h1>
-      <p>兩位小選手輪流擲骰子、算加法，從 0 號直路衝向 100 號終點！</p>
+      <p>可選雙人對戰，或單人挑戰電腦！輪流擲骰子、算加法，從 0 號直路衝向 100 號終點！</p>
     </div>
 
     <div class="card setup-card">
-      <!-- 1. 選擇角色 -->
+      <!-- 1. 選擇對戰模式 -->
       <div>
         <div class="sec-head">
           <span class="sec-num">1</span>
+          <span>選擇對戰模式</span>
+        </div>
+        <div class="opt-grid" role="group" aria-label="對戰模式">
+          <button class="choice-card" type="button" data-playmode="pvp" aria-pressed="true">
+            <span class="choice-ico">👥</span>
+            <span>
+              <strong>雙人對戰</strong>
+              <small>兩位同學輪流擲骰子答題，一起比拼！</small>
+            </span>
+          </button>
+          <button class="choice-card" type="button" data-playmode="cpu" aria-pressed="false">
+            <span class="choice-ico">🤖</span>
+            <span>
+              <strong>單人對戰</strong>
+              <small>一位同學也能玩，跟可愛動物電腦選手競賽！</small>
+            </span>
+          </button>
+        </div>
+        <div class="cpu-skill-wrap hidden" id="cpu-skill-wrap">
+          <div class="cpu-skill-label">選擇電腦對手強度</div>
+          <div class="cpu-skill-grid" role="group" aria-label="電腦對手強度">
+            <button class="skill-btn" type="button" data-cpuskill="easy" aria-pressed="false">
+              <strong>🌱 輕鬆電腦</strong>
+              <small>偶爾會算錯，新手最友善</small>
+            </button>
+            <button class="skill-btn" type="button" data-cpuskill="normal" aria-pressed="true">
+              <strong>🦊 聰明電腦</strong>
+              <small>有來有往，刺激好玩</small>
+            </button>
+            <button class="skill-btn" type="button" data-cpuskill="hard" aria-pressed="false">
+              <strong>⚡ 高手電腦</strong>
+              <small>幾乎不會出錯，快來挑戰！</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 選擇角色 -->
+      <div>
+        <div class="sec-head">
+          <span class="sec-num">2</span>
           <span>選擇動物選手</span>
           <span class="sec-sub">（可以選同一隻動物，用紅／藍領結區分！）</span>
         </div>
@@ -801,11 +862,11 @@
             <div class="p-panel-top">
               <div class="p-preview" id="p2-preview"></div>
               <div>
-                <span class="p-badge"><i class="bow-dot"></i>玩家 2・藍色領結</span>
+                <span class="p-badge"><i class="bow-dot"></i><span id="p2-badge-txt">玩家 2・藍色領結</span></span>
                 <div class="p-chosen-name" id="p2-chosen-name">小熊</div>
               </div>
             </div>
-            <div class="animal-grid" id="p2-animals" role="radiogroup" aria-label="玩家 2 動物角色"></div>
+            <div class="animal-grid" id="p2-animals" role="radiogroup" aria-label="玩家 2 或電腦動物角色"></div>
           </div>
         </div>
         <div class="twin-note hidden" id="twin-note" style="margin-top:10px">
@@ -813,10 +874,10 @@
         </div>
       </div>
 
-      <!-- 2. 選擇程度 -->
+      <!-- 3. 選擇程度 -->
       <div>
         <div class="sec-head">
-          <span class="sec-num">2</span>
+          <span class="sec-num">3</span>
           <span>選擇程度</span>
         </div>
         <div class="opt-grid" role="group" aria-label="程度選擇">
@@ -837,10 +898,10 @@
         </div>
       </div>
 
-      <!-- 3. 選擇答題方式 -->
+      <!-- 4. 選擇答題方式 -->
       <div>
         <div class="sec-head">
-          <span class="sec-num">3</span>
+          <span class="sec-num">4</span>
           <span>選擇答題方式</span>
         </div>
         <div class="opt-grid" role="group" aria-label="答題方式">
@@ -1219,7 +1280,15 @@
   renderMute();
 
   // ---------- 遊戲狀態 ----------
+  const CPU_SKILLS = {
+    easy:   { name: "輕鬆電腦", firstAcc: 0.62, secondAcc: 0.45 },
+    normal: { name: "聰明電腦", firstAcc: 0.78, secondAcc: 0.55 },
+    hard:   { name: "高手電腦", firstAcc: 0.94, secondAcc: 0.75 }
+  };
+
   const G = {
+    playMode: "pvp",     // "pvp" | "cpu"
+    cpuSkill: "normal",  // "easy" | "normal" | "hard"
     level: 1,            // 1: 1 die (1-6) | 2: 2 dice bomb (BOMB,2-6)
     inputMode: "keypad", // "keypad" | "choices"
     players: [
@@ -1234,13 +1303,17 @@
     target: 0,
     attemptsLeft: 2,
     typed: "",
-    busy: false
+    busy: false,
+    runId: 0
   };
 
   const animalName = (id) => (ANIMALS.find((a) => a.id === id) || ANIMALS[0]).name;
+  const isCpuTurn = () => G.playMode === "cpu" && G.turn === 1;
+  const shortLabel = (i) => (i === 0 ? "1P" : (G.playMode === "cpu" ? "電腦" : "2P"));
 
   // ---------- 畫面切換 ----------
   function showScreen(id) {
+    if (id !== "screen-game") { G.runId++; G.busy = false; }
     $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
     $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game");
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
@@ -1248,6 +1321,10 @@
 
   // ---------- 首頁初始化 ----------
   function renderSetup() {
+    G.players[1].label = G.playMode === "cpu" ? "電腦" : "玩家 2";
+    $("#p2-badge-txt").textContent = G.playMode === "cpu" ? "電腦・藍色領結" : "玩家 2・藍色領結";
+    $("#cpu-skill-wrap").classList.toggle("hidden", G.playMode !== "cpu");
+
     [0, 1].forEach((idx) => {
       const p = G.players[idx];
       $(`#p${idx + 1}-preview`).innerHTML = animalSVG(p.animal, p.key);
@@ -1276,10 +1353,18 @@
     });
 
     $("#twin-note").classList.toggle("hidden", G.players[0].animal !== G.players[1].animal);
+    $$("[data-playmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.playmode === G.playMode)));
+    $$("[data-cpuskill]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cpuskill === G.cpuSkill)));
     $$("[data-level]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.level) === G.level)));
     $$("[data-input]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.input === G.inputMode)));
   }
 
+  $$("[data-playmode]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.playMode = b.dataset.playmode; renderSetup();
+  }));
+  $$("[data-cpuskill]").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click(); G.cpuSkill = b.dataset.cpuskill; renderSetup();
+  }));
   $$("[data-level]").forEach((b) => b.addEventListener("click", () => {
     ac(); sfx.click(); G.level = Number(b.dataset.level); renderSetup();
   }));
@@ -1343,7 +1428,8 @@
     [0, 1].forEach((i) => {
       const p = G.players[i];
       const pct = Math.min(100, p.pos);
-      $(`#chip-txt-p${i + 1}`).textContent = `${i + 1}P ${animalName(p.animal)}：${p.pos} 號`;
+      const tag = i === 1 && G.playMode === "cpu" ? "電腦" : `${i + 1}P`;
+      $(`#chip-txt-p${i + 1}`).textContent = `${tag} ${animalName(p.animal)}：${p.pos} 號`;
       $(`#chip-p${i + 1}`).classList.toggle("active", G.turn === i && G.phase !== "done");
       $(`#mini-fill-p${i + 1}`).style.width = `${pct}%`;
       $(`#mini-pin-p${i + 1}`).style.left = `${pct}%`;
@@ -1357,7 +1443,7 @@
     if (G.players[0].pos === 0 && G.players[1].pos === 0) lt.textContent = "起跑線・準備出發";
     else if (diff === 0) lt.textContent = `平手！都在 ${G.players[0].pos} 號`;
     else if (diff > 0) lt.textContent = `🔴 1P 領先 ${diff} 格`;
-    else lt.textContent = `🔵 2P 領先 ${-diff} 格`;
+    else lt.textContent = `🔵 ${shortLabel(1)} 領先 ${-diff} 格`;
   }
 
   // ---------- 內建 0–9 數字鍵盤 ----------
@@ -1372,7 +1458,7 @@
       b.textContent = k === "BACK" ? "⌫ 退格" : k === "OK" ? "✓ 確定" : k;
       b.addEventListener("click", () => {
         ac();
-        if (G.phase !== "answer" || G.busy) return;
+        if (G.phase !== "answer" || G.busy || isCpuTurn()) return;
         if (k === "BACK") {
           if (G.typed.length) { G.typed = G.typed.slice(0, -1); sfx.click(); renderEquationAnswer(); }
         } else if (k === "OK") {
@@ -1415,6 +1501,8 @@
 
   // ---------- 開始新比賽 ----------
   function startGame() {
+    G.runId++;
+    G.players[1].label = G.playMode === "cpu" ? "電腦" : "玩家 2";
     G.players.forEach((p) => { p.pos = 0; p.correct = 0; p.turns = 0; p.bombs = 0; });
     G.turn = 0;
     G.busy = false;
@@ -1430,7 +1518,9 @@
       $(`#runner-body-${i}`).innerHTML = svg;
     });
 
-    $("#track-mode-tag").textContent = G.level === 1 ? "🌲 程度一・1 顆骰子" : "💣 程度二・雙骰炸彈模式";
+    const modeTxt = G.playMode === "cpu" ? (CPU_SKILLS[G.cpuSkill] || CPU_SKILLS.normal).name : "雙人對戰";
+    const lvlTxt = G.level === 1 ? "程度一・1 顆骰子" : "程度二・雙骰炸彈";
+    $("#track-mode-tag").textContent = `${modeTxt}｜${lvlTxt}`;
     showScreen("screen-game");
     prepareTurn(true);
   }
@@ -1443,6 +1533,7 @@
 
   function prepareTurn(instantScroll = false) {
     const p = G.players[G.turn];
+    const cpu = isCpuTurn();
     G.phase = "roll";
     G.dice = [];
     G.nums = [];
@@ -1483,12 +1574,26 @@
     const rollBtn = $("#btn-roll");
     rollBtn.className = "big-btn " + (G.turn === 0 ? "btn-p1" : "btn-p2");
     rollBtn.disabled = false;
-    rollBtn.classList.remove("hidden");
     $("#btn-next-turn").classList.add("hidden");
 
-    setMsg(`請 <b>${p.label}（${animalName(p.animal)}）</b> 按「擲骰子」出發！`);
+    if (cpu) {
+      rollBtn.classList.add("hidden");
+      setMsg(`輪到 <b>電腦（${animalName(p.animal)}）</b>，準備自動擲骰子……`);
+    } else {
+      rollBtn.classList.remove("hidden");
+      setMsg(`請 <b>${p.label}（${animalName(p.animal)}）</b> 按「擲骰子」出發！`);
+    }
+
     updateHUD();
     requestAnimationFrame(() => scrollToPlayer(G.turn, instantScroll));
+
+    if (cpu) runCpuTurn(G.runId);
+  }
+
+  async function runCpuTurn(myRun) {
+    await sleep(720);
+    if (myRun !== G.runId || G.phase !== "roll" || !isCpuTurn()) return;
+    doRoll(true);
   }
 
   // ---------- 擲骰流程 ----------
@@ -1498,17 +1603,20 @@
     return n;
   }
 
-  async function doRoll() {
+  async function doRoll(fromCpu = false) {
+    if (isCpuTurn() && !fromCpu) return;
     if (G.phase !== "roll" || G.busy) return;
+    const myRun = G.runId;
     ac();
     G.busy = true;
     G.phase = "rolling";
     $("#btn-roll").disabled = true;
 
+    const cpu = isCpuTurn();
     const d0 = $("#die-0"), d1 = $("#die-1");
     d0.classList.add("rolling");
     if (G.level === 2) d1.classList.add("rolling");
-    setMsg("骰子滾動中…… 🎲");
+    setMsg(cpu ? "電腦擲骰子中…… 🎲" : "骰子滾動中…… 🎲");
 
     const previewFaces = G.level === 2 ? ["BOMB", 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
     for (let k = 0; k < 9; k++) {
@@ -1516,6 +1624,7 @@
       d0.innerHTML = dieFaceSVG(previewFaces[rand(0, 5)]);
       if (G.level === 2) d1.innerHTML = dieFaceSVG(previewFaces[rand(0, 5)]);
       await sleep(68);
+      if (myRun !== G.runId) return;
     }
 
     const r0 = rollSingleFace();
@@ -1542,12 +1651,25 @@
       d1.classList.add("boom-hit");
       const fx = $("#boom-fx");
       fx.classList.remove("show"); void fx.offsetWidth; fx.classList.add("show");
-      setMsg(`💥 哎呀！擲出兩顆炸彈 💣💣，${p.label} 本回合暫停一次，換對手出發！`, "boom");
+      setMsg(
+        cpu
+          ? `💥 哎呀！電腦擲出兩顆炸彈 💣💣，本回合暫停一次，換你出發！`
+          : `💥 哎呀！擲出兩顆炸彈 💣💣，${p.label} 本回合暫停一次，換對手出發！`,
+        "boom"
+      );
       $("#btn-roll").classList.add("hidden");
       await sleep(600);
-      G.phase = "waitNext";
-      G.busy = false;
-      showNextTurnButton();
+      if (myRun !== G.runId) return;
+      if (cpu) {
+        await sleep(1250);
+        if (myRun !== G.runId) return;
+        G.turn = 1 - G.turn;
+        prepareTurn(false);
+      } else {
+        G.phase = "waitNext";
+        G.busy = false;
+        showNextTurnButton();
+      }
       return;
     }
 
@@ -1560,7 +1682,10 @@
       G.nums = [numVal];
       G.step = numVal;
       G.target = p.pos + numVal;
-      enterAnswerPhase(`💣 一顆炸彈不計步！另一顆是 <b>${numVal}</b>，算一算會走到幾號？`);
+      const tip = cpu
+        ? `💣 電腦擲出一顆炸彈和 <b>${numVal}</b>，正在計算會走到幾號……`
+        : `💣 一顆炸彈不計步！另一顆是 <b>${numVal}</b>，算一算會走到幾號？`;
+      enterAnswerPhase(tip);
       return;
     }
 
@@ -1568,14 +1693,19 @@
     G.nums = G.dice.slice();
     G.step = G.nums.reduce((a, b) => a + b, 0);
     G.target = p.pos + G.step;
-    const tip = G.nums.length === 2
-      ? `擲出 <b>${G.nums[0]}</b> 和 <b>${G.nums[1]}</b>！把目前位置加上兩顆骰子，會走到幾號？`
-      : `擲出 <b>${G.nums[0]}</b>！算一算從 ${p.pos} 號往前走 ${G.nums[0]} 格會到幾號？`;
+    const tip = cpu
+      ? (G.nums.length === 2
+          ? `電腦擲出 <b>${G.nums[0]}</b> 和 <b>${G.nums[1]}</b>，正在動腦算一算……`
+          : `電腦擲出 <b>${G.nums[0]}</b>，正在算 ${p.pos} + ${G.nums[0]} 等於多少……`)
+      : (G.nums.length === 2
+          ? `擲出 <b>${G.nums[0]}</b> 和 <b>${G.nums[1]}</b>！把目前位置加上兩顆骰子，會走到幾號？`
+          : `擲出 <b>${G.nums[0]}</b>！算一算從 ${p.pos} 號往前走 ${G.nums[0]} 格會到幾號？`);
     enterAnswerPhase(tip);
   }
 
   function enterAnswerPhase(promptHtml) {
     const p = G.players[G.turn];
+    const cpu = isCpuTurn();
     G.phase = "answer";
     G.attemptsLeft = 2;
     G.typed = "";
@@ -1596,6 +1726,13 @@
     eq.classList.add("show");
     setMsg(promptHtml);
 
+    if (cpu) {
+      $("#keypad").classList.remove("show");
+      $("#choices").classList.remove("show");
+      runCpuAnswer(G.runId);
+      return;
+    }
+
     if (G.inputMode === "keypad") {
       $("#keypad").classList.add("show");
       $("#choices").classList.remove("show");
@@ -1611,8 +1748,8 @@
         b.textContent = val;
         b.addEventListener("click", () => {
           ac();
-          if (G.phase !== "answer" || G.busy) return;
-          checkAnswer(val, b);
+          if (G.phase !== "answer" || G.busy || isCpuTurn()) return;
+          checkAnswer(val, b, G.runId);
         });
         ch.appendChild(b);
       });
@@ -1620,7 +1757,48 @@
     }
   }
 
+  // ---------- 電腦自動作答 ----------
+  function pickCpuWrongAnswer(target, pos, nums, exclude = null) {
+    const pool = [];
+    const add = (v) => {
+      if (Number.isInteger(v) && v >= 1 && v !== target && v !== exclude && !pool.includes(v)) pool.push(v);
+    };
+    if (nums.length === 2) shuffle([pos + nums[0], pos + nums[1]]).forEach(add);
+    shuffle([-1, 1, -2, 2, 3, -3]).forEach((d) => add(target + d));
+    if (!pool.length) add(target + 1);
+    if (!pool.length) add(target + 2);
+    return pool[0];
+  }
+
+  async function runCpuAnswer(myRun) {
+    const skill = CPU_SKILLS[G.cpuSkill] || CPU_SKILLS.normal;
+    const p = G.players[G.turn];
+
+    await sleep(980);
+    if (myRun !== G.runId || G.phase !== "answer" || !isCpuTurn()) return;
+
+    if (Math.random() < skill.firstAcc) {
+      await checkAnswer(G.target, null, myRun);
+      return;
+    }
+
+    const wrong1 = pickCpuWrongAnswer(G.target, p.pos, G.nums);
+    await checkAnswer(wrong1, null, myRun);
+    if (myRun !== G.runId || G.phase !== "answer" || !isCpuTurn()) return;
+
+    await sleep(1180);
+    if (myRun !== G.runId || G.phase !== "answer" || !isCpuTurn()) return;
+
+    if (Math.random() < skill.secondAcc) {
+      await checkAnswer(G.target, null, myRun);
+    } else {
+      const wrong2 = pickCpuWrongAnswer(G.target, p.pos, G.nums, wrong1);
+      await checkAnswer(wrong2, null, myRun);
+    }
+  }
+
   function submitKeypad() {
+    if (isCpuTurn()) return;
     if (G.typed === "") {
       sfx.softWrong();
       setMsg("請先點選數字鍵盤輸入答案，再按「確定」喔！", "warn");
@@ -1628,11 +1806,13 @@
       if (box) { box.classList.remove("wrong"); void box.offsetWidth; box.classList.add("wrong"); }
       return;
     }
-    checkAnswer(Number(G.typed), null);
+    checkAnswer(Number(G.typed), null, G.runId);
   }
 
-  async function checkAnswer(val, clickedBtn) {
+  async function checkAnswer(val, clickedBtn, myRun = G.runId) {
+    if (myRun !== G.runId) return;
     const p = G.players[G.turn];
+    const cpu = isCpuTurn();
     const box = $("#eq-ans");
 
     if (val === G.target) {
@@ -1647,17 +1827,22 @@
       $("#chances-pill").classList.add("hidden");
 
       const finishNote = G.target >= 100
-        ? `🎉 答對了！<b>${G.target}</b> 號衝過終點線啦！`
-        : `🎉 答對了！${p.label}（${animalName(p.animal)}）向前跳 <b>${G.step}</b> 格，前往 <b>${G.target}</b> 號！`;
+        ? (cpu ? `電腦答對了！<b>${G.target}</b> 號衝過終點線啦！` : `🎉 答對了！<b>${G.target}</b> 號衝過終點線啦！`)
+        : (cpu
+            ? `電腦算對了！電腦（${animalName(p.animal)}）向前跳 <b>${G.step}</b> 格，前往 <b>${G.target}</b> 號！`
+            : `🎉 答對了！${p.label}（${animalName(p.animal)}）向前跳 <b>${G.step}</b> 格，前往 <b>${G.target}</b> 號！`);
       setMsg(finishNote, "good");
 
-      await animateHopForward(G.turn, p.pos, G.target);
+      await animateHopForward(G.turn, p.pos, G.target, myRun);
+      if (myRun !== G.runId) return;
 
       if (G.target >= 100) {
         await sleep(380);
+        if (myRun !== G.runId) return;
         showVictory(G.turn);
       } else {
         await sleep(420);
+        if (myRun !== G.runId) return;
         G.turn = 1 - G.turn;
         prepareTurn(false);
       }
@@ -1670,34 +1855,58 @@
 
     if (G.attemptsLeft === 1) {
       sfx.softWrong();
-      if (box) { box.classList.remove("wrong"); void box.offsetWidth; box.classList.add("wrong"); }
+      if (box) {
+        if (cpu) box.textContent = String(val);
+        box.classList.remove("wrong"); void box.offsetWidth; box.classList.add("wrong");
+      }
       const cp = $("#chances-pill");
       cp.className = "chances-pill warn";
       cp.textContent = "❤️ 還剩 1 次機會";
-      if (G.inputMode === "keypad") {
-        G.typed = "";
-        setTimeout(() => { if (G.phase === "answer") renderEquationAnswer(); }, 420);
+
+      if (cpu) {
+        setTimeout(() => {
+          if (myRun === G.runId && G.phase === "answer") {
+            const b = $("#eq-ans");
+            if (b) { b.textContent = "?"; b.className = "eq-ans"; }
+          }
+        }, 580);
+        setMsg(`電腦猜了 <b>${val}</b>，算錯囉！還剩 <b>1 次機會</b>，再算一次……`, "warn");
+      } else {
+        if (G.inputMode === "keypad") {
+          G.typed = "";
+          setTimeout(() => { if (myRun === G.runId && G.phase === "answer") renderEquationAnswer(); }, 420);
+        }
+        const hint = G.nums.length === 2
+          ? `差一點點！還剩 <b>1 次機會</b>：可以先算 ${G.nums[0]} + ${G.nums[1]}，再加 ${p.pos} 試試看！`
+          : `差一點點！還剩 <b>1 次機會</b>：從 ${p.pos} 開始往上數 ${G.nums[0]} 格，再算一次喔！`;
+        setMsg(hint, "warn");
       }
-      const hint = G.nums.length === 2
-        ? `差一點點！還剩 <b>1 次機會</b>：可以先算 ${G.nums[0]} + ${G.nums[1]}，再加 ${p.pos} 試試看！`
-        : `差一點點！還剩 <b>1 次機會</b>：從 ${p.pos} 開始往上數 ${G.nums[0]} 格，再算一次喔！`;
-      setMsg(hint, "warn");
       return;
     }
 
     // 第 2 次仍答錯：公佈答案並換對手
     G.phase = "waitNext";
-    G.busy = false;
+    G.busy = cpu;
     sfx.miss();
     if (box) { box.textContent = String(G.target); box.className = "eq-ans right"; }
-    if (G.inputMode === "choices") {
+    if (!cpu && G.inputMode === "choices") {
       const rightBtn = $(`#choices .cbtn[data-val="${G.target}"]`);
       if (rightBtn) rightBtn.classList.add("right");
     }
     $("#keypad").classList.remove("show");
     $("#chances-pill").classList.add("hidden");
-    setMsg(`正確答案是 <b>${G.target}</b>！沒關係，${p.label} 本回合先留在 ${p.pos} 號，換對手加油！`, "warn");
-    showNextTurnButton();
+
+    if (cpu) {
+      setMsg(`電腦猜 <b>${val}</b> 又算錯囉！正確答案是 <b>${G.target}</b>，電腦留在 ${p.pos} 號，換你出發！`, "warn");
+      await sleep(1650);
+      if (myRun !== G.runId) return;
+      G.busy = false;
+      G.turn = 1 - G.turn;
+      prepareTurn(false);
+    } else {
+      setMsg(`正確答案是 <b>${G.target}</b>！沒關係，${p.label} 本回合先留在 ${p.pos} 號，換對手加油！`, "warn");
+      showNextTurnButton();
+    }
   }
 
   function showNextTurnButton() {
@@ -1708,12 +1917,13 @@
     btn.classList.remove("hidden");
   }
 
-  async function animateHopForward(idx, fromPos, toPos) {
+  async function animateHopForward(idx, fromPos, toPos, myRun = G.runId) {
     const p = G.players[idx];
     const runner = $(`#runner-${idx}`);
     const endCell = Math.min(100, toPos);
     const totalHops = Math.max(1, endCell - fromPos);
     for (let s = 1; s <= totalHops; s++) {
+      if (myRun !== G.runId) { runner.classList.remove("hopping"); return; }
       p.pos = s === totalHops ? toPos : fromPos + s;
       const cellIdx = Math.min(100, p.pos);
       runner.classList.remove("hopping");
@@ -1728,6 +1938,7 @@
         setTimeout(() => cellEl.classList.remove("lit"), 320);
       }
       await sleep(230);
+      if (myRun !== G.runId) { runner.classList.remove("hopping"); return; }
     }
     runner.classList.remove("hopping");
   }
@@ -1739,7 +1950,13 @@
     const w = G.players[winnerIdx];
     $("#winner-ava").innerHTML = animalSVG(w.animal, w.key);
     $("#winner-stage").style.borderColor = winnerIdx === 0 ? "var(--p1)" : "var(--p2)";
-    $("#res-title").textContent = `🏆 ${w.label}（${animalName(w.animal)}）獲勝！`;
+    if (G.playMode === "cpu") {
+      $("#res-title").textContent = winnerIdx === 0
+        ? `🏆 玩家 1（${animalName(w.animal)}）打敗電腦獲勝！`
+        : `🏆 電腦（${animalName(w.animal)}）搶先衝線！`;
+    } else {
+      $("#res-title").textContent = `🏆 ${w.label}（${animalName(w.animal)}）獲勝！`;
+    }
     $("#res-sub").textContent = `以 ${w.pos} 點數衝過終點線`;
 
     const grid = $("#res-grid");
@@ -1776,9 +1993,9 @@
 
   // ---------- 事件綁定 ----------
   $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
-  $("#btn-roll").addEventListener("click", doRoll);
+  $("#btn-roll").addEventListener("click", () => doRoll(false));
   $("#btn-next-turn").addEventListener("click", () => {
-    if (G.phase !== "waitNext" || G.busy) return;
+    if (G.phase !== "waitNext" || G.busy || isCpuTurn()) return;
     ac(); sfx.click();
     G.turn = 1 - G.turn;
     prepareTurn(false);
@@ -1790,7 +2007,7 @@
 
   // 電腦實體鍵盤支援（數字鍵盤模式：0–9 / Backspace / Enter；擲骰／換對手：Space/Enter）
   window.addEventListener("keydown", (e) => {
-    if (!$("#screen-game").classList.contains("active") || G.busy) return;
+    if (!$("#screen-game").classList.contains("active") || G.busy || isCpuTurn()) return;
     if (G.phase === "answer" && G.inputMode === "keypad") {
       if (e.key >= "0" && e.key <= "9") {
         e.preventDefault(); ac();
@@ -1802,7 +2019,7 @@
         e.preventDefault(); ac(); submitKeypad();
       }
     } else if (G.phase === "roll" && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault(); doRoll();
+      e.preventDefault(); doRoll(false);
     } else if (G.phase === "waitNext" && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault(); $("#btn-next-turn").click();
     }
