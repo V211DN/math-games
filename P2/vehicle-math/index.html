@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>車車乘法樂園 — 小二數學小遊戲</title>
+<meta name="description" content="香港小二（P2）車車乘法樂園互動數學主題合集：3D 軟陶木質玩具風格，包含乘法小火車、停車場大管家、收費站選車道與極速乘法賽車。" />
+<link rel="manifest" href="../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#9BD0E8" />
+<link rel="apple-touch-icon" href="../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sky: #A8D7EC;
+    --sky-soft: #DCEFF8;
+    --wood-bg: #EFE1C8;
+    --wood-light: #E8C798;
+    --wood: #CE9A5D;
+    --wood-dark: #8B5B2A;
+    --wood-deep: #5C3817;
+    --paper: #FFFDF7;
+    --cream: #FBF4E5;
+    --line: #E0CCA9;
+    --ink: #442C18;
+    --ink-soft: #7B5F47;
+    --green: #4BA35E;
+    --green-dark: #2D723D;
+    --gold: #F2B83B;
+    --gold-deep: #B97C10;
+    --coral: #E46244;
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans CNS", system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      linear-gradient(180deg, #A4D4EA 0%, #CBE7F4 26%, #EFE2CB 52%, #E8D5B4 100%);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* ================= 頂部列（位於主畫面卡片外方左上角） ================= */
+  .topbar {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 16px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .home-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 17px; border-radius: 999px;
+    background: rgba(255, 253, 247, 0.94); border: 2px solid #D5BC94;
+    color: var(--ink); text-decoration: none; font-weight: 900; font-size: .95rem;
+    box-shadow: 0 3px 0 #C4A576;
+    transition: transform .12s, background .15s;
+  }
+  .home-link:hover { background: #FFF7E6; }
+  .home-link:active { transform: translateY(2px); box-shadow: 0 1px 0 #C4A576; }
+
+  .top-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(255, 253, 247, 0.9); border: 2px solid #D5BC94;
+    font-weight: 900; font-size: .86rem; color: var(--wood-deep);
+    box-shadow: 0 3px 0 #C4A576;
+  }
+
+  /* ================= 樂園主舞台 ================= */
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 4px 14px 32px;
+  }
+
+  .park-shell {
+    background: linear-gradient(180deg, #F6EBDA 0%, #EFE0C4 100%);
+    border: 4px solid #C8975C;
+    border-radius: 30px;
+    box-shadow: 0 12px 0 #9D6E39, 0 22px 42px rgba(74, 45, 16, 0.22);
+    overflow: hidden;
+  }
+
+  /* 頂部木牌拱門主視覺（使用原圖天空＋綠丘＋原木拱門，疊加可愛中文標題） */
+  .arch-hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1024 / 178;
+    min-height: 112px;
+    overflow: hidden;
+    background: #A8D7EC;
+    border-bottom: 4px solid #C9985E;
+  }
+  .arch-hero img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    display: block;
+    user-select: none; pointer-events: none;
+  }
+  .arch-title-wrap {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    transform: translate(-50%, -50%);
+    width: 44%;
+    text-align: center;
+    pointer-events: none;
+  }
+  .arch-title {
+    font-size: clamp(1.18rem, 3.6vw, 2.3rem);
+    font-weight: 900;
+    letter-spacing: clamp(1px, .4vw, 4px);
+    color: #6B3C17;
+    text-shadow:
+      0 2px 0 rgba(255, 245, 224, 0.85),
+      0 -1px 0 rgba(78, 42, 12, 0.28);
+    white-space: nowrap;
+    line-height: 1;
+  }
+  @media (max-width: 560px) {
+    .arch-hero { aspect-ratio: 16 / 4.4; }
+    .arch-title-wrap { width: 72%; top: 61%; }
+    .arch-title { font-size: clamp(1.15rem, 5.4vw, 1.55rem); }
+  }
+
+  /* 簡介導引列 */
+  .park-intro {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 14px 20px 4px;
+  }
+  .park-intro p {
+    font-size: clamp(.92rem, 2.2vw, 1.02rem);
+    font-weight: 800; color: var(--wood-deep);
+  }
+  .park-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: #FFF9EB; border: 2px solid #DCBA82;
+    font-size: .84rem; font-weight: 900; color: #7C4F1A;
+  }
+
+  /* 4 張木頭相框遊戲卡片（2x2 桌遊陣列） */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(14px, 2.4vw, 22px);
+    padding: clamp(14px, 2.4vw, 22px);
+  }
+  @media (max-width: 720px) {
+    .games-grid { grid-template-columns: 1fr; }
+  }
+
+  .wood-card {
+    display: flex; flex-direction: column;
+    text-decoration: none; color: inherit;
+    background: linear-gradient(160deg, #E8C593 0%, #D4A166 55%, #C18A4D 100%);
+    border: 3px solid #96632E;
+    border-radius: 24px;
+    padding: 10px;
+    box-shadow: 0 7px 0 #7E5122, 0 14px 24px rgba(78, 48, 18, 0.16), inset 0 2px 0 rgba(255, 245, 224, 0.55);
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    position: relative;
+  }
+  a.wood-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 11px 0 #7E5122, 0 20px 30px rgba(78, 48, 18, 0.22), inset 0 2px 0 rgba(255, 245, 224, 0.65);
+  }
+  a.wood-card:active {
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 #7E5122;
+  }
+
+  .wood-card.coming {
+    cursor: pointer;
+    filter: saturate(.84);
+  }
+  .wood-card.coming:hover { transform: translateY(-2px); }
+
+  .card-photo-wrap {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid #A47038;
+    background: #DCEFF8;
+    aspect-ratio: 360 / 153;
+    box-shadow: inset 0 3px 8px rgba(60, 35, 12, 0.22);
+  }
+  .card-photo-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .3s ease;
+  }
+  a.wood-card:hover .card-photo-wrap img { transform: scale(1.03); }
+  .wood-card.coming .card-photo-wrap img { filter: brightness(.86) saturate(.88); }
+
+  /* 可愛木牌「即將開張」 */
+  .soon-plaque {
+    position: absolute;
+    inset: 0;
+    display: grid; place-items: center;
+    background: rgba(68, 44, 24, 0.16);
+    pointer-events: none;
+  }
+  .soon-wood {
+    padding: 8px 20px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #F4D8A8 0%, #DFB374 100%);
+    border: 3px solid #7E4E1E;
+    box-shadow: 0 5px 0 #5E3814, 0 8px 18px rgba(40, 22, 6, 0.34);
+    color: #542F10;
+    font-weight: 900;
+    font-size: clamp(.98rem, 2.2vw, 1.15rem);
+    letter-spacing: 2px;
+    transform: rotate(-4deg);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+
+  /* 卡片下半部說明牌 */
+  .card-body {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--paper);
+    border: 2px solid #E3CFAF;
+    display: flex; flex-direction: column; gap: 8px;
+    flex: 1;
+  }
+  .card-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .star-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    background: #FFF4D4; border: 1.8px solid #E6BE63;
+    font-size: .82rem; font-weight: 900; color: #8B570A;
+  }
+  .stars { color: #E89B18; letter-spacing: 1px; }
+  .tag-pill {
+    font-size: .8rem; font-weight: 900;
+    padding: 3px 10px; border-radius: 999px;
+    background: #F4E9D5; color: var(--wood-deep);
+  }
+
+  .card-title-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .card-title {
+    font-size: clamp(1.18rem, 2.8vw, 1.38rem);
+    font-weight: 900; color: var(--wood-deep);
+  }
+  .card-desc {
+    font-size: .88rem; font-weight: 700; color: var(--ink-soft); line-height: 1.45;
+  }
+
+  .play-cta {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 8px 18px; border-radius: 999px;
+    background: linear-gradient(180deg, #5BB56E 0%, var(--green) 100%);
+    border: 2px solid var(--green-dark);
+    color: #fff; font-weight: 900; font-size: .94rem;
+    box-shadow: 0 4px 0 var(--green-dark), inset 0 1px 0 rgba(255,255,255,.35);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .soon-cta {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 7px 15px; border-radius: 999px;
+    background: #F1E5D0; border: 2px solid #D5BE97;
+    color: #846648; font-weight: 900; font-size: .86rem;
+  }
+
+  /* 溫和木牌提示 Toast */
+  .toast {
+    position: fixed;
+    left: 50%; bottom: 22px;
+    transform: translate(-50%, 16px);
+    opacity: 0; pointer-events: none;
+    z-index: 100;
+    padding: 11px 20px; border-radius: 999px;
+    background: #FFF9EB; border: 2.5px solid #C89250;
+    box-shadow: 0 8px 24px rgba(72, 42, 12, 0.25);
+    font-weight: 900; font-size: .94rem; color: var(--wood-deep);
+    transition: opacity .2s ease, transform .2s ease;
+    max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <!-- 頂部列：位於主畫面卡片外方左上角 -->
+  <header class="topbar">
+    <a class="home-link" href="../../">← 返回主頁</a>
+    <span class="top-pill">小二 P2・基礎乘法樂園</span>
+  </header>
+
+  <main class="wrap">
+    <section class="park-shell" aria-label="車車乘法樂園主題入口">
+      <!-- 頂部原木拱門主視覺 -->
+      <div class="arch-hero">
+        <img id="img-hub-header" src="" alt="車車乘法樂園木製拱門" />
+        <div class="arch-title-wrap">
+          <h1 class="arch-title">車車乘法樂園</h1>
+        </div>
+      </div>
+
+      <div class="park-intro">
+        <p>歡迎來到軟陶車車王國！選一款喜歡的小車遊戲，一起邊玩邊學乘法吧！</p>
+        <span class="park-badge">每份數量 × 份數 ＝ 總數</span>
+      </div>
+
+      <!-- 四大車車乘法主題遊戲木框卡片 -->
+      <div class="games-grid">
+        <!-- 1. 乘法小火車（已開放，點擊跳頁） -->
+        <a class="wood-card" id="link-train" href="./train/">
+          <div class="card-photo-wrap">
+            <img id="img-card-train" src="" alt="乘法小火車預覽圖" />
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="star-pill"><span class="stars">★☆☆☆</span> 入門理解</span>
+              <span class="tag-pill">3 大關卡・5 題</span>
+            </div>
+            <div class="card-title-row">
+              <h2 class="card-title">乘法小火車</h2>
+            </div>
+            <p class="card-desc">數車廂認乘法、拖拉可愛小動物上車，答對就吹響汽笛冒白煙出發！</p>
+            <span class="play-cta">🚂 立即出發 →</span>
+          </div>
+        </a>
+
+        <!-- 2. 停車場大管家（即將開張） -->
+        <button class="wood-card coming" type="button" data-soon="停車場大管家">
+          <div class="card-photo-wrap">
+            <img id="img-card-parking" src="" alt="停車場大管家預覽圖" />
+            <div class="soon-plaque"><span class="soon-wood">🚧 即將開張</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="star-pill"><span class="stars">★★☆☆</span> 陣列視覺</span>
+              <span class="tag-pill">第二輪推出</span>
+            </div>
+            <div class="card-title-row">
+              <h2 class="card-title">停車場大管家</h2>
+            </div>
+            <p class="card-desc">跟小熊指揮官一起把彩色小車排成整齊車陣，直觀探索乘法陣列！</p>
+            <span class="soon-cta">敬請期待</span>
+          </div>
+        </button>
+
+        <!-- 3. 收費站選車道（即將開張） -->
+        <button class="wood-card coming" type="button" data-soon="收費站選車道">
+          <div class="card-photo-wrap">
+            <img id="img-card-toll" src="" alt="收費站選車道預覽圖" />
+            <div class="soon-plaque"><span class="soon-wood">🚧 即將開張</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="star-pill"><span class="stars">★★★☆</span> 公路反應</span>
+              <span class="tag-pill">第三輪推出</span>
+            </div>
+            <div class="card-title-row">
+              <h2 class="card-title">收費站選車道</h2>
+            </div>
+            <p class="card-desc">在高速公路快速算出乘法答案，選擇正確閘口順利升起欄杆通行！</p>
+            <span class="soon-cta">敬請期待</span>
+          </div>
+        </button>
+
+        <!-- 4. 極速乘法賽車（即將開張） -->
+        <button class="wood-card coming" type="button" data-soon="極速乘法賽車">
+          <div class="card-photo-wrap">
+            <img id="img-card-race" src="" alt="極速乘法賽車預覽圖" />
+            <div class="soon-plaque"><span class="soon-wood">🚧 即將開張</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="star-pill"><span class="stars">★★★★</span> 競速對決</span>
+              <span class="tag-pill">第四輪推出</span>
+            </div>
+            <div class="card-title-row">
+              <h2 class="card-title">極速乘法賽車</h2>
+            </div>
+            <p class="card-desc">挑戰九九乘法極速反應，答對加速超車衝過黑白格子旗奪冠！</p>
+            <span class="soon-cta">敬請期待</span>
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const ASSETS = {
+    hubHeader: "./assets/hub-header.jpg",
+    cardTrain: "./assets/card-train.jpg",
+    cardParking: "./assets/card-parking.jpg",
+    cardToll: "./assets/card-toll.jpg",
+    cardRace: "./assets/card-race.jpg"
+  };
+
+  document.getElementById("img-hub-header").src = ASSETS.hubHeader;
+  document.getElementById("img-card-train").src = ASSETS.cardTrain;
+  document.getElementById("img-card-parking").src = ASSETS.cardParking;
+  document.getElementById("img-card-toll").src = ASSETS.cardToll;
+  document.getElementById("img-card-race").src = ASSETS.cardRace;
+
+  let toastTimer = null;
+  const toastEl = document.getElementById("toast");
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  document.querySelectorAll("[data-soon]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showToast(`🚧《${btn.dataset.soon}》正在施工搭建中，先去體驗「乘法小火車」吧！`);
+    });
+  });
+})();
+</script>
+</body>
+</html>

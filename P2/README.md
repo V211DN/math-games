@@ -5,3 +5,4 @@
 - [森林賽跑大冒險（0 → 100 加法競賽）](./animal-race-math/index.html)
 - [點心屋乘法大作戰](./multiplication-shop/index.html)
 - [乘法賓果佔領戰（1vs1 人機／2–4 人對戰）](./multiplication-bingo/index.html)
+- [車車乘法樂園（多遊戲主題入口｜第 1 站：乘法小火車）](./vehicle-math/index.html)

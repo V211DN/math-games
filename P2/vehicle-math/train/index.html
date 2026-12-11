@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>乘法小火車 — 車車乘法樂園</title>
+<meta name="description" content="香港小二（P2）乘法小火車互動數學遊戲：3D 軟陶木質玩具風格，遵循「每節人數 × 車廂節數 = 總人數」，含數車廂認乘法、拖拉乘客上車、窗簾點名發車三關與蒸汽火車出發動畫。" />
+<link rel="manifest" href="../../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#9BD0E8" />
+<link rel="apple-touch-icon" href="../../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sky: #A6D6EC;
+    --wood-light: #E8C592;
+    --wood: #CE995B;
+    --wood-dark: #8E5B28;
+    --wood-deep: #5B3615;
+    --paper: #FFFDF7;
+    --cream: #FBF4E5;
+    --line: #E3CFAF;
+    --ink: #432B18;
+    --ink-soft: #7B5F47;
+    --green: #4BA35E;
+    --green-dark: #2B703B;
+    --green-soft: #E5F6EA;
+    --gold: #F2B83B;
+    --gold-deep: #BD7E10;
+    --coral: #E46142;
+    --coral-dark: #AE391E;
+    --blue: #3C92D8;
+    --blue-dark: #22629A;
+    --blue-soft: #E6F3FC;
+    --warn: #D97A24;
+    --warn-soft: #FEF1E1;
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans CNS", system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #A4D4EA 0%, #CEE9F5 24%, #F2E6D0 56%, #E9D7B7 100%);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* ================= 頂部列（位於主卡片外方左上角） ================= */
+  .topbar {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 16px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .home-link, .top-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 7px 15px; border-radius: 999px;
+    background: rgba(255, 253, 247, 0.94); border: 2px solid #D5BC94;
+    color: var(--ink); text-decoration: none; font-weight: 900; font-size: .92rem;
+    box-shadow: 0 3px 0 #C4A576;
+    transition: transform .12s, background .15s;
+  }
+  .home-link:hover, .top-btn:hover { background: #FFF7E6; }
+  .home-link:active, .top-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #C4A576; }
+  .park-link { background: #FFF5DD; border-color: #DCBA78; color: var(--wood-deep); }
+  .icon-btn { width: 40px; padding: 0; }
+
+  /* ================= 主容器 ================= */
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 6px 14px 30px;
+  }
+  .screen { display: none; animation: fadeIn .22s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .wood-shell {
+    background: linear-gradient(180deg, #F6ECDC 0%, #EFE0C6 100%);
+    border: 4px solid #C69358;
+    border-radius: 28px;
+    box-shadow: 0 10px 0 #956734, 0 20px 38px rgba(74, 45, 16, 0.2);
+    padding: clamp(14px, 2.5vw, 24px);
+  }
+
+  .card {
+    background: var(--paper);
+    border: 2.5px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 4px 0 #DEC8A4;
+  }
+
+  /* ================= 設定首頁 ================= */
+  .setup-hero {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid #A8733B;
+    background-size: cover;
+    background-position: center 72%;
+    min-height: 168px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 14px 14px 10px;
+    margin-bottom: 18px;
+    box-shadow: inset 0 3px 10px rgba(60, 35, 12, 0.16);
+  }
+  .setup-title-plaque {
+    padding: 8px 24px; border-radius: 16px;
+    background: linear-gradient(180deg, #F7DFB4 0%, #E4B97A 100%);
+    border: 3px solid #8D5B29;
+    box-shadow: 0 5px 0 #6A4119, 0 8px 18px rgba(60, 35, 12, 0.24);
+    text-align: center;
+  }
+  .setup-title-plaque h1 {
+    font-size: clamp(1.45rem, 4.4vw, 2.05rem);
+    color: #562F0E; letter-spacing: 2px; line-height: 1.15;
+  }
+  .setup-title-plaque p {
+    font-size: .86rem; font-weight: 800; color: #74471E; margin-top: 3px;
+  }
+  .setup-mini-train {
+    margin-top: 10px;
+    display: flex; align-items: flex-end; justify-content: center;
+    pointer-events: none;
+  }
+  .setup-mini-train img { height: clamp(62px, 10.5vw, 90px); width: auto; display: block; margin-left: -5px; }
+  .setup-mini-train img.mini-loco { height: clamp(70px, 12vw, 102px); margin-left: 0; }
+  .setup-mini-train img.mini-cond { height: clamp(76px, 13vw, 108px); margin-right: 10px; margin-left: 0; filter: drop-shadow(0 4px 5px rgba(55,34,12,.24)); }
+
+  .setup-body {
+    padding: clamp(16px, 2.6vw, 22px);
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  .sec-head {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 1.06rem; font-weight: 900; color: var(--wood-deep);
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .sec-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(180deg, #F2A541 0%, #D97E22 100%);
+    color: #fff; display: inline-grid; place-items: center;
+    font-size: .92rem; font-weight: 900; box-shadow: 0 2px 0 #A85B10;
+  }
+  .sec-sub { font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
+
+  .opt-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  @media (max-width: 700px) { .opt-grid-2, .opt-grid-3 { grid-template-columns: 1fr; } }
+
+  .choice-card {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 14px; border-radius: 18px; text-align: left;
+    background: var(--cream); border: 2.5px solid var(--line);
+    box-shadow: 0 4px 0 #DFC9A4;
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .choice-card:hover { background: #FFF8E8; }
+  .choice-card:active { transform: translateY(2px); }
+  .choice-card[aria-pressed="true"] {
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF2D0 100%);
+    border-color: #DF9B2A;
+    box-shadow: 0 4px 0 #BD7E14, 0 0 0 3px rgba(242, 184, 59, 0.22);
+  }
+  .choice-ico {
+    width: 44px; height: 44px; border-radius: 13px; flex: none;
+    background: #fff; border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 1.45rem;
+  }
+  .choice-card[aria-pressed="true"] .choice-ico { border-color: #DF9B2A; }
+  .choice-card strong { display: block; font-size: 1.02rem; color: var(--ink); }
+  .choice-card small { display: block; font-size: .83rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+
+  .l3-input-bar {
+    margin-top: 10px; padding: 11px 14px; border-radius: 16px;
+    background: #FAF2E2; border: 2px dashed #D9B476;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .l3-input-bar span { font-size: .9rem; font-weight: 900; color: var(--wood-deep); }
+  .pill-group { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+  .mini-pill {
+    padding: 7px 14px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--line);
+    font-size: .86rem; font-weight: 900; color: var(--ink-soft);
+  }
+  .mini-pill[aria-pressed="true"] {
+    background: #FFF1CC; border-color: #DF9B2A; color: var(--wood-deep);
+    box-shadow: 0 2px 0 #BD7E14;
+  }
+
+  .start-wrap { display: flex; justify-content: center; padding-top: 4px; }
+  .big-btn {
+    min-height: 54px; padding: 11px 28px; border-radius: 999px;
+    font-size: clamp(1.06rem, 3vw, 1.24rem); font-weight: 900; letter-spacing: 1px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+    transition: transform .12s, box-shadow .12s, filter .15s;
+  }
+  .big-btn:hover { filter: brightness(1.04); }
+  .big-btn:active { transform: translateY(3px); }
+  .btn-go {
+    background: linear-gradient(180deg, #5BB56E 0%, var(--green) 100%);
+    border: 3px solid var(--green-dark); color: #fff;
+    box-shadow: 0 5px 0 #21572E, 0 8px 18px rgba(43, 112, 59, 0.24), inset 0 2px 0 rgba(255,255,255,.35);
+  }
+  .btn-go:active { box-shadow: 0 2px 0 #21572E; }
+  .btn-coral {
+    background: linear-gradient(180deg, #F17E52 0%, var(--coral) 100%);
+    border: 3px solid var(--coral-dark); color: #fff;
+    box-shadow: 0 5px 0 #8F2B14, inset 0 2px 0 rgba(255,255,255,.32);
+  }
+  .btn-coral:active { box-shadow: 0 2px 0 #8F2B14; }
+  .btn-soft {
+    background: var(--cream); color: var(--ink);
+    border: 2.5px solid #D8C09B; box-shadow: 0 4px 0 #CBB187;
+  }
+  .btn-soft:active { box-shadow: 0 2px 0 #CBB187; }
+
+  /* ================= 遊戲主畫面 ================= */
+  .game-hud {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; margin-bottom: 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FBEBC8 0%, #F5DCAC 100%);
+    border: 2.5px solid #D4A964;
+  }
+  .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hud-chip {
+    padding: 5px 12px; border-radius: 999px;
+    background: #FFFDF8; border: 2px solid #DFC596;
+    font-weight: 900; font-size: .88rem; color: var(--wood-deep);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .q-dots { display: inline-flex; gap: 5px; align-items: center; }
+  .q-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #E5D4B4; border: 1.8px solid #C5A776; transition: all .2s;
+  }
+  .q-dot.done { background: var(--green); border-color: var(--green-dark); }
+  .q-dot.now { background: var(--gold); border-color: var(--gold-deep); transform: scale(1.2); }
+
+  /* ================= 軟陶鐵軌與小火車主舞台 ================= */
+  .stage-frame {
+    position: relative;
+    border-radius: 22px;
+    border: 4px solid #9F6B35;
+    box-shadow: inset 0 4px 12px rgba(60, 35, 12, 0.2), 0 6px 0 #7E5122;
+    overflow: hidden;
+    background-color: #A6D6EC;
+    background-size: cover;
+    background-position: center bottom;
+    min-height: clamp(235px, 34vw, 320px);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    margin-bottom: 14px;
+  }
+
+  /* 舞台上方木質播報牌 */
+  .stage-banner {
+    position: absolute;
+    top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 5;
+    padding: 7px 18px; border-radius: 999px;
+    background: rgba(255, 252, 244, 0.94);
+    border: 2.5px solid #C99452;
+    box-shadow: 0 4px 0 rgba(138, 86, 36, 0.35);
+    font-weight: 900; font-size: clamp(.9rem, 2.4vw, 1.08rem);
+    color: var(--wood-deep);
+    white-space: nowrap;
+    max-width: 94%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .stage-banner b { color: var(--coral-dark); }
+
+  .scroll-tip {
+    position: absolute; bottom: 5px; right: 12px; z-index: 6;
+    font-size: .76rem; font-weight: 900; color: #fff;
+    background: rgba(74, 45, 16, 0.58);
+    padding: 2px 9px; border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .train-viewport {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    padding: 54px 20px clamp(20px, 4.2vw, 34px);
+    display: flex;
+    align-items: flex-end;
+  }
+  .train-viewport::-webkit-scrollbar { height: 7px; }
+  .train-viewport::-webkit-scrollbar-thumb { background: rgba(124, 78, 32, 0.4); border-radius: 999px; }
+
+  .train-consist {
+    display: inline-flex;
+    align-items: flex-end;
+    margin: 0 auto;
+    will-change: transform;
+    transition: transform .85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .train-consist.off-right {
+    transition: none;
+    transform: translateX(115vw);
+  }
+  .train-consist.departing {
+    transition: transform 1.65s cubic-bezier(0.45, 0.02, 0.92, 0.45);
+    transform: translateX(-130vw);
+    animation: trainChug .26s ease-in-out infinite;
+  }
+  @keyframes trainChug {
+    0%, 100% { margin-bottom: 0; }
+    50% { margin-bottom: 4px; }
+  }
+
+  /* 單節車廂元件 */
+  .carriage-unit {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    margin-left: -7px;
+    flex: none;
+    user-select: none;
+    transition: transform .18s ease;
+  }
+  .carriage-unit.lit { transform: translateY(-6px); }
+  .carriage-unit.drop-over { transform: translateY(-5px) scale(1.03); }
+  .carriage-unit.err-shake { animation: shake .38s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    55% { transform: translateX(6px); }
+    80% { transform: translateX(-4px); }
+  }
+
+  /* 跳數泡泡（提示時浮現於車廂最上方） */
+  .car-skip-bubble {
+    min-width: 38px; height: 32px; padding: 0 10px;
+    border-radius: 999px;
+    background: #FFE58F; border: 2.5px solid #BE7E10;
+    color: #5A3208; font-weight: 900; font-size: .98rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 4px;
+    box-shadow: 0 3px 0 rgba(140, 86, 10, 0.35);
+    opacity: 0; transform: scale(.5) translateY(6px);
+    transition: opacity .22s, transform .25s cubic-bezier(.22, 1.4, .36, 1);
+    pointer-events: none;
+  }
+  .car-skip-bubble.show { opacity: 1; transform: scale(1) translateY(0); }
+  .car-skip-bubble.final.show { background: var(--green-soft); border-color: var(--green); color: #1B6332; }
+
+  /* 車廂上方木質乘客座位盤（清楚展示 1–10 位軟陶小動物！） */
+  .seat-deck {
+    background: rgba(255, 252, 245, 0.94);
+    border: 2.5px solid #CFA163;
+    border-radius: 15px;
+    padding: 5px 7px 6px;
+    margin-bottom: 4px;
+    min-width: var(--car-w, 128px);
+    max-width: calc(var(--car-w, 128px) + 18px);
+    box-shadow: 0 3px 0 rgba(138, 86, 36, 0.28);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    position: relative;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .carriage-unit.lit .seat-deck {
+    background: #FFF3C4; border-color: #C78412;
+    box-shadow: 0 0 0 4px rgba(242, 184, 59, 0.48), 0 3px 0 #C78412;
+  }
+  .carriage-unit.drop-over .seat-deck {
+    background: #E8F8EC; border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(75, 163, 94, 0.35);
+  }
+  .carriage-unit.err-car .seat-deck {
+    background: var(--warn-soft); border-color: var(--warn);
+    box-shadow: 0 0 0 4px rgba(217, 122, 36, 0.35);
+  }
+
+  .deck-head {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: .74rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .deck-count {
+    padding: 1px 6px; border-radius: 999px;
+    background: #F4E6CC; color: var(--wood-deep); font-size: .72rem;
+  }
+  .deck-count.ok { background: var(--green-soft); color: #1E6B37; }
+  .deck-count.over { background: #FDE7E3; color: #AE3222; }
+
+  .seat-grid {
+    display: grid;
+    gap: 2px;
+    justify-items: center; align-items: center;
+    min-height: 28px;
+    padding: 1px 0;
+  }
+  .seat-ani {
+    width: var(--ani-sz, 26px); height: var(--ani-sz, 26px);
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 1px 1px rgba(60, 35, 12, 0.2));
+    animation: popSeat .22s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  .seat-ani.removable { cursor: pointer; }
+  .seat-ani.removable:hover { transform: scale(1.14); }
+  @keyframes popSeat { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .seat-empty-hint {
+    font-size: .72rem; font-weight: 800; color: #A08468; padding: 4px 2px;
+  }
+
+  .deck-tools {
+    display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 2px;
+  }
+  .car-mini-btn {
+    min-width: 38px;
+    padding: 3px 10px; border-radius: 999px;
+    background: #FFF3D4; border: 1.8px solid #D9A443;
+    font-size: .78rem; font-weight: 900; color: #7C4D06;
+    transition: transform .1s, background .15s;
+  }
+  .car-mini-btn:hover { background: #FFE6A8; }
+  .car-mini-btn:active { transform: scale(.94); }
+  .car-mini-btn.add-btn { background: #E4F7E9; border-color: #4BA35E; color: #1E6B37; }
+  .car-mini-btn.add-btn:hover { background: #D0F0D9; }
+  .car-mini-btn.sub-btn { background: #F5EBDD; border-color: #CDB694; color: #6E5238; }
+
+  /* 關卡 3：窗簾點名發車（座位區窗簾 + 車窗窗簾） */
+  .deck-curtain-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .carriage-unit.curtained .deck-curtain-wrap .seat-grid {
+    opacity: 0;
+    transform: scale(.92);
+    transition: opacity .35s ease .12s, transform .38s cubic-bezier(.22, 1.3, .36, 1) .12s;
+  }
+  .carriage-unit.curtain-opened .deck-curtain-wrap .seat-grid {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .35s ease .12s, transform .38s cubic-bezier(.22, 1.3, .36, 1) .12s;
+  }
+  .curtain-overlay {
+    position: absolute; inset: 0; z-index: 3;
+    pointer-events: none;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .curtain-rod {
+    position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 4;
+    background: linear-gradient(180deg, #E2B376, #A86B2F);
+    box-shadow: 0 2px 3px rgba(68, 36, 10, 0.28);
+  }
+  .curtain-half {
+    position: absolute; top: 5px; bottom: 0; width: 51%;
+    background:
+      repeating-linear-gradient(90deg,
+        #D9594C 0px, #D9594C 7px,
+        #BF3E32 7px, #BF3E32 12px,
+        #E67668 12px, #E67668 15px);
+    border-bottom: 4px solid #F6CF69;
+    box-shadow: inset 0 4px 6px rgba(90, 20, 12, 0.25);
+    transition: transform .54s cubic-bezier(.24, 1.04, .34, 1), opacity .38s ease .18s;
+    will-change: transform;
+  }
+  .curtain-half.left { left: 0; transform-origin: left center; border-right: 1px solid rgba(110, 24, 16, 0.3); }
+  .curtain-half.right { right: 0; transform-origin: right center; border-left: 1px solid rgba(110, 24, 16, 0.3); }
+  .carriage-unit.curtain-opened .curtain-half.left { transform: translateX(-86%) scaleX(.34); opacity: .75; }
+  .carriage-unit.curtain-opened .curtain-half.right { transform: translateX(86%) scaleX(.34); opacity: .75; }
+  .curtain-badge {
+    position: absolute; inset: 5px 0 0 0; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .26s ease, transform .26s ease;
+  }
+  .curtain-badge span {
+    background: rgba(255, 250, 236, 0.95);
+    border: 2px solid #F3C45B;
+    color: #7A3E0A;
+    font-size: .78rem; font-weight: 900;
+    padding: 2px 9px; border-radius: 999px;
+    box-shadow: 0 2px 5px rgba(70, 25, 10, 0.28);
+    white-space: nowrap;
+  }
+  .carriage-unit.curtain-opened .curtain-badge { opacity: 0; transform: scale(.65); }
+
+  /* 軟陶車廂主體＋車窗探頭小動物＋車窗窗簾 */
+  .car-body-wrap {
+    position: relative;
+    width: var(--car-w, 128px);
+    height: calc(var(--car-w, 128px) * 0.785);
+    cursor: default;
+  }
+  .car-body-wrap.interactive { cursor: pointer; touch-action: manipulation; }
+  .car-body-wrap.interactive:active { transform: scale(.97); }
+  .car-sprite {
+    position: relative; z-index: 3;
+    width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 4px rgba(55, 34, 12, 0.24));
+  }
+  .win-peepers {
+    position: absolute; z-index: 1;
+    top: 21%; left: 16%; right: 16%; height: 42%;
+    display: flex; align-items: flex-end; justify-content: space-around;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .win-peeper {
+    height: 92%; width: auto; object-fit: contain; display: block;
+    animation: peekUp .26s cubic-bezier(.22, 1.35, .36, 1);
+  }
+  @keyframes peekUp { from { transform: translateY(60%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .carriage-unit.curtained .win-peeper { opacity: 0; animation: none; }
+  .carriage-unit.curtain-opened .win-peeper { opacity: 1; animation: peekUp .36s cubic-bezier(.22, 1.35, .36, 1) .14s both; }
+
+  .win-curtain {
+    position: absolute; z-index: 2;
+    top: 19%; left: 14%; right: 14%; height: 45%;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+  }
+  .win-curtain-half {
+    width: 50%; height: 100%;
+    background:
+      repeating-linear-gradient(90deg,
+        #E06253 0px, #E06253 6px,
+        #C24135 6px, #C24135 10px,
+        #EC8072 10px, #EC8072 12px);
+    border-bottom: 3px solid #F6CF69;
+    transition: transform .54s cubic-bezier(.24, 1.04, .34, 1);
+    will-change: transform;
+  }
+  .win-curtain-half.left { transform-origin: left center; border-right: 1px solid rgba(110, 24, 16, 0.28); }
+  .win-curtain-half.right { transform-origin: right center; border-left: 1px solid rgba(110, 24, 16, 0.28); }
+  .carriage-unit.curtain-opened .win-curtain-half.left { transform: translateX(-88%) scaleX(.25); }
+  .carriage-unit.curtain-opened .win-curtain-half.right { transform: translateX(88%) scaleX(.25); }
+
+  /* 蒸汽火車頭＋煙囪白煙動畫 */
+  .loco-unit {
+    position: relative;
+    flex: none;
+    width: calc(var(--car-w, 128px) * 1.42);
+    height: calc(var(--car-w, 128px) * 0.89);
+    margin-right: 2px;
+    user-select: none; pointer-events: none;
+  }
+  .loco-sprite {
+    width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 5px 5px rgba(55, 34, 12, 0.26));
+  }
+  .steam-stack {
+    position: absolute;
+    top: -12px; left: 26%;
+    width: 24px; height: 24px;
+    pointer-events: none;
+  }
+  .steam-puff {
+    position: absolute;
+    left: 0; top: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #EEF6FA 75%, rgba(255,255,255,0) 100%);
+    opacity: 0;
+  }
+  .train-consist.departing .steam-puff {
+    animation: puffRise 1.05s ease-out infinite;
+  }
+  .train-consist.departing .steam-puff:nth-child(2) { animation-delay: .28s; width: 30px; height: 30px; }
+  .train-consist.departing .steam-puff:nth-child(3) { animation-delay: .56s; width: 36px; height: 36px; }
+  @keyframes puffRise {
+    0% { opacity: 0; transform: translate(0, 6px) scale(.45); }
+    25% { opacity: .95; }
+    100% { opacity: 0; transform: translate(44px, -68px) scale(2.1); }
+  }
+
+  /* ================= 互動答題與上車操作面板 ================= */
+  .work-card {
+    padding: clamp(14px, 2.2vw, 20px);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    text-align: center;
+  }
+  .ticket-eq {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 24px; border-radius: 18px;
+    background: #FFF9EB; border: 2.5px solid #D5A35A;
+    box-shadow: 0 4px 0 #DFC59A;
+    font-size: clamp(1.85rem, 5.5vw, 2.55rem); font-weight: 900; color: var(--wood-deep);
+  }
+  .eq-ans-box {
+    min-width: 64px; padding: 2px 12px; border-radius: 12px;
+    background: #FFF2CC; border: 2.5px dashed #DC9A24; color: #9E630A;
+  }
+  .eq-ans-box.solved { background: var(--green-soft); border-style: solid; border-color: var(--green); color: #1E6B37; }
+  .eq-ans-box.wrong { background: var(--warn-soft); border-color: var(--warn); color: #9A4A0A; animation: shake .36s ease; }
+
+  .conductor-row {
+    width: 100%; max-width: 740px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .conductor-avatar {
+    width: clamp(64px, 11vw, 84px); height: auto; flex: none;
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 4px 5px rgba(60, 35, 12, 0.2));
+    transition: transform .2s ease;
+  }
+  .conductor-avatar.cheering { animation: condWave .38s ease-in-out 4; }
+  @keyframes condWave {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-5deg); }
+  }
+  .msg-bar {
+    flex: 1; min-width: 0;
+    min-height: 46px; padding: 10px 14px; border-radius: 15px;
+    background: #F7EFE0; border: 2px solid var(--line);
+    font-size: .96rem; font-weight: 800; line-height: 1.45; color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-bar.good { background: var(--green-soft); border-color: #9ED8AF; color: #1D6434; }
+  .msg-bar.warn { background: var(--warn-soft); border-color: #F3C28E; color: #9A4A0A; }
+
+  /* 連加與跳數輔助條 */
+  .hint-strip {
+    width: 100%; max-width: 720px;
+    padding: 11px 14px; border-radius: 16px;
+    background: #FFFBF0; border: 2px solid #EBC672;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .hint-add-txt { font-size: 1.05rem; font-weight: 900; color: var(--wood-deep); word-break: break-word; }
+  .skip-pills { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+  .sk-bub {
+    min-width: 34px; height: 30px; padding: 0 8px; border-radius: 999px;
+    background: #F4E8D0; border: 2px solid #D9C096;
+    font-weight: 900; font-size: .9rem; color: var(--ink-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .sk-bub.lit { background: #FFE494; border-color: var(--gold-deep); color: var(--wood-deep); transform: scale(1.08); }
+  .sk-bub.final.lit { background: var(--green-soft); border-color: var(--green); color: #1B6332; }
+  .sk-arr { font-weight: 900; color: var(--wood); font-size: .85rem; }
+
+  /* 四選一按鈕 */
+  .choices-grid {
+    width: 100%; max-width: 560px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px;
+  }
+  .cbtn {
+    min-height: 58px; padding: 11px 14px; border-radius: 17px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #FAF0DD 100%);
+    border: 2.5px solid #DEC9A8; box-shadow: 0 5px 0 #C9B18A;
+    font-size: clamp(1.22rem, 3.8vw, 1.52rem); font-weight: 900; color: var(--ink);
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .cbtn:hover { background: #FFF5DE; border-color: #DF9B2A; }
+  .cbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #C9B18A; }
+  .cbtn.right { background: var(--green-soft); border-color: var(--green); color: #1E6B37; box-shadow: 0 5px 0 var(--green-dark); }
+  .cbtn.wrong { background: var(--warn-soft); border-color: var(--warn); color: #9A4A0A; animation: shake .36s ease; }
+
+  /* 內建 0–9 大按鈕數字鍵盤 */
+  .keypad-grid {
+    width: 100%; max-width: 440px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px;
+  }
+  .kbtn {
+    min-height: 54px; border-radius: 15px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #F9EFE0 100%);
+    border: 2.5px solid #DEC9A8; box-shadow: 0 4px 0 #C9B18A;
+    font-size: 1.32rem; font-weight: 900; color: var(--ink);
+    transition: transform .1s;
+  }
+  .kbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #C9B18A; }
+  .kbtn.k-back { background: #FCEFE6; border-color: #E5B996; color: #8F4918; font-size: 1rem; }
+  .kbtn.k-ok { background: linear-gradient(180deg, #5BB56E 0%, var(--green) 100%); border-color: var(--green-dark); color: #fff; box-shadow: 0 4px 0 #21572E; font-size: 1.05rem; }
+
+  /* 關卡 2：候車月台拖拉區（Pointer Events + touch-action: none） */
+  .dock-panel {
+    width: 100%; max-width: 720px;
+    padding: 12px 14px; border-radius: 18px;
+    background: #FAF2E3; border: 2.5px dashed #CFA468;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .dock-label { font-size: .9rem; font-weight: 900; color: var(--wood-deep); }
+  .dock-animals {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .drag-ani-btn {
+    width: 72px; height: 74px; border-radius: 18px;
+    background: #FFFDF8; border: 2.5px solid #DCBF92;
+    box-shadow: 0 5px 0 #C9A978;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    touch-action: none; user-select: none; cursor: grab;
+    transition: transform .12s, border-color .15s;
+  }
+  .drag-ani-btn:hover { transform: translateY(-2px); border-color: #DF9B2A; }
+  .drag-ani-btn:active { cursor: grabbing; transform: scale(.96); }
+  .drag-ani-btn img { width: 50px; height: 50px; object-fit: contain; pointer-events: none; }
+  .drag-ani-btn span { font-size: .74rem; font-weight: 900; color: var(--wood-deep); pointer-events: none; }
+
+  .drag-ghost {
+    position: fixed; z-index: 999; pointer-events: none;
+    width: 68px; height: 68px;
+    transform: translate(-50%, -50%) scale(1.1);
+    filter: drop-shadow(0 8px 12px rgba(60, 35, 12, 0.34));
+  }
+  .drag-ghost img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .tools-row {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .hint-btn {
+    padding: 9px 18px; border-radius: 999px;
+    background: linear-gradient(180deg, #FFF7DF 0%, #FDE5A8 100%);
+    border: 2px solid #DF9E2C; color: #7D4C05;
+    font-weight: 900; font-size: .92rem;
+    box-shadow: 0 4px 0 #C88B1A;
+    transition: transform .12s;
+  }
+  .hint-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #C88B1A; }
+
+  /* ================= 結算畫面 ================= */
+  .result-box {
+    max-width: 640px; margin: 6px auto 0;
+    padding: clamp(22px, 4vw, 34px);
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .badge-ring {
+    width: 118px; height: 118px; border-radius: 50%;
+    background: linear-gradient(180deg, #FFF8E0 0%, #FDE7A8 100%);
+    border: 4px solid #DF9B2A;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px rgba(185, 124, 16, 0.25);
+  }
+  .badge-ring img { width: 88px; height: auto; }
+  .res-stars { font-size: 2.2rem; letter-spacing: 6px; color: #F2B129; }
+  .res-title { font-size: clamp(1.5rem, 4.4vw, 2.05rem); color: var(--wood-deep); }
+  .res-sub { font-size: 1rem; font-weight: 800; color: var(--ink-soft); }
+  .res-stats {
+    width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+  }
+  .stat-tile {
+    padding: 12px; border-radius: 16px;
+    background: var(--cream); border: 2px solid var(--line);
+  }
+  .stat-tile strong { display: block; font-size: 1.35rem; color: var(--wood-deep); }
+  .stat-tile span { font-size: .84rem; font-weight: 800; color: var(--ink-soft); }
+  .res-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+
+  .conf {
+    position: fixed; top: -24px; width: 14px; height: 14px;
+    pointer-events: none; z-index: 999; animation: confFall linear forwards;
+  }
+  @keyframes confFall { to { transform: translateY(108vh) rotate(540deg); opacity: .85; } }
+</style>
+</head>
+<body>
+  <!-- 頂部列：位於遊戲主卡片外方左上角 -->
+  <header class="topbar">
+    <div class="top-left">
+      <a class="home-link" id="link-root-home" href="../../../">← 返回主頁</a>
+      <a class="home-link park-link" id="link-park-hub" href="../">← 車車樂園</a>
+    </div>
+    <div class="top-right">
+      <button class="top-btn hidden" id="btn-back-setup" type="button">返回火車設定</button>
+      <button class="top-btn icon-btn" id="btn-mute" type="button" aria-pressed="false" aria-label="靜音">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <use href="#ico-spk"></use>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="ico-spk">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+      </g>
+      <g id="ico-mute">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </g>
+    </defs>
+  </svg>
+
+  <main class="wrap">
+    <!-- ================= 專屬設定頁 ================= -->
+    <section class="screen active" id="screen-setup" aria-label="乘法小火車設定頁">
+      <div class="wood-shell">
+        <div class="setup-hero" id="setup-hero">
+          <div class="setup-title-plaque">
+            <h1>🚂 乘法小火車</h1>
+            <p>每節車廂人數 × 車廂節數 ＝ 總人數</p>
+          </div>
+          <div class="setup-mini-train" aria-hidden="true">
+            <img id="hero-conductor" class="mini-cond" src="" alt="" />
+            <img id="hero-loco" class="mini-loco" src="" alt="" />
+            <img id="hero-car-1" src="" alt="" />
+            <img id="hero-car-2" src="" alt="" />
+          </div>
+        </div>
+
+        <div class="card setup-body">
+          <!-- 1. 乘數表範圍 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">1</span>
+              <span>選擇乘數表範圍</span>
+              <span class="sec-sub">（每節車廂人數，車廂節數 1–9）</span>
+            </div>
+            <div class="opt-grid-3" role="group" aria-label="乘數表範圍">
+              <button class="choice-card" type="button" data-range="starter" aria-pressed="true">
+                <span class="choice-ico">🌱</span>
+                <span>
+                  <strong>入門組</strong>
+                  <small>2、5、10 的乘數表</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-range="intermediate" aria-pressed="false">
+                <span class="choice-ico">⭐</span>
+                <span>
+                  <strong>進階組</strong>
+                  <small>2、3、4、5、6 的乘數表</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-range="full" aria-pressed="false">
+                <span class="choice-ico">🏆</span>
+                <span>
+                  <strong>完整組</strong>
+                  <small>2–9 基礎乘數表</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 模式切換 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">2</span>
+              <span>選擇練習模式</span>
+            </div>
+            <div class="opt-grid-2" role="group" aria-label="練習模式">
+              <button class="choice-card" type="button" data-timing="relaxed" aria-pressed="true">
+                <span class="choice-ico">🌤️</span>
+                <span>
+                  <strong>輕鬆練習（不限時）</strong>
+                  <small>安心數車廂與跳數，答錯不扣分</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-timing="timed" aria-pressed="false">
+                <span class="choice-ico">⏱️</span>
+                <span>
+                  <strong>計時挑戰</strong>
+                  <small>記錄完成 5 班火車的總用時！</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 選擇關卡 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">3</span>
+              <span>選擇關卡</span>
+              <span class="sec-sub">（每回合 5 題）</span>
+            </div>
+            <div class="opt-grid-3" role="group" aria-label="關卡選擇">
+              <button class="choice-card" type="button" data-level="1" aria-pressed="true">
+                <span class="choice-ico">🚃</span>
+                <span>
+                  <strong>關卡 1・數車廂認乘法</strong>
+                  <small>看車廂先選乘式，再算出總人數發車</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-level="2" aria-pressed="false">
+                <span class="choice-ico">🐻</span>
+                <span>
+                  <strong>關卡 2・請乘客上車！</strong>
+                  <small>拖拉或點擊小動物坐滿車廂再算總數</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-level="3" aria-pressed="false">
+                <span class="choice-ico">🪟</span>
+                <span>
+                  <strong>關卡 3・窗簾點名發車</strong>
+                  <small>車廂先拉上窗簾心算，答錯拉開窗簾跳數</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="l3-input-bar hidden" id="l3-input-bar">
+              <span>🪟 關卡 3 作答方式：</span>
+              <div class="pill-group" role="group" aria-label="關卡 3 作答方式">
+                <button class="mini-pill" type="button" data-l3input="choices" aria-pressed="true">🎯 四選一選項</button>
+                <button class="mini-pill" type="button" data-l3input="keypad" aria-pressed="false">🔢 內建數字鍵盤</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-wrap">
+            <button class="big-btn btn-go" id="btn-start" type="button">🚂 火車進站・開始出發！</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 遊戲對戰／練習畫面 ================= -->
+    <section class="screen" id="screen-game" aria-label="乘法小火車遊玩畫面">
+      <div class="wood-shell">
+        <!-- 進度列 -->
+        <div class="game-hud">
+          <div class="hud-left">
+            <span class="hud-chip" id="hud-level">關卡 1・數車廂認乘法</span>
+            <span class="hud-chip" id="hud-q">第 1 / 5 題</span>
+            <span class="q-dots" id="hud-dots" aria-hidden="true"></span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-chip hidden" id="hud-timer">⏱️ 00:00</span>
+            <span class="hud-chip" id="hud-score">⭐ 已發車 0 班</span>
+          </div>
+        </div>
+
+        <!-- 軟陶草地與鐵軌主舞台 -->
+        <div class="stage-frame" id="stage-frame">
+          <div class="stage-banner" id="stage-banner">每節坐 <b>4</b> 位乘客，共有 <b>3</b> 節車廂</div>
+          <div class="train-viewport" id="train-viewport">
+            <div class="train-consist" id="train-consist"></div>
+          </div>
+          <span class="scroll-tip hidden" id="scroll-tip">← 左右滑動查看全部車廂 →</span>
+        </div>
+
+        <!-- 題目互動操作區 -->
+        <div class="card work-card">
+          <div class="ticket-eq hidden" id="ticket-eq">
+            <span id="eq-a">4</span>
+            <span>×</span>
+            <span id="eq-b">3</span>
+            <span>=</span>
+            <span class="eq-ans-box" id="eq-ans">?</span>
+          </div>
+
+          <div class="conductor-row">
+            <img class="conductor-avatar" id="conductor-avatar" src="" alt="熊熊車長" />
+            <div class="msg-bar" id="msg-bar" aria-live="polite">先看看月台上的小火車，選出正確的乘法算式吧！</div>
+          </div>
+
+          <!-- 連加與跳數提示列 -->
+          <div class="hint-strip hidden" id="hint-strip" aria-live="polite">
+            <div class="hint-add-txt" id="hint-add-txt">4 + 4 + 4</div>
+            <div class="skip-pills" id="hint-skip-pills"></div>
+          </div>
+
+          <!-- 關卡 2 候車月台拖拉區 -->
+          <div class="dock-panel hidden" id="dock-panel">
+            <div class="dock-label">拖拉小動物到車廂，或直接點擊車廂讓小動物上車！（點已坐好的動物可下車）</div>
+            <div class="dock-animals" id="dock-animals"></div>
+            <div class="tools-row">
+              <button class="big-btn btn-go" id="btn-check-board" type="button" style="min-height:46px;padding:8px 22px;font-size:1rem;">✓ 檢查人數，準備算總數！</button>
+              <button class="big-btn btn-soft" id="btn-clear-board" type="button" style="min-height:46px;padding:8px 18px;font-size:.94rem;">↺ 清空乘客</button>
+            </div>
+          </div>
+
+          <!-- 四選一選項 -->
+          <div class="choices-grid hidden" id="choices-grid"></div>
+
+          <!-- 內建數字鍵盤（關卡 3 可用） -->
+          <div class="keypad-grid hidden" id="keypad-grid"></div>
+
+          <!-- 輔助按鈕列 -->
+          <div class="tools-row" id="tools-row">
+            <button class="hint-btn hidden" id="btn-hint" type="button">💡 小幫手提示（跳數亮燈）</button>
+            <button class="mini-pill hidden" id="btn-toggle-l3" type="button">切換作答方式</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 站長結算畫面 ================= -->
+    <section class="screen" id="screen-result" aria-label="完成回合結算畫面">
+      <div class="wood-shell">
+        <div class="card result-box">
+          <div class="badge-ring"><img id="res-loco-img" src="" alt="窗簾點名發車徽章" /></div>
+          <div class="res-stars" id="res-stars">★★★</div>
+          <h2 class="res-title" id="res-title">太棒了！榮獲小小站長徽章！</h2>
+          <p class="res-sub" id="res-sub">5 班乘法小火車全部順利出發！</p>
+          <div class="res-stats" id="res-stats"></div>
+          <div class="res-actions">
+            <button class="big-btn btn-go" id="btn-rematch" type="button">↻ 再開 5 班車</button>
+            <button class="big-btn btn-coral" id="btn-next-level" type="button">挑戰下一關 →</button>
+            <button class="big-btn btn-soft" id="btn-to-setup" type="button">切換關卡與設定</button>
+            <a class="big-btn btn-soft" id="res-link-park" href="../">← 車車樂園</a>
+            <a class="big-btn btn-soft" id="res-link-root" href="../../../">← 返回主頁</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drag-ghost hidden" id="drag-ghost"><img id="drag-ghost-img" src="" alt="" /></div>
+
+<script>
+(() => {
+  const ASSETS = {
+    bg: "../assets/train-bg.jpg",
+    loco: "../assets/loco.png",
+    conductor: "../assets/conductor.png",
+    cars: ["../assets/car-blue.png", "../assets/car-yellow.png", "../assets/car-red.png"],
+    animals: [
+      { id: "bear",  name: "小熊",   src: "../assets/animal-bear.png" },
+      { id: "bunny", name: "小兔",   src: "../assets/animal-bunny.png" },
+      { id: "cat",   name: "小貓",   src: "../assets/animal-cat.png" },
+      { id: "puppy", name: "小狗",   src: "../assets/animal-puppy.png" },
+      { id: "fox",   name: "小狐狸", src: "../assets/animal-fox.png" },
+      { id: "panda", name: "小熊貓", src: "../assets/animal-panda.png" }
+    ]
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // 套用背景與封面圖片
+  $("#setup-hero").style.backgroundImage = `url("${ASSETS.bg}")`;
+  $("#stage-frame").style.backgroundImage = `url("${ASSETS.bg}")`;
+  $("#hero-conductor").src = ASSETS.conductor;
+  $("#hero-loco").src = ASSETS.loco;
+  $("#hero-car-1").src = ASSETS.cars[0];
+  $("#hero-car-2").src = ASSETS.cars[1];
+  $("#conductor-avatar").src = ASSETS.conductor;
+  $("#res-loco-img").src = ASSETS.conductor;
+
+  // ---------- Web Audio 音效（含可愛蒸汽火車汽笛「嗚—嗚—」與車輪行駛聲） ----------
+  let audioCtx = null;
+  let muted = store.get("vtrain-muted", false);
+  function ac() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.03);
+  }
+  function noiseBurst(dur, vol = 0.06, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.6));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1100;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    src.start(ctx.currentTime + delay);
+  }
+
+  const sfx = {
+    click() { tone(520, 0.06, "triangle", 0.1); },
+    board() { tone(540, 0.07, "sine", 0.13, 0); tone(760, 0.09, "sine", 0.13, 0.045); },
+    unboard() { tone(480, 0.07, "triangle", 0.1, 0); tone(360, 0.08, "triangle", 0.1, 0.05); },
+    softWrong() { tone(310, 0.12, "triangle", 0.12, 0); tone(245, 0.16, "triangle", 0.12, 0.11); },
+    stepOk() { tone(587.3, 0.09, "sine", 0.14, 0); tone(880, 0.15, "sine", 0.14, 0.08); },
+    skip(i) {
+      const sc = [392, 440, 494, 523.25, 587.3, 659.25, 740, 784, 880];
+      tone(sc[i % sc.length], 0.09, "triangle", 0.11, 0);
+    },
+    arrive() { tone(659.25, 0.1, "sine", 0.1, 0); tone(783.99, 0.16, "sine", 0.11, 0.1); },
+    curtain() {
+      noiseBurst(0.14, 0.06, 0);
+      tone(523.25, 0.08, "sine", 0.09, 0.05);
+      tone(698.46, 0.12, "sine", 0.1, 0.12);
+    },
+    depart() {
+      // 可愛兩聲蒸汽汽笛「嗚—嗚—」
+      [0, 0.34].forEach((d, idx) => {
+        const dur = idx === 0 ? 0.24 : 0.42;
+        tone(523.25, dur, "triangle", 0.13, d);
+        tone(659.25, dur, "sine", 0.11, d);
+        tone(783.99, dur, "sine", 0.07, d);
+      });
+      // 車輪行駛「喀嚓喀嚓」與白煙噗噗聲
+      for (let i = 0; i < 6; i++) {
+        noiseBurst(0.11, 0.08, 0.22 + i * 0.22);
+      }
+    },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.24, "triangle", 0.15, i * 0.09));
+    }
+  };
+
+  function renderMute() {
+    const b = $("#btn-mute");
+    b.querySelector("use").setAttribute("href", muted ? "#ico-mute" : "#ico-spk");
+    b.setAttribute("aria-pressed", String(muted));
+    b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+  }
+  $("#btn-mute").addEventListener("click", () => {
+    muted = !muted; store.set("vtrain-muted", muted); renderMute(); if (!muted) sfx.click();
+  });
+  renderMute();
+
+  // ---------- 遊戲設定與狀態 ----------
+  const RANGES = {
+    starter:      { label: "入門組（2、5、10）",      tables: [2, 5, 10] },
+    intermediate: { label: "進階組（2、3、4、5、6）", tables: [2, 3, 4, 5, 6] },
+    full:         { label: "完整組（2–9 基礎表）",    tables: [2, 3, 4, 5, 6, 7, 8, 9] }
+  };
+  const LEVEL_NAMES = {
+    1: "關卡 1・數車廂認乘法",
+    2: "關卡 2・請乘客上車！",
+    3: "關卡 3・窗簾點名發車"
+  };
+
+  const G = {
+    range: "starter",
+    timing: "relaxed",    // "relaxed" | "timed"
+    level: 1,             // 1 | 2 | 3
+    l3Input: "choices",   // "choices" | "keypad"
+    totalQ: 5,
+    qIdx: 0,
+    questions: [],        // [{ a, b, ans }]
+    step: "eq",           // L1: "eq"->"ans" | L2: "board"->"ans" | L3: "ans"
+    carCounts: [],        // L2: array of length b, storing array of animal indices per carriage
+    typed: "",
+    firstTryClean: 0,
+    hadMistake: false,
+    busy: false,
+    runId: 0,
+    hintId: 0,
+    startTime: 0,
+    timerHandle: null,
+    l3CurtainOpen: false
+  };
+
+  function showScreen(id) {
+    if (id !== "screen-game") {
+      G.runId++;
+      G.hintId++;
+      G.busy = false;
+      stopTimer();
+      endDrag();
+    }
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function renderSetup() {
+    $$("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === G.range)));
+    $$("[data-timing]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.timing === G.timing)));
+    $$("[data-level]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.level) === G.level)));
+    $$("[data-l3input]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l3input === G.l3Input)));
+    $("#l3-input-bar").classList.toggle("hidden", G.level !== 3);
+  }
+
+  $$("[data-range]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.range = b.dataset.range; renderSetup(); }));
+  $$("[data-timing]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.timing = b.dataset.timing; renderSetup(); }));
+  $$("[data-level]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.level = Number(b.dataset.level); renderSetup(); }));
+  $$("[data-l3input]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); G.l3Input = b.dataset.l3input; renderSetup(); }));
+
+  // ---------- 計時器 ----------
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  function startTimer() {
+    stopTimer();
+    G.startTime = Date.now();
+    if (G.timing === "timed") {
+      $("#hud-timer").classList.remove("hidden");
+      $("#hud-timer").textContent = "⏱️ 00:00";
+      G.timerHandle = setInterval(() => {
+        const sec = Math.floor((Date.now() - G.startTime) / 1000);
+        $("#hud-timer").textContent = `⏱️ ${formatTime(sec)}`;
+      }, 500);
+    } else {
+      $("#hud-timer").classList.add("hidden");
+    }
+  }
+  function stopTimer() {
+    if (G.timerHandle) { clearInterval(G.timerHandle); G.timerHandle = null; }
+  }
+
+  // ---------- 生成 10 題合法整數題目 ----------
+  function generateQuestions() {
+    const tables = RANGES[G.range].tables;
+    const list = [];
+    let lastKey = "";
+    for (let i = 0; i < G.totalQ; i++) {
+      let a, b;
+      // 關卡 1 & 2 讓節數循序豐富（多為 2–6 節，亦有 1, 7, 8, 9 節）；關卡 3 涵蓋完整 1–9 節
+      const maxB = G.level === 2 ? (i < 2 ? 4 : i < 4 ? 6 : 8) : (i < 2 ? 5 : 9);
+      const minB = G.level === 1 && i < 4 ? 2 : 1;
+      for (let t = 0; t < 30; t++) {
+        a = tables[rand(0, tables.length - 1)];
+        b = rand(minB, maxB);
+        if (G.level === 1 && i < 3 && a === b) continue; // 前半段優先出不同數，強化順序辨析
+        if (`${a}x${b}` !== lastKey) break;
+      }
+      lastKey = `${a}x${b}`;
+      list.push({ a, b, ans: a * b });
+    }
+    return list;
+  }
+
+  // ---------- 建立候車月台與數字鍵盤 ----------
+  function buildDock() {
+    const wrap = $("#dock-animals");
+    wrap.innerHTML = "";
+    ASSETS.animals.forEach((ani, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "drag-ani-btn";
+      btn.innerHTML = `<img src="${ani.src}" alt="${ani.name}" /><span>${ani.name}</span>`;
+      btn.addEventListener("pointerdown", (e) => startAnimalDrag(e, idx));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildKeypad() {
+    const kp = $("#keypad-grid");
+    kp.innerHTML = "";
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "BACK", "OK"].forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "kbtn" + (k === "BACK" ? " k-back" : k === "OK" ? " k-ok" : "");
+      b.textContent = k === "BACK" ? "⌫ 退格" : k === "OK" ? "✓ 發車" : k;
+      b.addEventListener("click", () => {
+        ac();
+        if (G.busy || G.level !== 3 || G.step !== "ans") return;
+        if (k === "BACK") {
+          if (G.typed.length) { G.typed = G.typed.slice(0, -1); sfx.click(); updateEqAnsDisplay(); }
+        } else if (k === "OK") {
+          submitKeypad();
+        } else if (G.typed.length < 3) {
+          G.typed = (G.typed === "0" ? k : G.typed + k);
+          sfx.click();
+          updateEqAnsDisplay();
+        }
+      });
+      kp.appendChild(b);
+    });
+  }
+
+  function updateEqAnsDisplay(state = "") {
+    const box = $("#eq-ans");
+    box.textContent = G.typed !== "" ? G.typed : "?";
+    box.className = "eq-ans-box" + (state ? " " + state : "");
+  }
+
+  // ---------- 渲染火車與車廂 ----------
+  function computeCarWidth(b, a) {
+    if (b <= 3) return a >= 8 ? 148 : 138;
+    if (b <= 5) return a >= 8 ? 134 : 122;
+    return a >= 8 ? 124 : 112;
+  }
+
+  function renderTrain({ b, a, counts, interactive = false, curtained = false }) {
+    const consist = $("#train-consist");
+    const carW = computeCarWidth(b, a);
+    const aniSz = a <= 5 ? 25 : 21;
+    consist.style.setProperty("--car-w", `${carW}px`);
+    consist.style.setProperty("--ani-sz", `${aniSz}px`);
+    consist.innerHTML = "";
+
+    // 左側蒸汽火車頭（朝左前進）＋ 3 朵蒸氣白煙
+    const loco = document.createElement("div");
+    loco.className = "loco-unit";
+    loco.innerHTML = `
+      <div class="steam-stack" aria-hidden="true">
+        <span class="steam-puff"></span>
+        <span class="steam-puff"></span>
+        <span class="steam-puff"></span>
+      </div>
+      <img class="loco-sprite" src="${ASSETS.loco}" alt="蒸汽火車頭" />`;
+    consist.appendChild(loco);
+
+    for (let i = 0; i < b; i++) {
+      const carSprite = ASSETS.cars[i % ASSETS.cars.length];
+      const seated = counts[i] || [];
+      const unit = document.createElement("div");
+      unit.className = "carriage-unit" + (curtained ? " curtained" : "");
+      unit.id = `car-unit-${i}`;
+      unit.dataset.carIdx = i;
+
+      const cols = a <= 5 ? Math.max(2, Math.min(5, Math.max(a, seated.length))) : 5;
+      let seatHTML = "";
+      if (seated.length === 0) {
+        seatHTML = `<span class="seat-empty-hint">${interactive ? "點我或拖入" : "空車廂"}</span>`;
+      } else {
+        seatHTML = `<div class="seat-grid" style="grid-template-columns:repeat(${cols}, ${aniSz}px)">` +
+          seated.map((aIdx, sIdx) => `<img class="seat-ani${interactive ? " removable" : ""}" data-car="${i}" data-slot="${sIdx}" src="${ASSETS.animals[aIdx].src}" alt="${ASSETS.animals[aIdx].name}" title="${interactive ? "點一下下車" : ""}" />`).join("") +
+          `</div>`;
+      }
+
+      if (curtained) {
+        seatHTML = `
+          <div class="deck-curtain-wrap">
+            ${seatHTML}
+            <div class="curtain-overlay" aria-hidden="true">
+              <div class="curtain-rod"></div>
+              <div class="curtain-half left"></div>
+              <div class="curtain-half right"></div>
+              <div class="curtain-badge"><span>🪟 每節 ${a} 位</span></div>
+            </div>
+          </div>`;
+      }
+
+      const countClass = interactive ? (seated.length === a ? " ok" : seated.length > a ? " over" : "") : "";
+      const toolsHTML = interactive
+        ? `<div class="deck-tools">
+             <button class="car-mini-btn add-btn" type="button" data-addone="${i}">＋1</button>
+             ${seated.length > 0 ? `<button class="car-mini-btn sub-btn" type="button" data-removeone="${i}">−1</button>` : ""}
+           </div>`
+        : "";
+
+      // 車窗內探頭小動物（1位出現左窗，2位以上兩窗都探頭！）
+      let peepersHTML = "";
+      if (seated.length >= 1) peepersHTML += `<img class="win-peeper" src="${ASSETS.animals[seated[0]].src}" alt="" />`;
+      if (seated.length >= 2) peepersHTML += `<img class="win-peeper" src="${ASSETS.animals[seated[1]].src}" alt="" />`;
+
+      const winCurtainHTML = curtained
+        ? `<div class="win-curtain" aria-hidden="true">
+             <div class="win-curtain-half left"></div>
+             <div class="win-curtain-half right"></div>
+           </div>`
+        : "";
+
+      unit.innerHTML = `
+        <span class="car-skip-bubble${i === b - 1 ? " final" : ""}" id="carskip-${i}">${a * (i + 1)}</span>
+        <div class="seat-deck" data-dropcar="${i}">
+          <div class="deck-head">
+            <span>第 ${i + 1} 節</span>
+            <span class="deck-count${countClass}">${seated.length} 位</span>
+          </div>
+          ${seatHTML}
+          ${toolsHTML}
+        </div>
+        <div class="car-body-wrap${interactive ? " interactive" : ""}" data-dropcar="${i}" data-tapcar="${i}">
+          <div class="win-peepers">${peepersHTML}</div>
+          ${winCurtainHTML}
+          <img class="car-sprite" src="${carSprite}" alt="第 ${i + 1} 節車廂" />
+        </div>`;
+
+      consist.appendChild(unit);
+    }
+
+    if (interactive) {
+      consist.querySelectorAll("[data-tapcar]").forEach((el) => {
+        el.addEventListener("click", () => {
+          if (G.busy || G.step !== "board") return;
+          boardOneAnimal(Number(el.dataset.tapcar), rand(0, ASSETS.animals.length - 1));
+        });
+      });
+      consist.querySelectorAll(".seat-ani.removable").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (G.busy || G.step !== "board") return;
+          unboardOneAnimal(Number(el.dataset.car), Number(el.dataset.slot));
+        });
+      });
+      consist.querySelectorAll("[data-addone]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (G.busy || G.step !== "board") return;
+          boardOneAnimal(Number(el.dataset.addone), rand(0, ASSETS.animals.length - 1));
+        });
+      });
+      consist.querySelectorAll("[data-removeone]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (G.busy || G.step !== "board") return;
+          const c = Number(el.dataset.removeone);
+          unboardOneAnimal(c, G.carCounts[c].length - 1);
+        });
+      });
+    }
+
+    requestAnimationFrame(() => {
+      const vp = $("#train-viewport");
+      const needScroll = vp.scrollWidth > vp.clientWidth + 12;
+      $("#scroll-tip").classList.toggle("hidden", !needScroll);
+    });
+  }
+
+  function openAllCurtains() {
+    G.l3CurtainOpen = true;
+    sfx.curtain();
+    $$(".carriage-unit.curtained").forEach((el) => {
+      el.classList.remove("curtained");
+      el.classList.add("curtain-opened");
+    });
+  }
+
+  // ---------- 關卡 2：上車／下車與 Pointer Events 拖拉 ----------
+  function boardOneAnimal(carIdx, aniIdx) {
+    const q = G.questions[G.qIdx];
+    const maxCap = Math.min(12, q.a + 2);
+    if (G.carCounts[carIdx].length >= maxCap) {
+      sfx.softWrong();
+      setMsg(`第 ${carIdx + 1} 節車廂已經坐太多人囉（目標每節 ${q.a} 位），點一下小動物可以下車！`, "warn");
+      return;
+    }
+    ac(); sfx.board();
+    G.carCounts[carIdx].push(aniIdx);
+    renderTrain({ b: q.b, a: q.a, counts: G.carCounts, interactive: true });
+  }
+
+  function unboardOneAnimal(carIdx, slotIdx) {
+    const q = G.questions[G.qIdx];
+    if (!G.carCounts[carIdx] || !G.carCounts[carIdx].length) return;
+    ac(); sfx.unboard();
+    G.carCounts[carIdx].splice(slotIdx, 1);
+    renderTrain({ b: q.b, a: q.a, counts: G.carCounts, interactive: true });
+  }
+
+  let dragState = null;
+  function startAnimalDrag(e, aniIdx) {
+    if (G.busy || G.level !== 2 || G.step !== "board") return;
+    e.preventDefault();
+    ac();
+    const ghost = $("#drag-ghost");
+    $("#drag-ghost-img").src = ASSETS.animals[aniIdx].src;
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+    ghost.classList.remove("hidden");
+    dragState = { aniIdx, pointerId: e.pointerId, hoveredCar: null };
+    window.addEventListener("pointermove", onDragMove, { passive: false });
+    window.addEventListener("pointerup", onDragEnd);
+    window.addEventListener("pointercancel", onDragEnd);
+  }
+
+  function onDragMove(e) {
+    if (!dragState) return;
+    e.preventDefault();
+    const ghost = $("#drag-ghost");
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+
+    $$(".carriage-unit.drop-over").forEach((el) => el.classList.remove("drop-over"));
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const carEl = hit ? hit.closest(".carriage-unit") : null;
+    if (carEl) {
+      carEl.classList.add("drop-over");
+      dragState.hoveredCar = Number(carEl.dataset.carIdx);
+    } else {
+      dragState.hoveredCar = null;
+    }
+  }
+
+  function onDragEnd() {
+    if (!dragState) return;
+    const { aniIdx, hoveredCar } = dragState;
+    endDrag();
+    if (hoveredCar !== null && !Number.isNaN(hoveredCar)) {
+      boardOneAnimal(hoveredCar, aniIdx);
+    }
+  }
+
+  function endDrag() {
+    dragState = null;
+    $("#drag-ghost").classList.add("hidden");
+    $$(".carriage-unit.drop-over").forEach((el) => el.classList.remove("drop-over"));
+    window.removeEventListener("pointermove", onDragMove);
+    window.removeEventListener("pointerup", onDragEnd);
+    window.removeEventListener("pointercancel", onDragEnd);
+  }
+
+  // ---------- 開始遊戲與回合控制 ----------
+  function startGame() {
+    G.runId++;
+    G.hintId++;
+    G.qIdx = 0;
+    G.firstTryClean = 0;
+    G.questions = generateQuestions();
+    G.busy = false;
+
+    buildDock();
+    buildKeypad();
+    $("#hud-level").textContent = LEVEL_NAMES[G.level];
+    showScreen("screen-game");
+    startTimer();
+    loadQuestion(true);
+  }
+
+  function updateHUD() {
+    $("#hud-q").textContent = `第 ${Math.min(G.qIdx + 1, G.totalQ)} / ${G.totalQ} 題`;
+    $("#hud-score").textContent = `⭐ 已發車 ${G.qIdx} 班`;
+    $("#hud-dots").innerHTML = G.questions.map((_, i) => `<span class="q-dot ${i < G.qIdx ? "done" : i === G.qIdx ? "now" : ""}"></span>`).join("");
+  }
+
+  function setMsg(html, mood = "") {
+    const m = $("#msg-bar");
+    m.className = "msg-bar" + (mood ? " " + mood : "");
+    m.innerHTML = html;
+  }
+
+  async function arriveTrain(myRun) {
+    const consist = $("#train-consist");
+    $("#conductor-avatar").classList.remove("cheering");
+    consist.classList.remove("departing");
+    consist.classList.add("off-right");
+    void consist.offsetWidth;
+    await sleep(40);
+    if (myRun !== G.runId) return;
+    consist.classList.remove("off-right");
+    sfx.arrive();
+    await sleep(520);
+  }
+
+  async function departTrainAndNext(myRun) {
+    G.busy = true;
+    $("#choices-grid").classList.add("hidden");
+    $("#keypad-grid").classList.add("hidden");
+    $("#dock-panel").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    $("#btn-toggle-l3").classList.add("hidden");
+
+    const q = G.questions[G.qIdx];
+    $("#eq-ans").textContent = String(q.ans);
+    $("#eq-ans").className = "eq-ans-box solved";
+
+    // 若在關卡 3 窗簾尚未拉開，發車前先拉開窗簾讓小動物揮手慶祝出發！
+    if (G.level === 3 && !G.l3CurtainOpen) {
+      openAllCurtains();
+      $("#stage-banner").innerHTML = `🎉 窗簾拉開！每節 <b>${q.a}</b> 位、共 <b>${q.b}</b> 節，全部 <b>${q.ans}</b> 位乘客揮手出發！`;
+      setMsg(`🪟 窗簾拉開囉！答對了 <b>${q.a} × ${q.b} = ${q.ans}</b>，小動物準備出發！`, "good");
+      await sleep(480);
+      if (myRun !== G.runId) return;
+    }
+
+    setMsg(`🚂 嗚——嗚——！答對了 <b>${q.a} × ${q.b} = ${q.ans}</b>，小火車滿載出發！`, "good");
+    sfx.depart();
+
+    const cond = $("#conductor-avatar");
+    cond.classList.remove("cheering"); void cond.offsetWidth; cond.classList.add("cheering");
+    const consist = $("#train-consist");
+    consist.classList.remove("off-right");
+    void consist.offsetWidth;
+    consist.classList.add("departing");
+
+    await sleep(1650);
+    if (myRun !== G.runId) return;
+
+    if (!G.hadMistake) G.firstTryClean++;
+    G.qIdx++;
+    if (G.qIdx >= G.totalQ) {
+      showResult();
+    } else {
+      loadQuestion(false);
+    }
+  }
+
+  async function loadQuestion() {
+    const myRun = G.runId;
+    G.hintId++;
+    G.busy = true;
+    G.hadMistake = false;
+    G.typed = "";
+    G.l3CurtainOpen = false;
+
+    const q = G.questions[G.qIdx];
+    updateHUD();
+
+    $("#hint-strip").classList.add("hidden");
+    $("#dock-panel").classList.add("hidden");
+    $("#choices-grid").classList.add("hidden");
+    $("#keypad-grid").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    $("#btn-toggle-l3").classList.add("hidden");
+    $("#ticket-eq").classList.add("hidden");
+    $("#eq-a").textContent = q.a;
+    $("#eq-b").textContent = q.b;
+    updateEqAnsDisplay();
+
+    if (G.level === 1) {
+      G.step = "eq";
+      const counts = Array.from({ length: q.b }, (_, c) => Array.from({ length: q.a }, (_, i) => (c * 2 + i) % ASSETS.animals.length));
+      $("#stage-banner").innerHTML = `每節坐 <b>${q.a}</b> 位乘客，共有 <b>${q.b}</b> 節車廂`;
+      renderTrain({ b: q.b, a: q.a, counts, interactive: false });
+      await arriveTrain(myRun);
+      if (myRun !== G.runId) return;
+      G.busy = false;
+      renderL1Step1();
+    } else if (G.level === 2) {
+      G.step = "board";
+      G.carCounts = Array.from({ length: q.b }, () => []);
+      $("#stage-banner").innerHTML = `任務：共 <b>${q.b}</b> 節車廂，每節坐 <b>${q.a}</b> 位乘客（${q.a} × ${q.b}）`;
+      renderTrain({ b: q.b, a: q.a, counts: G.carCounts, interactive: true });
+      await arriveTrain(myRun);
+      if (myRun !== G.runId) return;
+      G.busy = false;
+      $("#dock-panel").classList.remove("hidden");
+      setMsg(`請把小動物放進每一節車廂，讓 <b>每節都坐滿 ${q.a} 位</b>，放好再按「檢查人數」！`);
+    } else {
+      G.step = "ans";
+      const fullCounts = Array.from({ length: q.b }, (_, c) => Array.from({ length: q.a }, (_, i) => (c * 2 + i) % ASSETS.animals.length));
+      $("#stage-banner").innerHTML = `🪟 窗簾已拉上！每節 <b>${q.a}</b> 位乘客，共有 <b>${q.b}</b> 節車廂`;
+      renderTrain({ b: q.b, a: q.a, counts: fullCounts, interactive: false, curtained: true });
+      await arriveTrain(myRun);
+      if (myRun !== G.runId) return;
+      G.busy = false;
+      renderL3AnswerUI();
+    }
+  }
+
+  // ---------- 選項生成（保證精確整數與教學辨析） ----------
+  function makeEqChoices(a, b) {
+    const opts = [{ text: `${a} × ${b}`, right: true, reason: "ok" }];
+    const seen = new Set([`${a} × ${b}`]);
+    const add = (text, reason) => { if (!seen.has(text)) { seen.add(text); opts.push({ text, right: false, reason }); } };
+    if (a !== b) add(`${b} × ${a}`, "swap");
+    add(`${a} + ${b}`, "add");
+    if (b < 9) add(`${a} × ${b + 1}`, "near");
+    if (b > 1) add(`${a} × ${b - 1}`, "near");
+    add(`${a + 1} × ${b}`, "near");
+    return shuffle(opts.slice(0, 4));
+  }
+
+  function makeNumChoices(a, b, ans) {
+    const vals = [ans];
+    const push = (v) => { if (Number.isInteger(v) && v >= 1 && !vals.includes(v)) vals.push(v); };
+    shuffle([a * (b + 1), a * Math.max(1, b - 1), a + b, ans + 2, ans - 2, ans + 1, ans - 1, ans + a, ans - a])
+      .forEach((v) => { if (vals.length < 4) push(v); });
+    let pad = 3;
+    while (vals.length < 4) { push(ans + pad); pad++; }
+    return shuffle(vals).map((v) => ({ text: String(v), val: v, right: v === ans }));
+  }
+
+  // ---------- 關卡 1：數車廂認乘法 ----------
+  function renderL1Step1() {
+    const q = G.questions[G.qIdx];
+    $("#ticket-eq").classList.add("hidden");
+    $("#btn-hint").classList.add("hidden");
+    setMsg(`步驟 1：每節坐 <b>${q.a}</b> 人、共有 <b>${q.b}</b> 節車廂，要選哪一道乘法算式？`);
+    renderChoiceButtons(makeEqChoices(q.a, q.b), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        sfx.stepOk();
+        G.step = "ans";
+        setTimeout(() => renderL1Step2(), 420);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        if (opt.reason === "swap") {
+          setMsg(`每節坐 <b>${q.a}</b> 人、共有 <b>${q.b}</b> 節車廂，所以是 <b>${q.a} × ${q.b}</b> 喔！再選一次！`, "warn");
+        } else if (opt.reason === "add") {
+          setMsg(`這是加法不是乘法喔！每節坐 ${q.a} 人、共 ${q.b} 節，要用「×」來表示！`, "warn");
+        } else {
+          setMsg(`差一點點！再數數每節坐 ${q.a} 人、共有 ${q.b} 節，選出「每節人數 × 節數」！`, "warn");
+        }
+      }
+    });
+  }
+
+  function renderL1Step2() {
+    const q = G.questions[G.qIdx];
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.remove("hidden");
+    setMsg(`步驟 2：算式答對囉！現在算算 <b>${q.a} × ${q.b}</b> 總共有幾位乘客？`);
+    renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        departTrainAndNext(G.runId);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        setMsg(`差一點點！按「💡 小幫手提示」一節一節跳數看看，再選一次！`, "warn");
+        runSkipHint();
+      }
+    });
+  }
+
+  // ---------- 關卡 2：檢查乘客上車並算總數 ----------
+  $("#btn-clear-board").addEventListener("click", () => {
+    if (G.busy || G.level !== 2 || G.step !== "board") return;
+    ac(); sfx.unboard();
+    const q = G.questions[G.qIdx];
+    G.carCounts = Array.from({ length: q.b }, () => []);
+    renderTrain({ b: q.b, a: q.a, counts: G.carCounts, interactive: true });
+    setMsg(`已清空全部乘客，重新安排每節坐 <b>${q.a}</b> 位乘客吧！`);
+  });
+
+  $("#btn-check-board").addEventListener("click", () => {
+    if (G.busy || G.level !== 2 || G.step !== "board") return;
+    ac();
+    const q = G.questions[G.qIdx];
+    $$(".carriage-unit.err-car, .carriage-unit.err-shake").forEach((el) => el.classList.remove("err-car", "err-shake"));
+
+    let badIdx = -1;
+    for (let i = 0; i < q.b; i++) {
+      if (G.carCounts[i].length !== q.a) { badIdx = i; break; }
+    }
+    if (badIdx !== -1) {
+      G.hadMistake = true;
+      sfx.softWrong();
+      const cnt = G.carCounts[badIdx].length;
+      const el = $(`#car-unit-${badIdx}`);
+      if (el) {
+        el.classList.add("err-car", "err-shake");
+        el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+      if (cnt < q.a) {
+        setMsg(`第 <b>${badIdx + 1}</b> 節車廂現在坐了 ${cnt} 位，還要再上來 <b>${q.a - cnt}</b> 位才滿 ${q.a} 位喔！`, "warn");
+      } else {
+        setMsg(`第 <b>${badIdx + 1}</b> 節車廂坐了 ${cnt} 位，多出 <b>${cnt - q.a}</b> 位囉，點一下小動物讓牠下車！`, "warn");
+      }
+      return;
+    }
+
+    // 全部車廂人數正確！轉為回答總人數
+    sfx.stepOk();
+    G.step = "ans";
+    $("#dock-panel").classList.add("hidden");
+    renderTrain({ b: q.b, a: q.a, counts: G.carCounts, interactive: false });
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.remove("hidden");
+    setMsg(`🎉 每節都坐好 <b>${q.a}</b> 位乘客囉！現在算算 <b>${q.a} × ${q.b}</b> 總共有幾位乘客即可發車！`, "good");
+
+    renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+      if (G.busy) return;
+      ac();
+      if (opt.right) {
+        btn.classList.add("right");
+        departTrainAndNext(G.runId);
+      } else {
+        G.hadMistake = true;
+        sfx.softWrong();
+        btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+        setMsg(`差一點點！一起看車廂逐節亮燈跳數，再選一次喔！`, "warn");
+        runSkipHint();
+      }
+    });
+  });
+
+  // ---------- 關卡 3：窗簾點名發車 ----------
+  function renderL3AnswerUI() {
+    const q = G.questions[G.qIdx];
+    $("#ticket-eq").classList.remove("hidden");
+    updateEqAnsDisplay();
+    $("#btn-hint").classList.toggle("hidden", !G.l3CurtainOpen);
+    const tgl = $("#btn-toggle-l3");
+    tgl.textContent = G.l3Input === "choices" ? "🔢 改用數字鍵盤" : "🎯 改用四選一";
+    tgl.classList.remove("hidden");
+
+    if (!G.l3CurtainOpen) {
+      setMsg(`車廂窗簾先拉上囉！每節 <b>${q.a}</b> 位、共有 <b>${q.b}</b> 節，請心算 <b>${q.a} × ${q.b}</b>，答對馬上拉開窗簾發車！`);
+    } else {
+      setMsg(`窗簾已拉開點名！看看每節 <b>${q.a}</b> 位、共 <b>${q.b}</b> 節，選出總人數就能發車！`);
+    }
+
+    if (G.l3Input === "choices") {
+      $("#keypad-grid").classList.add("hidden");
+      renderChoiceButtons(makeNumChoices(q.a, q.b, q.ans), (opt, btn) => {
+        if (G.busy) return;
+        ac();
+        if (opt.right) {
+          btn.classList.add("right");
+          departTrainAndNext(G.runId);
+        } else {
+          handleL3Wrong(btn);
+        }
+      });
+    } else {
+      $("#choices-grid").classList.add("hidden");
+      $("#keypad-grid").classList.remove("hidden");
+      G.typed = "";
+      updateEqAnsDisplay();
+    }
+  }
+
+  function submitKeypad() {
+    if (G.typed === "") {
+      sfx.softWrong();
+      setMsg("請先按數字鍵盤輸入答案，再按「✓ 發車」喔！", "warn");
+      updateEqAnsDisplay("wrong");
+      return;
+    }
+    const q = G.questions[G.qIdx];
+    if (Number(G.typed) === q.ans) {
+      departTrainAndNext(G.runId);
+    } else {
+      handleL3Wrong(null);
+      G.typed = "";
+      setTimeout(() => { if (!G.busy && G.level === 3) updateEqAnsDisplay(); }, 450);
+    }
+  }
+
+  async function handleL3Wrong(btn) {
+    const myRun = G.runId;
+    G.hadMistake = true;
+    sfx.softWrong();
+    if (btn) { btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong"); }
+    else updateEqAnsDisplay("wrong");
+
+    const q = G.questions[G.qIdx];
+    if (!G.l3CurtainOpen) {
+      openAllCurtains();
+      $("#stage-banner").innerHTML = `🪟 窗簾拉開點名！每節 <b>${q.a}</b> 位乘客，共有 <b>${q.b}</b> 節車廂`;
+      $("#btn-hint").classList.remove("hidden");
+      setMsg(`沒關係，不扣分！已經拉開窗簾顯示小動物，一起跳數點名（每節 <b>${q.a}</b> 位、共 <b>${q.b}</b> 節），再答一次喔！`, "warn");
+      await sleep(360);
+      if (myRun !== G.runId || G.busy) return;
+      runSkipHint();
+    } else {
+      setMsg(`差一點點！再跟著小動物車廂一起跳數點名一次，重新答一次喔！`, "warn");
+      runSkipHint();
+    }
+  }
+
+  $("#btn-toggle-l3").addEventListener("click", () => {
+    if (G.busy || G.level !== 3) return;
+    ac(); sfx.click();
+    G.l3Input = G.l3Input === "choices" ? "keypad" : "choices";
+    renderSetup();
+    renderL3AnswerUI();
+  });
+
+  // ---------- 通用四選一渲染 ----------
+  function renderChoiceButtons(opts, handler) {
+    const grid = $("#choices-grid");
+    grid.innerHTML = "";
+    opts.forEach((opt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cbtn";
+      b.textContent = opt.text;
+      b.addEventListener("click", () => handler(opt, b));
+      grid.appendChild(b);
+    });
+    grid.classList.remove("hidden");
+  }
+
+  // ---------- 逐節亮燈連加與跳數提示 ----------
+  async function runSkipHint() {
+    const q = G.questions[G.qIdx];
+    if (!q || G.busy) return;
+    ac();
+    G.hintId++;
+    const myHint = G.hintId;
+
+    if (G.level === 3 && !G.l3CurtainOpen) {
+      openAllCurtains();
+    }
+
+    const strip = $("#hint-strip");
+    strip.classList.remove("hidden");
+    $("#hint-add-txt").textContent = q.b === 1
+      ? `每節 ${q.a} 人，只有 1 節車廂`
+      : `連加：${Array.from({ length: q.b }, () => q.a).join(" + ")}`;
+
+    const pills = $("#hint-skip-pills");
+    pills.innerHTML = "";
+    for (let i = 0; i < q.b; i++) {
+      if (i > 0) pills.insertAdjacentHTML("beforeend", `<span class="sk-arr">→</span>`);
+      pills.insertAdjacentHTML("beforeend", `<span class="sk-bub${i === q.b - 1 ? " final" : ""}" id="skbub-${i}">${q.a * (i + 1)}</span>`);
+    }
+
+    $$(".carriage-unit.lit").forEach((el) => el.classList.remove("lit"));
+    $$(".car-skip-bubble.show").forEach((el) => el.classList.remove("show"));
+
+    for (let i = 0; i < q.b; i++) {
+      if (myHint !== G.hintId) return;
+      const car = $(`#car-unit-${i}`);
+      const cSkip = $(`#carskip-${i}`);
+      const pSkip = $(`#skbub-${i}`);
+      if (car) {
+        car.classList.add("lit");
+        car.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+      if (cSkip) cSkip.classList.add("show");
+      if (pSkip) pSkip.classList.add("lit");
+      sfx.skip(i);
+      await sleep(360);
+    }
+  }
+
+  // ---------- 結算畫面 ----------
+  function showResult() {
+    stopTimer();
+    const elapsedSec = Math.max(1, Math.floor((Date.now() - G.startTime) / 1000));
+    const stars = G.firstTryClean >= 4 ? "★★★" : G.firstTryClean >= 2 ? "★★☆" : "★☆☆";
+    $("#res-stars").textContent = stars;
+    $("#res-title").textContent = G.firstTryClean >= 4 ? "榮獲金牌小小站長徽章！" : "恭喜完成 5 班火車任務！";
+    $("#res-sub").textContent = `${LEVEL_NAMES[G.level]}・${RANGES[G.range].label}`;
+
+    const stats = [
+      { v: `${G.totalQ} 班`, l: "順利發車" },
+      { v: `${G.firstTryClean} / ${G.totalQ}`, l: "一次答對" }
+    ];
+    if (G.timing === "timed") stats.push({ v: formatTime(elapsedSec), l: "挑戰用時" });
+    $("#res-stats").innerHTML = stats.map((s) => `<div class="stat-tile"><strong>${s.v}</strong><span>${s.l}</span></div>`).join("");
+
+    const nextBtn = $("#btn-next-level");
+    if (G.level < 3) {
+      nextBtn.textContent = `挑戰關卡 ${G.level + 1} →`;
+      nextBtn.classList.remove("hidden");
+    } else {
+      nextBtn.classList.add("hidden");
+    }
+
+    showScreen("screen-result");
+    sfx.win();
+    spawnConfetti(30);
+  }
+
+  function spawnConfetti(count) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#E46142", "#4BA35E", "#3C92D8", "#F2B83B", "#9B6FD4"];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("div");
+      el.className = "conf";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.background = colors[i % colors.length];
+      el.style.borderRadius = i % 2 === 0 ? "50%" : "3px";
+      el.style.animationDuration = (1.8 + Math.random() * 1.8) + "s";
+      el.style.animationDelay = (Math.random() * 0.5) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+  }
+
+  // ---------- 鍵盤支援（關卡 3 數字鍵盤模式） ----------
+  window.addEventListener("keydown", (e) => {
+    if (!$("#screen-game").classList.contains("active") || G.busy || G.level !== 3 || G.l3Input !== "keypad") return;
+    if (e.key >= "0" && e.key <= "9") {
+      e.preventDefault(); ac();
+      if (G.typed.length < 3) { G.typed = (G.typed === "0" ? e.key : G.typed + e.key); sfx.click(); updateEqAnsDisplay(); }
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      if (G.typed.length) { G.typed = G.typed.slice(0, -1); sfx.click(); updateEqAnsDisplay(); }
+    } else if (e.key === "Enter") {
+      e.preventDefault(); ac(); submitKeypad();
+    }
+  });
+
+  // ---------- 按鈕綁定 ----------
+  $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-hint").addEventListener("click", runSkipHint);
+  $("#btn-back-setup").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-setup"); });
+  $("#btn-rematch").addEventListener("click", () => { ac(); sfx.click(); startGame(); });
+  $("#btn-next-level").addEventListener("click", () => { ac(); sfx.click(); G.level = Math.min(3, G.level + 1); renderSetup(); startGame(); });
+  $("#btn-to-setup").addEventListener("click", () => { ac(); sfx.click(); renderSetup(); showScreen("screen-setup"); });
+
+  renderSetup();
+})();
+</script>
+</body>
+</html>

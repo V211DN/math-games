@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v8";
+const CACHE_NAME = "math-games-v9";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,27 @@ const CORE_ASSETS = [
   "./P2/multiplication-shop/index.html",
   "./P2/multiplication-bingo/",
   "./P2/multiplication-bingo/index.html",
+  "./P2/vehicle-math/",
+  "./P2/vehicle-math/index.html",
+  "./P2/vehicle-math/train/",
+  "./P2/vehicle-math/train/index.html",
+  "./P2/vehicle-math/assets/hub-header.jpg",
+  "./P2/vehicle-math/assets/card-train.jpg",
+  "./P2/vehicle-math/assets/card-parking.jpg",
+  "./P2/vehicle-math/assets/card-toll.jpg",
+  "./P2/vehicle-math/assets/card-race.jpg",
+  "./P2/vehicle-math/assets/train-bg.jpg",
+  "./P2/vehicle-math/assets/loco.png",
+  "./P2/vehicle-math/assets/conductor.png",
+  "./P2/vehicle-math/assets/car-blue.png",
+  "./P2/vehicle-math/assets/car-yellow.png",
+  "./P2/vehicle-math/assets/car-red.png",
+  "./P2/vehicle-math/assets/animal-bear.png",
+  "./P2/vehicle-math/assets/animal-bunny.png",
+  "./P2/vehicle-math/assets/animal-cat.png",
+  "./P2/vehicle-math/assets/animal-puppy.png",
+  "./P2/vehicle-math/assets/animal-fox.png",
+  "./P2/vehicle-math/assets/animal-panda.png",
   "./S1/directed-numbers/",
   "./S1/directed-numbers/index.html"
 ];
