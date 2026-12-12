@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>極速乘法賽車 — 車車乘法樂園</title>
+<meta name="description" content="香港小二（P2）極速乘法賽車即時競速對決：3D 軟陶木質玩具風，兩車持續高速行駛、3 秒秒答極速爆發、隨機問號道具箱（超級渦輪／香蕉皮／冰凍彈／黃金護盾）、超級氮氣加速與最後衝刺！" />
+<link rel="manifest" href="../../../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#9BD0E8" />
+<link rel="apple-touch-icon" href="../../../icons/icon-180.png" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sky: #A6D6EC;
+    --wood-light: #E8C592;
+    --wood: #CE995B;
+    --wood-dark: #8E5B28;
+    --wood-deep: #5B3615;
+    --paper: #FFFDF7;
+    --cream: #FBF4E5;
+    --line: #E3CFAF;
+    --ink: #432B18;
+    --ink-soft: #7B5F47;
+    --green: #4BA35E;
+    --green-dark: #2B703B;
+    --green-soft: #E5F6EA;
+    --gold: #F2B83B;
+    --gold-deep: #BD7E10;
+    --p1: #E54D3D;
+    --p1-dark: #A52A1D;
+    --p1-soft: #FFF0EC;
+    --p1-line: #F4B0A6;
+    --p2: #2F8AE0;
+    --p2-dark: #195D9E;
+    --p2-soft: #EAF5FF;
+    --p2-line: #9ACAF5;
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans CNS", system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #A4D4EA 0%, #CEE8F5 24%, #EFE2CB 52%, #E8D5B4 100%);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* ================= 頂部獨立返回列（在主卡片外方） ================= */
+  .topbar {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 14px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(255, 253, 247, 0.94);
+    border: 2.5px solid var(--wood-dark);
+    box-shadow: 0 3px 0 rgba(91, 54, 21, 0.25);
+    color: var(--wood-deep); font-weight: 800; font-size: .9rem;
+    text-decoration: none;
+    transition: transform .12s, background .15s;
+  }
+  .nav-pill:hover { background: #FFF8E6; transform: translateY(-1px); }
+  .nav-pill:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(91, 54, 21, 0.25); }
+  .nav-pill.park-pill { background: #FFF3D4; border-color: #B97C10; }
+  .icon-pill { width: 40px; padding: 0; }
+  .icon-pill svg { width: 20px; height: 20px; }
+
+  /* ================= 共用木頭外框容器 ================= */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 6px 14px 26px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .wood-shell {
+    background: linear-gradient(180deg, #E2BA82 0%, #D3A062 50%, #C78F4F 100%);
+    border: 4px solid var(--wood-dark);
+    border-radius: 28px;
+    padding: clamp(10px, 1.5vw, 15px);
+    box-shadow: 0 10px 0 rgba(91, 54, 21, 0.24), 0 18px 34px rgba(68, 44, 24, 0.18), inset 0 2px 0 rgba(255, 247, 230, 0.55);
+  }
+  .card {
+    background: var(--paper);
+    border: 3px solid #D8B480;
+    border-radius: 20px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* ================= 設定頁封面英雄區 ================= */
+  .setup-hero {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid var(--wood-dark);
+    min-height: clamp(174px, 24vw, 224px);
+    background: linear-gradient(180deg, #9DD1EA 0%, #CBE8F5 32%, #8BC16B 32%, #76AE55 58%, #575E65 58%, #4A5056 100%);
+    margin-bottom: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 13px 16px 12px;
+  }
+  .hero-curb {
+    position: absolute; left: 0; right: 0; top: 56%; height: 10px;
+    background: repeating-linear-gradient(90deg, #E54D3D 0 24px, #FFFDF8 24px 48px);
+    border-top: 2px solid rgba(90, 30, 20, 0.25);
+    border-bottom: 2px solid rgba(30, 34, 38, 0.3);
+    pointer-events: none;
+  }
+  .hero-dash {
+    position: absolute; left: 0; right: 0; bottom: 20%; height: 4px;
+    background: repeating-linear-gradient(90deg, rgba(255,253,245,.82) 0 24px, transparent 24px 48px);
+    pointer-events: none;
+  }
+  .setup-title-plaque {
+    position: relative; z-index: 2;
+    background: linear-gradient(180deg, #EBC896 0%, #D6A264 55%, #C68E4D 100%);
+    border: 3.5px solid var(--wood-dark);
+    border-radius: 18px;
+    padding: 7px 24px 8px;
+    box-shadow: 0 5px 0 rgba(91, 54, 21, 0.34), inset 0 2px 0 rgba(255, 249, 232, 0.65);
+    text-align: center;
+  }
+  .setup-title-plaque h1 {
+    font-size: clamp(1.36rem, 3.6vw, 2rem);
+    font-weight: 900; color: #FFFDF7;
+    text-shadow: 0 2.5px 0 #7C4B1B, 0 4px 8px rgba(72, 42, 14, 0.35);
+    letter-spacing: 2px;
+  }
+  .setup-title-plaque p {
+    font-size: clamp(.78rem, 1.8vw, .92rem);
+    font-weight: 800; color: #5C3511; margin-top: 2px;
+  }
+  .hero-lineup {
+    position: relative; z-index: 2;
+    margin-top: auto;
+    display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px, 3vw, 34px);
+    padding-top: 10px;
+  }
+  .hero-lineup img.hero-car {
+    height: clamp(50px, 8.5vw, 74px); width: auto; object-fit: contain;
+    filter: drop-shadow(0 5px 5px rgba(20, 22, 26, 0.42));
+    transition: transform .22s cubic-bezier(.22, 1.4, .36, 1);
+  }
+  .hero-lineup img.hero-car.flip { transform: scaleX(-1); }
+  .hero-lineup img.hero-trophy {
+    height: clamp(60px, 10vw, 86px); width: auto; object-fit: contain;
+    filter: drop-shadow(0 5px 6px rgba(45, 28, 8, 0.38));
+  }
+  .hero-vs {
+    font-size: clamp(1.1rem, 2.8vw, 1.5rem); font-weight: 900;
+    color: #FFE474; text-shadow: 0 2.5px 0 #7C4406;
+    align-self: center;
+  }
+
+  /* ================= 設定頁表單區塊 ================= */
+  .setup-body { padding: clamp(14px, 2.2vw, 22px); display: grid; gap: 18px; }
+  .sec-head {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 1.02rem; font-weight: 900; color: var(--wood-deep);
+    margin-bottom: 10px;
+  }
+  .sec-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(180deg, #F5C34B, #DC9719);
+    border: 2px solid #9B6408;
+    color: #fff; display: inline-grid; place-items: center;
+    font-size: .9rem; font-weight: 900; flex: none;
+  }
+  .sec-sub { font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+
+  .opt-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .opt-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .choice-card {
+    text-align: left;
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 13px; border-radius: 16px;
+    background: var(--cream);
+    border: 2.5px solid var(--line);
+    box-shadow: 0 3px 0 rgba(120, 82, 40, 0.14);
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .choice-card:hover { transform: translateY(-2px); border-color: var(--wood); }
+  .choice-card[aria-pressed="true"] {
+    background: #FFF6DC; border-color: #C78412;
+    box-shadow: 0 4px 0 #B97C10, inset 0 0 0 1.5px rgba(242, 184, 59, 0.45);
+  }
+  .choice-ico {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: #fff; border: 2px solid #E5D2B2;
+    display: grid; place-items: center; font-size: 1.38rem;
+  }
+  .choice-card[aria-pressed="true"] .choice-ico { background: #FFEAB0; border-color: #D4931E; }
+  .choice-card strong { display: block; font-size: .96rem; font-weight: 900; color: var(--ink); }
+  .choice-card small { display: block; font-size: .79rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+
+  .sub-panel {
+    margin-top: 10px;
+    padding: 11px 13px; border-radius: 16px;
+    background: #FAF2E3; border: 2px solid #E5CFA9;
+  }
+  .sub-label { font-size: .86rem; font-weight: 900; color: var(--wood-deep); margin-bottom: 8px; display: block; }
+
+  .racers-setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .racer-box {
+    border-radius: 18px; padding: 12px 13px;
+    border: 2.5px solid var(--p1-line); background: var(--p1-soft);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .racer-box.p2 { border-color: var(--p2-line); background: var(--p2-soft); }
+  .racer-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .team-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    font-size: .88rem; font-weight: 900; color: #fff;
+    background: var(--p1); border: 2px solid var(--p1-dark);
+  }
+  .team-badge.p2 { background: var(--p2); border-color: var(--p2-dark); }
+  .racer-mini-preview { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 900; color: var(--wood-deep); }
+  .racer-mini-preview img { width: 46px; height: 28px; object-fit: contain; }
+  .racer-mini-preview img.flip { transform: scaleX(-1); }
+
+  .car-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 7px; }
+  .car-chip {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 7px 4px 6px; border-radius: 13px;
+    background: rgba(255, 253, 247, 0.92);
+    border: 2px solid #DFCAA8;
+    transition: transform .12s, border-color .14s, background .14s;
+  }
+  .car-chip:hover { transform: translateY(-1px); border-color: var(--wood); }
+  .car-chip[aria-pressed="true"] { background: #FFF4CC; border-color: #C47F0E; box-shadow: 0 3px 0 #B37208; }
+  .car-chip.locked { background: rgba(235, 226, 212, 0.65); border: 2px dashed #C7B293; cursor: not-allowed; opacity: .72; }
+  .car-chip.locked:hover { transform: none; }
+  .car-chip.locked img { filter: brightness(0) opacity(.22); }
+  .car-chip img { width: 56px; height: 34px; object-fit: contain; }
+  .car-chip img.flip { transform: scaleX(-1); }
+  .car-chip span { font-size: .72rem; font-weight: 900; color: var(--wood-deep); line-height: 1.15; text-align: center; }
+  .car-chip .lock-dot { position: absolute; top: 3px; right: 4px; font-size: .7rem; }
+
+  .diff-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .diff-pill {
+    flex: 1; min-width: 82px;
+    padding: 7px 8px; border-radius: 12px;
+    background: rgba(255, 253, 247, 0.92); border: 2px solid #DFCAA8;
+    font-size: .82rem; font-weight: 900; color: var(--ink); text-align: center;
+  }
+  .diff-pill small { display: block; font-size: .7rem; font-weight: 700; color: var(--ink-soft); }
+  .diff-pill[aria-pressed="true"] { background: #FFF4CC; border-color: #C47F0E; box-shadow: 0 2px 0 #B37208; }
+
+  .fill-toggle {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 11px; border-radius: 12px;
+    background: rgba(255, 253, 247, 0.92); border: 2px solid #DFCAA8;
+    font-size: .83rem; font-weight: 900; color: var(--wood-deep); text-align: left;
+  }
+  .fill-toggle[aria-pressed="true"] { background: #FFF2C4; border-color: #C6810C; box-shadow: 0 2px 0 #B07008; }
+  .toggle-box {
+    width: 22px; height: 22px; border-radius: 7px; flex: none;
+    border: 2px solid #B5956A; background: #fff;
+    display: grid; place-items: center; font-size: .85rem; color: #fff;
+  }
+  .fill-toggle[aria-pressed="true"] .toggle-box { background: var(--green); border-color: var(--green-dark); }
+
+  .garage-note {
+    font-size: .8rem; font-weight: 800; color: var(--ink-soft);
+    background: #FFF8E8; border: 1.8px solid #E5C890; border-radius: 11px;
+    padding: 7px 12px;
+  }
+  .rules-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 10px 12px; border-radius: 14px;
+    background: #FBF3E2; border: 2px solid #E5CFA9;
+    font-size: .8rem; font-weight: 800; color: var(--wood-deep);
+  }
+  .rules-strip span {
+    background: #FFFDF7; border: 1.5px solid #DFC496; border-radius: 999px;
+    padding: 3px 10px;
+  }
+
+  .start-wrap { display: flex; justify-content: center; padding-top: 2px; }
+  .big-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 11px 28px; border-radius: 999px;
+    font-size: 1.1rem; font-weight: 900; letter-spacing: .5px;
+    transition: transform .12s, box-shadow .12s, filter .12s;
+    text-decoration: none;
+  }
+  .btn-go {
+    background: linear-gradient(180deg, #63C075, #3D944F);
+    border: 3px solid var(--green-dark); color: #fff;
+    box-shadow: 0 5px 0 var(--green-dark), 0 10px 18px rgba(43, 112, 59, 0.28);
+  }
+  .btn-go:hover { filter: brightness(1.04); transform: translateY(-2px); }
+  .btn-go:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
+  .btn-soft {
+    background: #FFF9EB; border: 2.5px solid var(--wood-dark); color: var(--wood-deep);
+    box-shadow: 0 4px 0 rgba(91, 54, 21, 0.25);
+  }
+  .btn-soft:hover { background: #FFF0CC; transform: translateY(-1px); }
+
+  /* ================= 賽車競技主舞台 ================= */
+  .race-arena { display: flex; flex-direction: column; gap: 10px; }
+  .race-arena.layout-face .p1-zone { order: 1; transform: rotate(180deg); }
+  .race-arena.layout-face .track-zone { order: 2; }
+  .race-arena.layout-face .p2-zone { order: 3; }
+  .race-arena.layout-face .panels-row { display: contents; }
+
+  .race-arena.layout-side .track-zone { order: 1; }
+  .race-arena.layout-side .panels-row { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .race-arena.layout-cpu .track-zone { order: 1; }
+  .race-arena.layout-cpu .panels-row { order: 2; display: block; }
+  .race-arena.layout-cpu .p2-zone { display: none; }
+
+  /* ================= 連續高速流動軟陶雙線賽道 ================= */
+  .track-zone {
+    position: relative;
+    border-radius: 22px;
+    border: 3.5px solid var(--wood-dark);
+    overflow: hidden;
+    background: #7BB458;
+    box-shadow: inset 0 4px 12px rgba(32, 36, 40, 0.22);
+    user-select: none;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .track-zone.final-sprint {
+    border-color: #E04B22;
+    box-shadow: 0 0 0 3px rgba(255, 198, 54, 0.72), 0 0 22px rgba(235, 78, 34, 0.45);
+  }
+  .track-zone.cam-shake { animation: camShake .22s linear infinite; }
+  @keyframes camShake {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-2.5px, 1.5px); }
+    50%  { transform: translate(2.5px, -1.5px); }
+    75%  { transform: translate(-1.5px, -2px); }
+    100% { transform: translate(1.5px, 1.5px); }
+  }
+
+  /* 全景里程進度條（一目了然雙方實時里程與領先差距） */
+  .minimap-bar {
+    background: rgba(255, 252, 244, 0.95);
+    border-bottom: 2.5px solid var(--wood-dark);
+    padding: 7px 12px 8px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .minimap-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+    font-size: .8rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .mm-gap-pill {
+    padding: 2px 10px; border-radius: 999px;
+    background: #FFF3D4; border: 1.8px solid #D9A034; color: #7C4908;
+    font-size: .78rem; font-weight: 900;
+  }
+  .mm-track {
+    position: relative;
+    height: 16px; border-radius: 999px;
+    background: linear-gradient(180deg, #525960, #69727A);
+    border: 2px solid #8E5B28;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .mm-box-mark {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 4px;
+    background: linear-gradient(180deg, #FFE474, #F2A81D);
+    border: 1.5px solid #8A5104;
+    font-size: .56rem; font-weight: 900; color: #542B02;
+    display: grid; place-items: center; pointer-events: none;
+  }
+  .mm-finish-flag {
+    position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+    font-size: .78rem; pointer-events: none;
+  }
+  .mm-pin {
+    position: absolute; top: 50%; left: 0%;
+    transform: translate(-50%, -50%);
+    padding: 1px 6px; border-radius: 999px;
+    font-size: .64rem; font-weight: 900; color: #fff;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    pointer-events: none; z-index: 3;
+    white-space: nowrap;
+  }
+  .mm-pin.p1 { background: var(--p1); top: 24%; }
+  .mm-pin.p2 { background: var(--p2); top: 76%; }
+
+  /* 🏁 FINAL SPRINT 最後衝刺紅金橫幅 */
+  .sprint-banner {
+    position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+    z-index: 16; pointer-events: none;
+    padding: 4px 18px; border-radius: 999px;
+    background: linear-gradient(90deg, #E03A1E, #FF9922, #E03A1E);
+    border: 2.5px solid #FFE87A;
+    color: #fff; font-size: clamp(.82rem, 2.2vw, 1rem); font-weight: 900;
+    letter-spacing: 1px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(210, 45, 15, 0.55);
+    animation: sprintFlash .55s ease-in-out infinite alternate;
+  }
+  @keyframes sprintFlash { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.06); } }
+
+  /* 流動草地裝飾條 */
+  .grass-strip {
+    position: relative; height: 20px; overflow: hidden;
+    background: linear-gradient(180deg, #8AC269, #77AE54);
+  }
+  .grass-scroll {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
+    background-image:
+      radial-gradient(circle at 18px 11px, #5F9741 4px, transparent 4.5px),
+      radial-gradient(circle at 26px 13px, #6AA54B 3.5px, transparent 4px),
+      radial-gradient(circle at 96px 10px, #FFD659 3px, transparent 3.5px),
+      radial-gradient(circle at 140px 12px, #5F9741 4.5px, transparent 5px);
+    background-size: 160px 20px;
+    will-change: transform;
+  }
+
+  /* 持續向左高速流動的紅白賽道邊線（路肩） */
+  .curb-strip {
+    position: relative; height: 10px; overflow: hidden;
+    border-top: 1.5px solid rgba(90, 26, 18, 0.28);
+    border-bottom: 1.5px solid rgba(25, 28, 32, 0.34);
+  }
+  .curb-scroll {
+    position: absolute; inset: 0; width: calc(100% + 48px);
+    background: repeating-linear-gradient(90deg, #E54D3D 0 24px, #FFFDF8 24px 48px);
+    will-change: transform;
+  }
+
+  /* 雙線柏油賽道本體 */
+  .asphalt-lanes {
+    position: relative;
+    background: linear-gradient(180deg, #565D64 0%, #636B73 50%, #525960 100%);
+    padding: 4px 0;
+    overflow: hidden;
+  }
+  /* 高速流動中線虛線 */
+  .center-dash-wrap {
+    position: relative; height: 5px; overflow: hidden;
+    margin: 2px 0;
+  }
+  .center-dash-scroll {
+    position: absolute; inset: 0; width: calc(100% + 56px);
+    background: repeating-linear-gradient(90deg, rgba(255, 253, 244, 0.88) 0 26px, transparent 26px 56px);
+    will-change: transform;
+  }
+
+  /* 動漫風白色速度線（氮氣加速時出現於賽道左右與上下邊緣） */
+  .anime-speedlines {
+    position: absolute; inset: 0; pointer-events: none; z-index: 10;
+    opacity: 0; transition: opacity .18s;
+    background:
+      repeating-linear-gradient(180deg,
+        transparent 0 11px, rgba(255, 255, 255, 0.42) 11px 13px,
+        transparent 13px 27px, rgba(255, 242, 166, 0.36) 27px 29px,
+        transparent 29px 44px);
+    mask-image: linear-gradient(90deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.22) 28%, rgba(0,0,0,.22) 72%, rgba(0,0,0,.95) 100%);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.22) 28%, rgba(0,0,0,.22) 72%, rgba(0,0,0,.95) 100%);
+  }
+  .track-zone.nitro-active .anime-speedlines {
+    opacity: 1;
+    animation: speedLinePulse .12s linear infinite alternate;
+  }
+  @keyframes speedLinePulse { from { transform: translateX(0); } to { transform: translateX(-14px); } }
+
+  /* 動態滑入的終點黑白格線與金獎盃 */
+  .finish-world {
+    position: absolute; top: 0; bottom: 0; left: 120%;
+    width: 68px; z-index: 3; pointer-events: none;
+    display: flex; align-items: center;
+    will-change: left;
+  }
+  .finish-checker {
+    width: 22px; height: 100%;
+    background: repeating-conic-gradient(#23262A 0% 25%, #FFFDF8 0% 50%) 50% / 11px 11px;
+    border-left: 3px solid #F2B83B; border-right: 3px solid #F2B83B;
+    box-shadow: 0 0 14px rgba(242, 184, 59, 0.6);
+  }
+  .finish-trophy-world {
+    width: 42px; height: 48px; margin-left: 4px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
+  }
+
+  .race-lane {
+    position: relative;
+    height: clamp(68px, 10vw, 88px);
+  }
+  .lane-badge {
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    z-index: 7;
+    padding: 3px 8px; border-radius: 10px;
+    font-size: .74rem; font-weight: 900; color: #fff;
+    background: rgba(229, 77, 61, 0.92); border: 2px solid var(--p1-dark);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    pointer-events: none; line-height: 1.2; text-align: center;
+  }
+  .lane-badge.p2 { background: rgba(47, 138, 224, 0.92); border-color: var(--p2-dark); }
+  .lane-badge small { display: block; font-size: .66rem; color: #FFF8D4; }
+
+  /* 賽道上的發光隨機問號道具箱（30%, 60%, 80%） */
+  .item-box-world {
+    position: absolute; top: 50%; left: 120%;
+    transform: translate(-50%, -50%);
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(145deg, #FFF394 0%, #F7B529 55%, #DF7E0D 100%);
+    border: 2.5px solid #FFFDF5;
+    box-shadow: 0 0 14px rgba(255, 214, 72, 0.92), 0 4px 0 #9D5404;
+    display: grid; place-items: center;
+    font-size: 1.2rem; font-weight: 900; color: #6B3200;
+    z-index: 4; pointer-events: none;
+    animation: boxFloat .7s ease-in-out infinite alternate;
+    will-change: left;
+  }
+  @keyframes boxFloat {
+    from { transform: translate(-50%, -56%) rotate(-5deg) scale(1); }
+    to   { transform: translate(-50%, -44%) rotate(5deg) scale(1.07); }
+  }
+  .item-box-world.taken { display: none; }
+
+  /* 飛向對手的香蕉皮 / 冰凍彈投射特效 */
+  .proj-fx {
+    position: absolute; z-index: 15; pointer-events: none;
+    font-size: 1.8rem;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+    transition: left .48s cubic-bezier(.25, .6, .4, 1), top .48s cubic-bezier(.3, -.4, .6, 1.2), transform .48s linear;
+  }
+
+  /* ================= 軟陶賽車精靈（持續行駛微震動＋揚塵＋尾焰＋護盾＋冰凍＋撞路障） ================= */
+  .racer-sprite {
+    position: absolute;
+    left: 20%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(72px, 11.5vw, 102px);
+    height: clamp(48px, 7.2vw, 64px);
+    z-index: 6; pointer-events: none;
+    will-change: left;
+  }
+  .racer-body {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    animation: cruiseBounce .24s ease-in-out infinite alternate;
+  }
+  @keyframes cruiseBounce { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-2.2px) rotate(-.6deg); } }
+  .racer-sprite.boost-blue .racer-body { animation: boostVibe .12s linear infinite alternate; }
+  .racer-sprite.boost-nitro .racer-body { animation: nitroVibe .09s linear infinite alternate; }
+  @keyframes boostVibe { from { transform: translateY(-1.5px) scale(1.03); } to { transform: translateY(1px) scale(1.04); } }
+  @keyframes nitroVibe { from { transform: translateY(-2.5px) rotate(-2deg) scale(1.07); } to { transform: translateY(1.5px) rotate(1.5deg) scale(1.07); } }
+  .racer-sprite.skid .racer-body { animation: carSpinSkid .55s ease-in-out infinite; }
+  @keyframes carSpinSkid {
+    0%   { transform: rotate(0deg) translateY(0); }
+    25%  { transform: rotate(-14deg) translateY(-4px); }
+    55%  { transform: rotate(12deg) translateY(2px); }
+    80%  { transform: rotate(-8deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .racer-sprite.frozen .racer-body { animation: none; filter: hue-rotate(15deg) saturate(1.25); }
+
+  .racer-body img {
+    max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+    filter: drop-shadow(0 5px 4px rgba(18, 22, 26, 0.52));
+  }
+  .racer-body img.flip { transform: scaleX(-1); }
+
+  .car-flag {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    padding: 1px 6px; border-radius: 999px;
+    font-size: .62rem; font-weight: 900; color: #fff;
+    background: var(--p1); border: 1.5px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.34);
+    white-space: nowrap; z-index: 3;
+  }
+  .car-flag.p2 { background: var(--p2); }
+
+  /* 輪胎行駛小白揚塵 */
+  .tire-dust {
+    position: absolute; right: 82%; bottom: 3px;
+    display: flex; gap: 3px; pointer-events: none; opacity: .72;
+  }
+  .tire-dust span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(242, 238, 228, 0.72);
+    animation: dustDrift .42s linear infinite;
+  }
+  .tire-dust span:nth-child(2) { width: 6px; height: 6px; animation-delay: .18s; }
+  @keyframes dustDrift {
+    0%   { opacity: .8; transform: translate(0, 0) scale(.7); }
+    100% { opacity: 0; transform: translate(-20px, -6px) scale(1.4); }
+  }
+
+  /* ⚡ 亮藍／金色 PERFECT 爆發尾焰 */
+  .flame-perfect {
+    position: absolute; right: 88%; top: 56%; transform: translateY(-50%) scaleX(0);
+    transform-origin: right center;
+    width: 58px; height: 28px; opacity: 0; pointer-events: none;
+    transition: opacity .12s, transform .14s;
+  }
+  .racer-sprite.boost-blue .flame-perfect {
+    opacity: 1; transform: translateY(-50%) scaleX(1.08);
+    animation: flameFlicker .09s linear infinite alternate;
+  }
+
+  /* 🔥 長橘紅超級氮氣火焰 ＋ 輪胎火花 */
+  .flame-nitro {
+    position: absolute; right: 86%; top: 54%; transform: translateY(-50%) scaleX(0);
+    transform-origin: right center;
+    width: 92px; height: 40px; opacity: 0; pointer-events: none;
+    transition: opacity .12s, transform .14s;
+  }
+  .racer-sprite.boost-nitro .flame-nitro {
+    opacity: 1; transform: translateY(-50%) scaleX(1.18);
+    animation: flameFlicker .08s linear infinite alternate;
+  }
+  @keyframes flameFlicker {
+    from { transform: translateY(-50%) scaleX(.95) scaleY(.92); }
+    to   { transform: translateY(-50%) scaleX(1.24) scaleY(1.1); }
+  }
+  .tire-sparks {
+    position: absolute; right: 62%; bottom: 0;
+    width: 44px; height: 18px; opacity: 0; pointer-events: none;
+  }
+  .racer-sprite.boost-nitro .tire-sparks { opacity: 1; }
+  .tire-sparks span {
+    position: absolute; width: 10px; height: 2.5px; border-radius: 999px;
+    background: #FFE566; box-shadow: 0 0 6px #FF8C1A;
+    animation: sparkFly .22s linear infinite;
+  }
+  .tire-sparks span:nth-child(1) { right: 0; bottom: 4px; transform: rotate(-18deg); }
+  .tire-sparks span:nth-child(2) { right: 8px; bottom: 8px; animation-delay: .08s; transform: rotate(-28deg); }
+  .tire-sparks span:nth-child(3) { right: 16px; bottom: 2px; animation-delay: .15s; transform: rotate(-10deg); }
+  @keyframes sparkFly {
+    0%   { opacity: 1; transform: translate(0, 0) rotate(-18deg); }
+    100% { opacity: 0; transform: translate(-28px, -12px) rotate(-24deg); }
+  }
+
+  /* 🛡️ 黃金發光護盾氣泡 */
+  .shield-bubble {
+    position: absolute; inset: -7px -8px; border-radius: 50%;
+    border: 3px solid #FFE166;
+    background: radial-gradient(circle at 32% 30%, rgba(255, 250, 210, 0.42), rgba(255, 196, 46, 0.16) 65%, rgba(255, 178, 20, 0.45) 100%);
+    box-shadow: 0 0 16px rgba(255, 212, 66, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.6);
+    opacity: 0; transform: scale(.7); pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .racer-sprite.has-shield .shield-bubble {
+    opacity: 1; transform: scale(1);
+    animation: shieldPulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes shieldPulse { from { transform: scale(.98); } to { transform: scale(1.05); } }
+
+  /* 🧊 冰凍結霜外框 */
+  .ice-cube-fx {
+    position: absolute; inset: -4px -5px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(190, 240, 255, 0.56), rgba(92, 192, 248, 0.44));
+    border: 3px solid #AEEBFF;
+    box-shadow: 0 0 14px rgba(102, 206, 255, 0.9), inset 0 0 10px rgba(255, 255, 255, 0.7);
+    opacity: 0; pointer-events: none;
+    display: flex; align-items: flex-start; justify-content: flex-end; padding: 1px 4px;
+    font-size: .85rem;
+    transition: opacity .18s;
+  }
+  .racer-sprite.frozen .ice-cube-fx { opacity: 1; }
+
+  /* 💥 撞路障黑煙＋彈飛小路障 */
+  .crash-smoke {
+    position: absolute; right: 78%; bottom: 4px;
+    display: flex; gap: 2px; opacity: 0; pointer-events: none;
+  }
+  .racer-sprite.crash-black .crash-smoke { animation: blackSmoke .85s ease-out infinite; }
+  .crash-smoke span {
+    width: 15px; height: 15px; border-radius: 50%;
+    background: rgba(54, 56, 62, 0.88);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.28);
+  }
+  .crash-smoke span:nth-child(2) { width: 19px; height: 19px; margin-top: -5px; background: rgba(74, 78, 86, 0.82); }
+  @keyframes blackSmoke {
+    0%   { opacity: .95; transform: translate(0, 0) scale(.55); }
+    100% { opacity: 0; transform: translate(-28px, -18px) scale(1.55); }
+  }
+  .cone-pop {
+    position: absolute; left: 90%; bottom: 4px;
+    font-size: 1.45rem; opacity: 0; pointer-events: none;
+  }
+  .cone-pop.fly { animation: coneFly .72s cubic-bezier(.22, .85, .36, 1) forwards; }
+  @keyframes coneFly {
+    0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.8); }
+    45%  { opacity: 1; transform: translate(28px, -36px) rotate(140deg) scale(1.25); }
+    100% { opacity: 0; transform: translate(56px, 8px) rotate(320deg) scale(.75); }
+  }
+
+  /* 賽道飄浮提示與彩帶層 */
+  .track-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 14; overflow: hidden; }
+  .fx-toast {
+    position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%) scale(.5);
+    padding: 5px 16px; border-radius: 999px;
+    background: linear-gradient(180deg, #FF9436, #E53F25);
+    border: 2.5px solid #FFE474;
+    color: #fff; font-weight: 900; font-size: clamp(.86rem, 2.3vw, 1.12rem);
+    box-shadow: 0 4px 14px rgba(180, 35, 10, 0.45);
+    opacity: 0; white-space: nowrap;
+  }
+  .fx-toast.ice { background: linear-gradient(180deg, #56C6F7, #2279C9); border-color: #DDF7FF; }
+  .fx-toast.shield { background: linear-gradient(180deg, #FFD95A, #D68A0E); border-color: #FFF7D6; color: #522902; }
+  .fx-toast.show { animation: fxPop 1.05s ease-out forwards; }
+  @keyframes fxPop {
+    0%   { opacity: 0; transform: translate(-50%, -35%) scale(.5); }
+    20%  { opacity: 1; transform: translate(-50%, -52%) scale(1.1); }
+    78%  { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -78%) scale(.95); }
+  }
+  .confetti-fx {
+    position: absolute;
+    width: var(--cw, 10px); height: var(--ch, 15px); border-radius: 3px;
+    background: var(--cc, #FFD84D);
+    animation: confettiFall var(--cdur, 1.3s) cubic-bezier(.15, .65, .3, 1) forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(.6); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 140px)) rotate(520deg) scale(.85); }
+  }
+
+  /* ================= 3 → 2 → 1 → GO! 紅綠燈起跑覆蓋層 ================= */
+  .countdown-overlay {
+    position: absolute; inset: 0; z-index: 22;
+    background: rgba(32, 22, 12, 0.56);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .traffic-box {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 24px; border-radius: 22px;
+    background: linear-gradient(180deg, #4B3A2C, #322419);
+    border: 4px solid #D8A45D;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  }
+  .lights-row { display: flex; gap: 10px; }
+  .t-light {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #231C16; border: 2.5px solid #6E5846;
+    transition: background .15s, box-shadow .15s, transform .15s;
+  }
+  .t-light.lit-red { background: #FF4D3B; box-shadow: 0 0 18px #FF4D3B; transform: scale(1.1); }
+  .t-light.lit-yel { background: #FFD43B; box-shadow: 0 0 18px #FFD43B; transform: scale(1.1); }
+  .t-light.lit-grn { background: #4AE269; box-shadow: 0 0 22px #4AE269; transform: scale(1.15); }
+  .cd-num {
+    min-width: 78px; text-align: center;
+    font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 900;
+    color: #FFFDF7; text-shadow: 0 3px 0 rgba(0,0,0,0.45);
+  }
+
+  /* ================= 玩家獨立答題操作區（含 3 秒極速衝刺條＋冰凍結霜層） ================= */
+  .player-panel {
+    position: relative;
+    border-radius: 20px;
+    padding: clamp(9px, 1.4vw, 13px);
+    background: var(--paper);
+    border: 3px solid var(--p1-line);
+    box-shadow: 0 4px 0 rgba(165, 42, 29, 0.18);
+    display: flex; flex-direction: column; gap: 8px;
+    user-select: none; touch-action: manipulation;
+    overflow: hidden;
+  }
+  .player-panel.p2 { border-color: var(--p2-line); box-shadow: 0 4px 0 rgba(25, 93, 158, 0.18); }
+
+  /* 冰凍彈命中時的按鈕結霜覆蓋層（2.5 秒） */
+  .panel-frost-overlay {
+    position: absolute; inset: 0; z-index: 12;
+    background: linear-gradient(135deg, rgba(188, 238, 255, 0.84), rgba(114, 206, 252, 0.82));
+    backdrop-filter: blur(2px);
+    border: 4px solid #7BD7FF;
+    border-radius: 17px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: #0D4B7A; font-weight: 900; text-align: center;
+    animation: fadeIn .15s ease;
+  }
+  .panel-frost-overlay strong { font-size: 1.25rem; }
+  .panel-frost-overlay span { font-size: .88rem; }
+
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  }
+  .panel-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .speed-chip {
+    padding: 3px 9px; border-radius: 999px;
+    background: #F4EAD6; border: 1.8px solid #D8B480;
+    font-size: .76rem; font-weight: 900; color: var(--wood-deep);
+  }
+  .shield-pill {
+    padding: 3px 8px; border-radius: 999px;
+    background: #FFF3C4; border: 1.8px solid #DDA11B;
+    font-size: .74rem; font-weight: 900; color: #7C4B05;
+  }
+  .nitro-meter {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px;
+    background: #FFF3DE; border: 2px solid #E8B154;
+    font-size: .76rem; font-weight: 900; color: #9E4A06;
+  }
+  .nitro-meter.charged {
+    background: linear-gradient(180deg, #FFE285, #FFA938);
+    border-color: #C7490A; color: #6E1C04;
+    animation: pulseNitro .5s ease-in-out infinite alternate;
+  }
+  @keyframes pulseNitro { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .n-pip {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #E8D5B3; border: 1.5px solid #C6A068;
+  }
+  .n-pip.on { background: #FF6B24; border-color: #B83508; box-shadow: 0 0 5px rgba(255, 107, 36, 0.7); }
+
+  /* 題目盒＋⚡ 3 秒極速衝刺條 */
+  .panel-q-box {
+    background: var(--p1-soft);
+    border: 2.5px solid var(--p1-line);
+    border-radius: 15px;
+    padding: 7px 12px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .player-panel.p2 .panel-q-box { background: var(--p2-soft); border-color: var(--p2-line); }
+  .q-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .q-eq { font-size: clamp(1.48rem, 4vw, 2.1rem); font-weight: 900; color: var(--wood-deep); letter-spacing: 1.5px; }
+  .q-eq .blank-box {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.35em; padding: 0 6px; border-radius: 10px;
+    background: #FFF5CC; border: 2.5px dashed #C78412; color: #A65A05;
+  }
+  .q-feedback { font-size: .84rem; font-weight: 900; text-align: right; color: var(--ink-soft); }
+  .q-feedback.ok { color: var(--green-dark); }
+  .q-feedback.perf { color: #B45B00; }
+  .q-feedback.err { color: #B8321A; }
+
+  .burst-meter-row { display: flex; align-items: center; gap: 8px; }
+  .burst-lbl { font-size: .74rem; font-weight: 900; color: #A65A05; min-width: 112px; white-space: nowrap; }
+  .burst-track {
+    flex: 1; height: 9px; border-radius: 999px;
+    background: rgba(91, 54, 21, 0.14); overflow: hidden;
+    border: 1.5px solid rgba(142, 91, 40, 0.35);
+  }
+  .burst-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #3BB6FF, #FFD644);
+    transition: background .2s;
+  }
+  .burst-fill.great { background: linear-gradient(90deg, #56C46D, #95DF7B); }
+  .burst-fill.good  { background: #E3B86A; }
+
+  .ans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ans-btn {
+    position: relative;
+    min-height: clamp(52px, 7.6vw, 66px);
+    padding: 7px 4px;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #FFFDF7, #F7E8CC);
+    border: 2.5px solid #C99658;
+    box-shadow: 0 4px 0 #9D6E39;
+    font-size: clamp(1.3rem, 3.4vw, 1.8rem);
+    font-weight: 900; color: var(--wood-deep);
+    touch-action: manipulation; user-select: none;
+    transition: transform .08s, box-shadow .08s, background .14s;
+  }
+  .ans-btn:hover:not(:disabled) { background: linear-gradient(180deg, #FFF9E6, #FBE2A8); }
+  .ans-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #9D6E39; }
+  .ans-btn:disabled { cursor: default; }
+  .ans-btn.correct { background: linear-gradient(180deg, #74D285, #47A559); border-color: var(--green-dark); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
+  .ans-btn.wrong   { background: linear-gradient(180deg, #F9C6BA, #ED9C89); border-color: #B4361E; color: #7C1B0A; box-shadow: 0 3px 0 #B4361E; }
+  .ans-btn.reveal  { background: #E5F6EA; border-color: var(--green); color: #195E2E; box-shadow: 0 0 0 3px rgba(75, 163, 94, 0.35), 0 4px 0 var(--green-dark); }
+  .key-cap { position: absolute; top: 4px; left: 6px; font-size: .64rem; font-weight: 900; color: #9C784D; opacity: .85; pointer-events: none; }
+  .race-arena.layout-face .key-cap { display: none; }
+
+  /* ================= 奪冠頒獎結算畫面 ================= */
+  .result-card {
+    padding: clamp(20px, 3.5vw, 32px) 18px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .podium-visual {
+    display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+    padding: 12px 24px; border-radius: 24px;
+    background: radial-gradient(circle at 50% 45%, #FFF9DC 0%, #FCE5A2 70%, #F4CE6A 100%);
+    border: 3.5px solid #C68310;
+    box-shadow: 0 6px 0 #9D6508, 0 14px 26px rgba(157, 101, 8, 0.25);
+  }
+  .podium-visual img.podium-trophy { height: 96px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(80, 48, 8, 0.3)); }
+  .podium-visual img.podium-car { height: 76px; width: auto; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(32, 24, 14, 0.35)); }
+  .podium-visual img.podium-car.flip { transform: scaleX(-1); }
+
+  .res-title { font-size: clamp(1.45rem, 4vw, 2.05rem); font-weight: 900; color: var(--wood-deep); }
+  .res-sub { font-size: .98rem; font-weight: 700; color: var(--ink-soft); }
+  .res-unlock-banner {
+    width: min(100%, 460px);
+    padding: 12px 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #FFF8DC, #FFE8A3);
+    border: 3px solid #D48E14;
+    box-shadow: 0 4px 0 rgba(185, 124, 16, 0.3);
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    text-align: left;
+  }
+  .res-unlock-banner img {
+    width: 66px; height: 52px; object-fit: contain; flex: none;
+    filter: drop-shadow(0 3px 4px rgba(80, 48, 12, 0.28));
+  }
+  .res-unlock-banner strong { display: block; font-size: 1rem; font-weight: 900; color: #7B4505; }
+  .res-unlock-banner small { display: block; font-size: .83rem; font-weight: 800; color: #8C5B18; margin-top: 2px; }
+  .res-compare { width: min(100%, 780px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .res-col {
+    border-radius: 18px; padding: 13px 14px; text-align: left;
+    background: var(--p1-soft); border: 2.5px solid var(--p1-line);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .res-col.p2 { background: var(--p2-soft); border-color: var(--p2-line); }
+  .res-col.winner { box-shadow: 0 0 0 3px rgba(242, 184, 59, 0.7), 0 6px 16px rgba(180, 120, 12, 0.2); }
+  .res-col-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .res-col-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .res-stat {
+    background: rgba(255, 253, 247, 0.92); border: 1.8px solid #E3CFAF; border-radius: 11px;
+    padding: 6px 8px; text-align: center;
+  }
+  .res-stat strong { display: block; font-size: 1.04rem; font-weight: 900; color: var(--wood-deep); }
+  .res-stat span { font-size: .73rem; font-weight: 800; color: var(--ink-soft); }
+  .res-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+
+  @media (max-width: 820px) {
+    .opt-grid-3 { grid-template-columns: 1fr; }
+    .racers-setup-grid { grid-template-columns: 1fr; }
+    .race-arena.layout-side .panels-row { grid-template-columns: 1fr; }
+    .res-compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 8px 10px 4px; }
+    .wrap { padding: 4px 10px 22px; }
+    .nav-pill { padding: 5px 11px; font-size: .82rem; min-height: 35px; }
+    .opt-grid-2 { grid-template-columns: 1fr; }
+    .ans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+  <!-- 遊戲主卡片外方的左上角獨立返回列 -->
+  <header class="topbar">
+    <div class="top-left">
+      <a class="nav-pill" id="link-root-home" href="../../../">← 返回主頁</a>
+      <a class="nav-pill park-pill" id="link-park-hub" href="../">← 車車樂園</a>
+    </div>
+    <div class="top-right">
+      <button class="nav-pill hidden" id="btn-back-setup" type="button">⚙️ 換車／重設</button>
+      <button class="nav-pill icon-pill" id="btn-mute" type="button" aria-label="切換音效" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-spk"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="ico-spk"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path></g>
+      <g id="ico-mute"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></g>
+    </defs>
+  </svg>
+
+  <main class="wrap">
+    <!-- ================= 專屬設定頁 ================= -->
+    <section class="screen active" id="screen-setup" aria-label="極速乘法賽車設定頁">
+      <div class="wood-shell">
+        <div class="setup-hero">
+          <div class="hero-curb" aria-hidden="true"></div>
+          <div class="hero-dash" aria-hidden="true"></div>
+          <div class="setup-title-plaque">
+            <h1>🏎️ 極速乘法賽車</h1>
+            <p>即時飆速・3 秒秒答強力爆發・隨機問號道具箱翻盤奪金獎盃！</p>
+          </div>
+          <div class="hero-lineup" aria-hidden="true">
+            <img class="hero-car" id="hero-p1-car" src="" alt="" />
+            <span class="hero-vs">VS</span>
+            <img class="hero-car" id="hero-p2-car" src="" alt="" />
+            <img class="hero-trophy" id="hero-trophy-img" src="" alt="" />
+          </div>
+        </div>
+
+        <div class="card setup-body">
+          <!-- 1. 對戰模式 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">1</span>
+              <span>選擇對戰模式</span>
+            </div>
+            <div class="opt-grid-2" role="group" aria-label="對戰模式">
+              <button class="choice-card" type="button" data-mode="cpu" aria-pressed="true">
+                <span class="choice-ico">🤖</span>
+                <span>
+                  <strong>1 vs 電腦車手</strong>
+                  <small>即時飆車對決電腦，吃道具搶先衝過終點！</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-mode="pvp" aria-pressed="false">
+                <span class="choice-ico">🏁</span>
+                <span>
+                  <strong>雙人同裝置 PK（2P）</strong>
+                  <small>預設面對面上下分屏，兩人對坐即時搶答飆車！</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="sub-panel" id="panel-cpu-speed">
+              <span class="sub-label">選擇電腦車手強度：</span>
+              <div class="opt-grid-3" role="group" aria-label="電腦車手強度">
+                <button class="choice-card" type="button" data-cpu="chill" aria-pressed="false">
+                  <span class="choice-ico">🐢</span>
+                  <span><strong>悠閒車手</strong><small>步調輕鬆，適合初學</small></span>
+                </button>
+                <button class="choice-card" type="button" data-cpu="standard" aria-pressed="true">
+                  <span class="choice-ico">🚗</span>
+                  <span><strong>標準車手（預設）</strong><small>拉鋸刺激，節奏剛好</small></span>
+                </button>
+                <button class="choice-card" type="button" data-cpu="champ" aria-pressed="false">
+                  <span class="choice-ico">🏎️</span>
+                  <span><strong>冠軍車手</strong><small>閃電加速，終極挑戰</small></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 座駕與難度設定 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">2</span>
+              <span>挑選座駕與乘數表難度</span>
+              <span class="sec-sub">（雙人 PK 可各自設不同難度，公平對決！）</span>
+            </div>
+            <div class="racers-setup-grid">
+              <div class="racer-box p1">
+                <div class="racer-box-head">
+                  <span class="team-badge">🔴 1P 紅隊</span>
+                  <span class="racer-mini-preview"><img id="mini-p1-img" src="" alt="" /><span id="mini-p1-name">火焰紅賽車</span></span>
+                </div>
+                <div class="car-picker" id="picker-p1" role="group" aria-label="1P 選擇座駕"></div>
+                <div>
+                  <span class="sub-label">1P 乘數表範圍（每份 × 份數 1–9）：</span>
+                  <div class="diff-pills" role="group" aria-label="1P 乘數表範圍">
+                    <button class="diff-pill" type="button" data-p="1" data-range="starter" aria-pressed="false">入門組<small>2、5、10</small></button>
+                    <button class="diff-pill" type="button" data-p="1" data-range="intermediate" aria-pressed="false">進階組<small>2–6 表</small></button>
+                    <button class="diff-pill" type="button" data-p="1" data-range="full" aria-pressed="true">完整組<small>2–9 表</small></button>
+                  </div>
+                </div>
+                <button class="fill-toggle" type="button" id="fill-p1" aria-pressed="false">
+                  <span class="toggle-box" aria-hidden="true">✓</span>
+                  <span>🏆 冠軍填空模式（混入 4 × ? = 24、? × 3 = 18）</span>
+                </button>
+              </div>
+
+              <div class="racer-box p2">
+                <div class="racer-box-head">
+                  <span class="team-badge p2" id="p2-setup-badge">🔵 電腦（藍隊）</span>
+                  <span class="racer-mini-preview"><img id="mini-p2-img" src="" alt="" /><span id="mini-p2-name">閃電藍賽車</span></span>
+                </div>
+                <div class="car-picker" id="picker-p2" role="group" aria-label="2P 或電腦選擇座駕"></div>
+                <div id="p2-diff-wrap" class="hidden">
+                  <span class="sub-label">2P 乘數表範圍（可與 1P 不同難度！）：</span>
+                  <div class="diff-pills" role="group" aria-label="2P 乘數表範圍">
+                    <button class="diff-pill" type="button" data-p="2" data-range="starter" aria-pressed="false">入門組<small>2、5、10</small></button>
+                    <button class="diff-pill" type="button" data-p="2" data-range="intermediate" aria-pressed="false">進階組<small>2–6 表</small></button>
+                    <button class="diff-pill" type="button" data-p="2" data-range="full" aria-pressed="true">完整組<small>2–9 表</small></button>
+                  </div>
+                </div>
+                <button class="fill-toggle hidden" type="button" id="fill-p2" aria-pressed="false">
+                  <span class="toggle-box" aria-hidden="true">✓</span>
+                  <span>🏆 冠軍填空模式（混入 4 × ? = 24、? × 3 = 18）</span>
+                </button>
+                <div class="garage-note" id="p2-cpu-note">🤖 電腦車手會持續高速行駛、搶答加速並吃道具箱！你也能幫電腦換任意已解鎖座駕。</div>
+              </div>
+            </div>
+            <div class="garage-note" id="garage-shared-msg" style="margin-top:9px;"></div>
+          </div>
+
+          <!-- 3. 賽道里程 -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-num">3</span>
+              <span>選擇賽道里程</span>
+            </div>
+            <div class="opt-grid-3" role="group" aria-label="賽道里程">
+              <button class="choice-card" type="button" data-len="1000" aria-pressed="false">
+                <span class="choice-ico">⚡</span>
+                <span><strong>短程衝刺（1000m）</strong><small>節奏飛快，一決高下</small></span>
+              </button>
+              <button class="choice-card" type="button" data-len="1500" aria-pressed="true">
+                <span class="choice-ico">🏁</span>
+                <span><strong>標準賽事（1500m・預設）</strong><small>多次道具與氮氣反超</small></span>
+              </button>
+              <button class="choice-card" type="button" data-len="2000" aria-pressed="false">
+                <span class="choice-ico">🏆</span>
+                <span><strong>長程大獎賽（2000m）</strong><small>耐力極速拉鋸戰</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="start-wrap">
+            <button class="big-btn btn-go" id="btn-start" type="button">🚦 引擎發動・3-2-1 GO!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 即時飆速競速主畫面 ================= -->
+    <section class="screen" id="screen-game" aria-label="極速乘法賽車競速畫面">
+      <div class="wood-shell">
+        <div class="race-arena layout-cpu" id="race-arena">
+          <!-- 中央／頂部 連續高速流動雙線賽道 -->
+          <div class="track-zone" id="track-zone">
+            <!-- 全景里程進度條 -->
+            <div class="minimap-bar">
+              <div class="minimap-meta">
+                <span id="mm-p1-txt">🔴 1P：0m / 1500m</span>
+                <span class="mm-gap-pill" id="mm-gap-txt">🏁 準備起跑！</span>
+                <span id="mm-p2-txt">🔵 電腦：0m / 1500m</span>
+              </div>
+              <div class="mm-track" aria-hidden="true">
+                <span class="mm-box-mark" style="left:30%">?</span>
+                <span class="mm-box-mark" style="left:60%">?</span>
+                <span class="mm-box-mark" style="left:80%">?</span>
+                <span class="mm-finish-flag">🏁</span>
+                <span class="mm-pin p1" id="mm-pin-p1">1P</span>
+                <span class="mm-pin p2" id="mm-pin-p2">電腦</span>
+              </div>
+            </div>
+
+            <!-- 🏁 FINAL SPRINT 最後衝刺紅金橫幅 -->
+            <div class="sprint-banner hidden" id="sprint-banner">🏁 最後衝刺！FINAL SPRINT！</div>
+
+            <!-- 上方草地＋紅白流動路肩 -->
+            <div class="grass-strip" aria-hidden="true"><div class="grass-scroll" id="grass-top"></div></div>
+            <div class="curb-strip" aria-hidden="true"><div class="curb-scroll" id="curb-top"></div></div>
+
+            <!-- 雙線柏油賽道 -->
+            <div class="asphalt-lanes" id="asphalt-lanes">
+              <div class="anime-speedlines" aria-hidden="true"></div>
+
+              <!-- 隨距離平順駛入的終點黑白格線＋金獎盃 -->
+              <div class="finish-world" id="finish-world" aria-hidden="true">
+                <div class="finish-checker"></div>
+                <img class="finish-trophy-world" id="track-trophy-img" src="" alt="" />
+              </div>
+
+              <!-- 跑道 1：1P 紅隊 -->
+              <div class="race-lane" id="lane-1">
+                <div class="lane-badge">1P<small id="spd-lane-1">0 km/h</small></div>
+                <div class="item-box-world" id="box-1-0">?</div>
+                <div class="item-box-world" id="box-1-1">?</div>
+                <div class="item-box-world" id="box-1-2">?</div>
+
+                <div class="racer-sprite" id="car-p1">
+                  <!-- PERFECT 亮藍金爆發尾焰 -->
+                  <svg class="flame-perfect" viewBox="0 0 64 30" fill="none" aria-hidden="true">
+                    <path d="M62 15 C46 3, 22 4, 2 15 C22 26, 46 27, 62 15 Z" fill="#2CB5FF"/>
+                    <path d="M62 15 C48 8, 28 9, 14 15 C28 21, 48 22, 62 15 Z" fill="#FFE05C"/>
+                    <path d="M62 15 C54 11, 42 12, 30 15 C42 18, 54 19, 62 15 Z" fill="#FFFFFF"/>
+                  </svg>
+                  <!-- 超級氮氣長橘紅尾焰 -->
+                  <svg class="flame-nitro" viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                    <path d="M94 21 C70 2, 34 3, 2 21 C34 39, 70 40, 94 21 Z" fill="#FF4B1F"/>
+                    <path d="M94 21 C74 8, 44 9, 16 21 C44 33, 74 34, 94 21 Z" fill="#FFB830"/>
+                    <path d="M94 21 C80 14, 58 15, 38 21 C58 27, 80 28, 94 21 Z" fill="#FFFDE4"/>
+                  </svg>
+                  <div class="tire-dust" aria-hidden="true"><span></span><span></span></div>
+                  <div class="tire-sparks" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="crash-smoke" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="racer-body">
+                    <span class="car-flag">🔴 1P</span>
+                    <img id="car-p1-img" src="" alt="1P 賽車" />
+                    <div class="shield-bubble" aria-hidden="true"></div>
+                    <div class="ice-cube-fx" aria-hidden="true">❄️</div>
+                  </div>
+                  <span class="cone-pop" id="cone-1" aria-hidden="true">🚧</span>
+                </div>
+              </div>
+
+              <div class="center-dash-wrap" aria-hidden="true"><div class="center-dash-scroll" id="center-dash"></div></div>
+
+              <!-- 跑道 2：2P / 電腦 藍隊 -->
+              <div class="race-lane" id="lane-2">
+                <div class="lane-badge p2"><span id="lane-p2-lbl">電腦</span><small id="spd-lane-2">0 km/h</small></div>
+                <div class="item-box-world" id="box-2-0">?</div>
+                <div class="item-box-world" id="box-2-1">?</div>
+                <div class="item-box-world" id="box-2-2">?</div>
+
+                <div class="racer-sprite" id="car-p2">
+                  <svg class="flame-perfect" viewBox="0 0 64 30" fill="none" aria-hidden="true">
+                    <path d="M62 15 C46 3, 22 4, 2 15 C22 26, 46 27, 62 15 Z" fill="#2CB5FF"/>
+                    <path d="M62 15 C48 8, 28 9, 14 15 C28 21, 48 22, 62 15 Z" fill="#FFE05C"/>
+                    <path d="M62 15 C54 11, 42 12, 30 15 C42 18, 54 19, 62 15 Z" fill="#FFFFFF"/>
+                  </svg>
+                  <svg class="flame-nitro" viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                    <path d="M94 21 C70 2, 34 3, 2 21 C34 39, 70 40, 94 21 Z" fill="#FF4B1F"/>
+                    <path d="M94 21 C74 8, 44 9, 16 21 C44 33, 74 34, 94 21 Z" fill="#FFB830"/>
+                    <path d="M94 21 C80 14, 58 15, 38 21 C58 27, 80 28, 94 21 Z" fill="#FFFDE4"/>
+                  </svg>
+                  <div class="tire-dust" aria-hidden="true"><span></span><span></span></div>
+                  <div class="tire-sparks" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="crash-smoke" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="racer-body">
+                    <span class="car-flag p2" id="car-p2-flag">🔵 電腦</span>
+                    <img id="car-p2-img" src="" alt="2P 賽車" />
+                    <div class="shield-bubble" aria-hidden="true"></div>
+                    <div class="ice-cube-fx" aria-hidden="true">❄️</div>
+                  </div>
+                  <span class="cone-pop" id="cone-2" aria-hidden="true">🚧</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 下方紅白路肩＋草地 -->
+            <div class="curb-strip" aria-hidden="true"><div class="curb-scroll" id="curb-bot"></div></div>
+            <div class="grass-strip" aria-hidden="true"><div class="grass-scroll" id="grass-bot"></div></div>
+
+            <!-- 賽道特效與彩帶層 -->
+            <div class="track-fx-layer" id="track-fx-layer">
+              <div class="fx-toast" id="fx-toast">🔥 超級氮氣加速！</div>
+            </div>
+
+            <!-- 3 → 2 → 1 → GO! 紅綠燈覆蓋層 -->
+            <div class="countdown-overlay hidden" id="countdown-overlay">
+              <div class="traffic-box">
+                <div class="lights-row" aria-hidden="true">
+                  <span class="t-light" id="tl-1"></span>
+                  <span class="t-light" id="tl-2"></span>
+                  <span class="t-light" id="tl-3"></span>
+                </div>
+                <div class="cd-num" id="cd-num">3</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 玩家答題操作面板區 -->
+          <div class="panels-row">
+            <!-- 1P 紅隊操作面板 -->
+            <div class="player-panel p1 p1-zone" id="panel-p1" aria-label="1P 紅隊答題區">
+              <div class="panel-frost-overlay hidden" id="frost-p1">
+                <strong>🧊 被冰凍彈擊中！</strong>
+                <span id="frost-txt-p1">解凍倒數 2.5s…</span>
+              </div>
+              <div class="panel-head">
+                <span class="team-badge">🔴 1P 紅隊</span>
+                <div class="panel-head-right">
+                  <span class="shield-pill hidden" id="shield-pill-1">🛡️ 護盾守護中</span>
+                  <span class="speed-chip" id="spd-chip-1">0 km/h</span>
+                  <div class="nitro-meter" id="nitro-p1">
+                    <span>🔥 氮氣</span>
+                    <span class="n-pip"></span><span class="n-pip"></span><span class="n-pip"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-q-box">
+                <div class="q-top-row">
+                  <div class="q-eq" id="q-p1">準備起跑…</div>
+                  <div class="q-feedback" id="fb-p1">3 秒內秒答超強加速！</div>
+                </div>
+                <div class="burst-meter-row">
+                  <span class="burst-lbl" id="blbl-p1">⚡ 3 秒極速衝刺</span>
+                  <div class="burst-track"><div class="burst-fill" id="bfill-p1"></div></div>
+                </div>
+              </div>
+              <div class="ans-grid" id="ans-p1"></div>
+            </div>
+
+            <!-- 2P 藍隊操作面板 -->
+            <div class="player-panel p2 p2-zone" id="panel-p2" aria-label="2P 藍隊答題區">
+              <div class="panel-frost-overlay hidden" id="frost-p2">
+                <strong>🧊 被冰凍彈擊中！</strong>
+                <span id="frost-txt-p2">解凍倒數 2.5s…</span>
+              </div>
+              <div class="panel-head">
+                <span class="team-badge p2">🔵 2P 藍隊</span>
+                <div class="panel-head-right">
+                  <span class="shield-pill hidden" id="shield-pill-2">🛡️ 護盾守護中</span>
+                  <span class="speed-chip" id="spd-chip-2">0 km/h</span>
+                  <div class="nitro-meter" id="nitro-p2">
+                    <span>🔥 氮氣</span>
+                    <span class="n-pip"></span><span class="n-pip"></span><span class="n-pip"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-q-box">
+                <div class="q-top-row">
+                  <div class="q-eq" id="q-p2">準備起跑…</div>
+                  <div class="q-feedback" id="fb-p2">3 秒內秒答超強加速！</div>
+                </div>
+                <div class="burst-meter-row">
+                  <span class="burst-lbl" id="blbl-p2">⚡ 3 秒極速衝刺</span>
+                  <div class="burst-track"><div class="burst-fill" id="bfill-p2"></div></div>
+                </div>
+              </div>
+              <div class="ans-grid" id="ans-p2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 奪冠頒獎結算畫面 ================= -->
+    <section class="screen" id="screen-result" aria-label="極速乘法賽車頒獎結算畫面">
+      <div class="wood-shell">
+        <div class="card result-card">
+          <div class="podium-visual">
+            <img class="podium-car" id="res-win-car" src="" alt="冠軍座駕" />
+            <img class="podium-trophy" id="res-trophy-img" src="" alt="金獎盃" />
+          </div>
+          <h2 class="res-title" id="res-title">🏆 1P（紅隊）奪得總冠軍！</h2>
+          <p class="res-sub" id="res-sub">精彩刺激的極速乘法對決！</p>
+          <div class="res-unlock-banner hidden" id="res-unlock-banner">
+            <img id="res-unlock-img" src="" alt="" />
+            <div>
+              <strong id="res-unlock-title">🎉 解鎖新車！</strong>
+              <small id="res-unlock-sub">已存入共通車庫，點「換車／調設定」馬上可以開上賽道！</small>
+            </div>
+          </div>
+          <div class="res-compare" id="res-compare"></div>
+          <div class="res-actions">
+            <button class="big-btn btn-go" id="btn-replay" type="button">🔁 再賽一場</button>
+            <button class="big-btn btn-soft" id="btn-res-setup" type="button">🚗 換車／調設定</button>
+            <a class="big-btn btn-soft" id="res-link-park" href="../">← 車車樂園</a>
+            <a class="big-btn btn-soft" id="res-link-root" href="../../../">← 返回主頁</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  // 主打 2 款軟陶賽車（天生可用、正面朝右）＋共通車庫 9 款軟陶車（flip: true 翻轉朝右衝刺）
+  const ASSETS = {
+    trophy: "../assets/race-trophy.png",
+    cars: [
+      { id: "race-red",   name: "火焰紅賽車", src: "../assets/race-red.png",      alwaysUnlocked: true,  secret: false, flip: false },
+      { id: "race-blue",  name: "閃電藍賽車", src: "../assets/race-blue.png",     alwaysUnlocked: true,  secret: false, flip: false },
+      { id: "police",     name: "警車",       src: "../assets/veh-police.png",    alwaysUnlocked: false, secret: false, flip: true },
+      { id: "firetruck",  name: "消防車",     src: "../assets/veh-firetruck.png", alwaysUnlocked: false, secret: false, flip: true },
+      { id: "ambulance",  name: "救護車",     src: "../assets/veh-ambulance.png", alwaysUnlocked: false, secret: false, flip: true },
+      { id: "bus",        name: "校巴",       src: "../assets/veh-bus.png",       alwaysUnlocked: false, secret: false, flip: true },
+      { id: "icecream",   name: "雪糕車",     src: "../assets/veh-icecream.png",  alwaysUnlocked: false, secret: false, flip: true },
+      { id: "excavator",  name: "挖泥車",     src: "../assets/veh-excavator.png", alwaysUnlocked: false, secret: false, flip: true },
+      { id: "taxi",       name: "黃色的士",   src: "../assets/veh-taxi.png",      alwaysUnlocked: false, secret: false, flip: true },
+      { id: "sportscar",  name: "紅色小跑車", src: "../assets/veh-sportscar.png", alwaysUnlocked: false, secret: false, flip: true },
+      { id: "opentopbus", name: "開篷巴士",   src: "../assets/veh-opentopbus.png",alwaysUnlocked: false, secret: true,  flip: true }
+    ]
+  };
+  const REGULAR_GARAGE_CARS = ASSETS.cars.filter((c) => !c.alwaysUnlocked && !c.secret);
+  const SECRET_GARAGE_CAR = ASSETS.cars.find((c) => c.secret);
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // ---------- 共通車庫進度讀寫（vpark-garage-v2，與停車場、收費站 100% 同步！） ----------
+  const GARAGE_KEY = "vpark-garage-v2";
+  function loadGarageState() {
+    const raw = store.get(GARAGE_KEY, null);
+    let unlocked = raw && Array.isArray(raw.unlocked)
+      ? raw.unlocked.filter((id) => typeof id === "string" && id.length > 0)
+      : ["police"];
+    if (!unlocked.includes("police")) unlocked.unshift("police");
+    const roundsDone = raw && typeof raw.roundsDone === "number" ? raw.roundsDone : 0;
+    return { unlocked, roundsDone };
+  }
+  let garageState = loadGarageState();
+  store.set(GARAGE_KEY, garageState);
+
+  function isCarAvailable(car) { return car.alwaysUnlocked || garageState.unlocked.includes(car.id); }
+  function getCar(id) {
+    const found = ASSETS.cars.find((c) => c.id === id);
+    return (found && isCarAvailable(found)) ? found : ASSETS.cars[0];
+  }
+
+  // 每跑完一場比賽解鎖 1 台共通車庫新車（8 款普通車收齊後，再跑一場即可解鎖隱藏版開篷巴士！）
+  function unlockNextGarageCar() {
+    garageState = loadGarageState();
+    garageState.roundsDone++;
+    const nextReg = REGULAR_GARAGE_CARS.find((c) => !garageState.unlocked.includes(c.id));
+    let unlockedCar = null;
+    if (nextReg) {
+      garageState.unlocked.push(nextReg.id);
+      unlockedCar = nextReg;
+    } else if (SECRET_GARAGE_CAR && !garageState.unlocked.includes(SECRET_GARAGE_CAR.id)) {
+      garageState.unlocked.push(SECRET_GARAGE_CAR.id);
+      unlockedCar = SECRET_GARAGE_CAR;
+    }
+    store.set(GARAGE_KEY, garageState);
+    return unlockedCar;
+  }
+
+  // ---------- Web Audio API 賽車動態音效 ----------
+  let audioCtx = null;
+  let muted = store.get("vrace-muted", false);
+  function ac() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur = 0.12, type = "sine", vol = 0.13, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function sweep(f0, f1, dur = 0.22, type = "sawtooth", vol = 0.08, delay = 0) {
+    if (muted) return;
+    const ctx = ac(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    const t = ctx.currentTime + delay;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  const sfx = {
+    click() { tone(520, 0.05, "triangle", 0.09); },
+    locked() { tone(280, 0.08, "triangle", 0.08, 0); tone(220, 0.09, "triangle", 0.08, 0.07); },
+    cdBeep() { tone(440, 0.16, "triangle", 0.14); },
+    cdGo() { tone(880, 0.14, "triangle", 0.16, 0); tone(1174.66, 0.28, "triangle", 0.16, 0.08); },
+    perfect() {
+      sweep(240, 680, 0.22, "triangle", 0.12);
+      tone(880, 0.1, "sine", 0.13, 0.03);
+      tone(1174.66, 0.16, "triangle", 0.13, 0.09);
+    },
+    great() { sweep(200, 480, 0.18, "triangle", 0.1); tone(698.46, 0.12, "sine", 0.11, 0.05); },
+    good()  { sweep(180, 360, 0.14, "triangle", 0.09); tone(587.33, 0.1, "sine", 0.1, 0.05); },
+    nitro() {
+      sweep(240, 960, 0.42, "sawtooth", 0.09, 0);
+      tone(783.99, 0.12, "triangle", 0.14, 0.04);
+      tone(1046.5, 0.18, "triangle", 0.15, 0.12);
+      tone(1318.5, 0.24, "sine", 0.14, 0.22);
+    },
+    itemBox() { tone(659.25, 0.07, "sine", 0.12, 0); tone(987.77, 0.12, "triangle", 0.13, 0.06); },
+    shield() { tone(523.25, 0.12, "sine", 0.12, 0); tone(783.99, 0.16, "sine", 0.12, 0.08); },
+    shieldBlock() { tone(740, 0.08, "triangle", 0.14, 0); tone(1108, 0.16, "sine", 0.14, 0.06); },
+    ice() { sweep(1200, 420, 0.24, "sine", 0.11); tone(1560, 0.12, "triangle", 0.09, 0.05); },
+    crash() { sweep(340, 115, 0.28, "sawtooth", 0.09); tone(140, 0.18, "triangle", 0.12, 0.02); },
+    sprintPulse(hi) { tone(hi ? 660 : 520, 0.06, "triangle", 0.07); },
+    sprintAlarm() { [659.25, 880, 1046.5].forEach((f, i) => tone(f, 0.13, "triangle", 0.14, i * 0.08)); },
+    win() { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 0.24, "triangle", 0.15, i * 0.085)); }
+  };
+
+  function renderMute() {
+    const b = $("#btn-mute");
+    b.querySelector("use").setAttribute("href", muted ? "#ico-mute" : "#ico-spk");
+    b.setAttribute("aria-pressed", String(muted));
+    b.setAttribute("aria-label", muted ? "開啟聲音" : "靜音");
+  }
+  $("#btn-mute").addEventListener("click", () => {
+    muted = !muted; store.set("vrace-muted", muted); renderMute(); if (!muted) sfx.click();
+  });
+  renderMute();
+
+  // ---------- 遊戲設定與對戰參數 ----------
+  const RANGES = {
+    starter:      { label: "入門組（2、5、10）", tables: [2, 5, 10] },
+    intermediate: { label: "進階組（2–6 表）",   tables: [2, 3, 4, 5, 6] },
+    full:         { label: "完整組（2–9 表）",   tables: [2, 3, 4, 5, 6, 7, 8, 9] }
+  };
+  const CPU_LEVELS = {
+    chill:    { label: "🐢 悠閒車手", minMs: 4200, maxMs: 6200, acc: 0.78, perfRate: 0.22 },
+    standard: { label: "🚗 標準車手", minMs: 2800, maxMs: 4500, acc: 0.87, perfRate: 0.45 },
+    champ:    { label: "🏎️ 冠軍車手", minMs: 1850, maxMs: 3100, acc: 0.94, perfRate: 0.68 }
+  };
+
+  const CFG = {
+    mode: "cpu",
+    cpuSpeed: "standard",
+    pvpLayout: "face",
+    trackLen: 1500, // 1000 | 1500 | 2000 (公尺)
+    p1: { carId: "race-red",  range: "full", fillMode: false },
+    p2: { carId: "race-blue", range: "full", fillMode: false }
+  };
+
+  // 賽道物理常數
+  const BASE_SPEED = 32; // m/s 基礎巡航速度（約 80 km/h）
+  const VIEW_SPAN = 260; // 賽道可視窗口寬度（公尺）
+  const BOX_RATIOS = [0.30, 0.60, 0.80];
+
+  const RACE = {
+    running: false,
+    runId: 0,
+    startTs: 0,
+    lastFrameTs: 0,
+    rafId: null,
+    cpuTimer: null,
+    scrollPx: 0,
+    finalSprint: false,
+    lastSprintBeat: 0,
+    sprintBeatFlip: false,
+    p: { 1: null, 2: null }
+  };
+
+  function makeRacerState(pid) {
+    return {
+      pid,
+      dist: 0,
+      speed: BASE_SPEED,
+      nitro: 0,        // 0..3（滿 3 自動引爆超級氮氣！）
+      boostEnd: 0,
+      boostAdd: 0,
+      boostKind: "",   // "perfect" | "great" | "good" | "turbo"
+      nitroEnd: 0,
+      slowEnd: 0,
+      slowMult: 1,
+      slowKind: "",    // "crash" | "banana"
+      freezeEnd: 0,
+      hasShield: false,
+      boxesTaken: [false, false, false],
+      // 統計
+      correct: 0,
+      attempts: 0,
+      perfects: 0,
+      turbos: 0,
+      itemsUsed: 0,
+      maxSpeedKmh: 0,
+      // 題目狀態
+      locked: false,
+      curQ: null,
+      qStartTs: 0,
+      lastKey: ""
+    };
+  }
+
+  // ---------- 初始化設定頁 ----------
+  $("#hero-trophy-img").src = ASSETS.trophy;
+  $("#track-trophy-img").src = ASSETS.trophy;
+  $("#res-trophy-img").src = ASSETS.trophy;
+
+  function buildCarPickers() {
+    garageState = loadGarageState();
+    if (!isCarAvailable(getCar(CFG.p1.carId))) CFG.p1.carId = "race-red";
+    if (!isCarAvailable(getCar(CFG.p2.carId))) CFG.p2.carId = "race-blue";
+
+    const extraUnlocked = ASSETS.cars.filter((c) => !c.alwaysUnlocked && isCarAvailable(c)).length;
+    const extraTotal = ASSETS.cars.filter((c) => !c.alwaysUnlocked).length;
+    $("#garage-shared-msg").textContent = extraUnlocked >= extraTotal
+      ? `👑 太強了！主打賽車與全部 ${extraTotal} 款共通車庫車款（含隱藏版開篷巴士）都已全部解鎖！`
+      : `🏎️ 兩款主打賽車隨時可開！共通車庫已解鎖 ${extraUnlocked} / ${extraTotal} 款（完成「1 vs 電腦」比賽可解鎖新車，雙人對戰不解鎖，與停車場／收費站共通！）`;
+
+    [1, 2].forEach((pid) => {
+      const box = $(`#picker-p${pid}`);
+      const key = pid === 1 ? "p1" : "p2";
+      box.innerHTML = "";
+      ASSETS.cars.forEach((car) => {
+        const ok = isCarAvailable(car);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "car-chip" + (ok ? "" : " locked");
+        btn.dataset.pid = pid;
+        btn.dataset.car = car.id;
+        btn.setAttribute("aria-pressed", String(ok && CFG[key].carId === car.id));
+        if (!ok) btn.setAttribute("aria-disabled", "true");
+        btn.innerHTML = `
+          ${ok ? "" : '<span class="lock-dot" aria-hidden="true">🔒</span>'}
+          <img src="${car.src}" alt="${ok ? car.name : "未解鎖車輛"}" class="${car.flip ? "flip" : ""}" />
+          <span>${ok ? car.name : "未解鎖"}</span>`;
+        btn.addEventListener("click", () => {
+          ac();
+          if (!ok) {
+            sfx.locked();
+            $("#garage-shared-msg").textContent = `🔒 「${car.name}」尚未解鎖！先完成 1 場「1 vs 電腦」比賽（或在《停車場大管家》／《收費站選車道》過關）就能解鎖新車喔！`;
+            return;
+          }
+          sfx.click();
+          CFG[key].carId = car.id;
+          renderSetup();
+        });
+        box.appendChild(btn);
+      });
+    });
+  }
+
+  function renderSetup() {
+    $$("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === CFG.mode)));
+    $$("[data-cpu]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cpu === CFG.cpuSpeed)));
+    $$("[data-len]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === CFG.trackLen)));
+
+    const isPvp = CFG.mode === "pvp";
+    $("#panel-cpu-speed").classList.toggle("hidden", isPvp);
+    $("#p2-diff-wrap").classList.toggle("hidden", !isPvp);
+    $("#fill-p2").classList.toggle("hidden", !isPvp);
+    $("#p2-cpu-note").classList.toggle("hidden", isPvp);
+    $("#p2-setup-badge").textContent = isPvp ? "🔵 2P 藍隊" : `🔵 電腦（${CPU_LEVELS[CFG.cpuSpeed].label}）`;
+
+    [1, 2].forEach((pid) => {
+      const key = pid === 1 ? "p1" : "p2";
+      const car = getCar(CFG[key].carId);
+      $$(`.car-chip[data-pid="${pid}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.car === car.id)));
+      $$(`.diff-pill[data-p="${pid}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === CFG[key].range)));
+      $(`#fill-p${pid}`).setAttribute("aria-pressed", String(CFG[key].fillMode));
+
+      const miniImg = $(`#mini-p${pid}-img`);
+      miniImg.src = car.src; miniImg.className = car.flip ? "flip" : "";
+      $(`#mini-p${pid}-name`).textContent = car.name;
+
+      const heroImg = $(`#hero-p${pid}-car`);
+      heroImg.src = car.src; heroImg.className = "hero-car" + (car.flip ? " flip" : "");
+    });
+  }
+
+  $$("[data-mode]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); CFG.mode = b.dataset.mode; renderSetup(); }));
+  $$("[data-cpu]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); CFG.cpuSpeed = b.dataset.cpu; renderSetup(); }));
+  $$("[data-len]").forEach((b) => b.addEventListener("click", () => { ac(); sfx.click(); CFG.trackLen = Number(b.dataset.len); renderSetup(); }));
+  $$(".diff-pill").forEach((b) => b.addEventListener("click", () => {
+    ac(); sfx.click();
+    CFG[b.dataset.p === "1" ? "p1" : "p2"].range = b.dataset.range;
+    renderSetup();
+  }));
+  [1, 2].forEach((pid) => {
+    $(`#fill-p${pid}`).addEventListener("click", () => {
+      ac(); sfx.click();
+      const key = pid === 1 ? "p1" : "p2";
+      CFG[key].fillMode = !CFG[key].fillMode;
+      renderSetup();
+    });
+  });
+
+  function showScreen(id) {
+    if (id !== "screen-game") stopRaceLoop();
+    if (id === "screen-setup") { buildCarPickers(); renderSetup(); }
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    $("#btn-back-setup").classList.toggle("hidden", id !== "screen-game");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function stopRaceLoop() {
+    RACE.running = false;
+    RACE.runId++;
+    if (RACE.rafId) { cancelAnimationFrame(RACE.rafId); RACE.rafId = null; }
+    if (RACE.cpuTimer) { clearTimeout(RACE.cpuTimer); RACE.cpuTimer = null; }
+  }
+
+  // ---------- 題目生成（每份 × 份數 = 總數，保證四個不重複正整數） ----------
+  function makeUniqueOptions(ans, candidates) {
+    const vals = [ans];
+    const push = (v) => { if (Number.isInteger(v) && v >= 1 && !vals.includes(v)) vals.push(v); };
+    shuffle(candidates).forEach((v) => { if (vals.length < 4) push(v); });
+    let pad = 1;
+    while (vals.length < 4) {
+      push(ans + pad);
+      if (vals.length < 4) push(ans - pad);
+      pad++;
+    }
+    return shuffle(vals);
+  }
+
+  function generateQuestion(pid) {
+    const pCfg = pid === 1 ? CFG.p1 : CFG.p2;
+    const st = RACE.p[pid];
+    const tables = RANGES[pCfg.range].tables;
+    let a, b, prod, type, qKey;
+    for (let tries = 0; tries < 10; tries++) {
+      a = tables[Math.floor(Math.random() * tables.length)];
+      b = 1 + Math.floor(Math.random() * 9);
+      prod = a * b;
+      const useFill = pCfg.fillMode && Math.random() < 0.45;
+      type = useFill ? (Math.random() < 0.55 ? "missing-b" : "missing-a") : "product";
+      qKey = `${a}x${b}-${type}`;
+      if (qKey !== st.lastKey) break;
+    }
+    st.lastKey = qKey;
+
+    if (type === "product") {
+      const cands = [a * (b + 1), a * Math.max(1, b - 1), (a + 1) * b, Math.max(1, a - 1) * b, a + b, prod + 2, prod - 2, prod + a, prod - a];
+      return {
+        type, a, b, prod, ans: prod,
+        html: `${a} × ${b} = <span class="blank-box">?</span>`,
+        fullEq: `${a} × ${b} = ${prod}`,
+        options: makeUniqueOptions(prod, cands)
+      };
+    }
+    if (type === "missing-b") {
+      const cands = [b + 1, b - 1, b + 2, b - 2, b + 3, a, b + 4, 1, 9];
+      return {
+        type, a, b, prod, ans: b,
+        html: `${a} × <span class="blank-box">?</span> = ${prod}`,
+        fullEq: `${a} × ${b} = ${prod}`,
+        options: makeUniqueOptions(b, cands)
+      };
+    }
+    const cands = [a + 1, a - 1, a + 2, a - 2, b, a + 3, 2, 5, 10];
+    return {
+      type, a, b, prod, ans: a,
+      html: `<span class="blank-box">?</span> × ${b} = ${prod}`,
+      fullEq: `${a} × ${b} = ${prod}`,
+      options: makeUniqueOptions(a, cands)
+    };
+  }
+
+  // ---------- 特效輔助 ----------
+  function showTrackToast(text, cls = "") {
+    const el = $("#fx-toast");
+    el.textContent = text;
+    el.className = "fx-toast" + (cls ? " " + cls : "");
+    void el.offsetWidth;
+    el.classList.add("show");
+  }
+
+  function spawnTrackConfetti() {
+    const layer = $("#track-fx-layer");
+    const rect = layer.getBoundingClientRect();
+    const colors = ["#FF6B57", "#FFD84D", "#4CD964", "#4AA8F0", "#FF85C0", "#FFA73B"];
+    for (let i = 0; i < 38; i++) {
+      const cf = document.createElement("span");
+      cf.className = "confetti-fx";
+      cf.style.left = `${rect.width * (0.2 + Math.random() * 0.7)}px`;
+      cf.style.top = `${rect.height * (0.15 + Math.random() * 0.45)}px`;
+      const ang = -Math.PI + Math.random() * Math.PI * 2;
+      const dist = 50 + Math.random() * 155;
+      cf.style.setProperty("--dx", `${Math.round(Math.cos(ang) * dist)}px`);
+      cf.style.setProperty("--dy", `${Math.round(Math.sin(ang) * dist - 55)}px`);
+      cf.style.setProperty("--cc", colors[i % colors.length]);
+      cf.style.setProperty("--cw", `${7 + Math.floor(Math.random() * 5)}px`);
+      cf.style.setProperty("--ch", `${11 + Math.floor(Math.random() * 6)}px`);
+      cf.style.setProperty("--cdur", `${(0.95 + Math.random() * 0.45).toFixed(2)}s`);
+      layer.appendChild(cf);
+      setTimeout(() => cf.remove(), 1550);
+    }
+  }
+
+  function launchProjectile(fromPid, toPid, emoji) {
+    const layer = $("#track-fx-layer");
+    const lRect = layer.getBoundingClientRect();
+    const fromRect = $(`#car-p${fromPid}`).getBoundingClientRect();
+    const toRect = $(`#car-p${toPid}`).getBoundingClientRect();
+    if (!lRect.width) return;
+    const p = document.createElement("span");
+    p.className = "proj-fx";
+    p.textContent = emoji;
+    p.style.left = `${fromRect.left + fromRect.width / 2 - lRect.left}px`;
+    p.style.top = `${fromRect.top + fromRect.height / 2 - lRect.top}px`;
+    layer.appendChild(p);
+    requestAnimationFrame(() => {
+      p.style.left = `${toRect.left + toRect.width / 2 - lRect.left}px`;
+      p.style.top = `${toRect.top + toRect.height / 2 - lRect.top}px`;
+      p.style.transform = "rotate(360deg) scale(1.25)";
+    });
+    setTimeout(() => p.remove(), 540);
+  }
+
+  function updateNitroUI(pid) {
+    const meter = $(`#nitro-p${pid}`);
+    if (!meter) return;
+    const st = RACE.p[pid];
+    const pips = meter.querySelectorAll(".n-pip");
+    pips.forEach((p, idx) => p.classList.toggle("on", idx < st.nitro));
+    meter.classList.toggle("charged", st.nitro >= 2);
+  }
+
+  function updateShieldUI(pid) {
+    const pill = $(`#shield-pill-${pid}`);
+    if (pill) pill.classList.toggle("hidden", !RACE.p[pid].hasShield);
+  }
+
+  // ---------- 觸發氮氣、加速、道具箱與干擾 ----------
+  function getName(pid) {
+    return pid === 1 ? "1P 紅隊" : (CFG.mode === "pvp" ? "2P 藍隊" : "電腦車手");
+  }
+
+  function addNitro(pid, amount, nowSec) {
+    const st = RACE.p[pid];
+    st.nitro += amount;
+    if (st.nitro >= 3) {
+      st.nitro = 0;
+      st.turbos++;
+      st.nitroEnd = Math.max(st.nitroEnd, nowSec) + 2.4;
+      sfx.nitro();
+      showTrackToast(`🔥 ${getName(pid)} 超級氮氣噴射！高速超車！`);
+    }
+    updateNitroUI(pid);
+  }
+
+  function applyAnswerBoost(pid, elapsedSec, nowSec) {
+    const st = RACE.p[pid];
+    if (elapsedSec <= 3.0) {
+      st.perfects++;
+      st.boostAdd = Math.max(st.boostAdd, 52);
+      st.boostEnd = Math.max(st.boostEnd, nowSec + 2.0);
+      st.boostKind = "perfect";
+      sfx.perfect();
+      addNitro(pid, 2, nowSec);
+      return { tag: "⚡ PERFECT！極速爆發！氮氣 +2", cls: "perf" };
+    }
+    if (elapsedSec <= 6.0) {
+      st.boostAdd = Math.max(st.boostAdd, 32);
+      st.boostEnd = Math.max(st.boostEnd, nowSec + 1.5);
+      st.boostKind = "great";
+      sfx.great();
+      addNitro(pid, 1, nowSec);
+      return { tag: "🚗 GREAT！中度加速！氮氣 +1", cls: "ok" };
+    }
+    st.boostAdd = Math.max(st.boostAdd, 16);
+    st.boostEnd = Math.max(st.boostEnd, nowSec + 1.2);
+    st.boostKind = "good";
+    sfx.good();
+    addNitro(pid, 1, nowSec);
+    return { tag: "👍 GOOD！穩定加速！氮氣 +1", cls: "ok" };
+  }
+
+  function triggerRoadblockCrash(pid, nowSec) {
+    const st = RACE.p[pid];
+    st.nitro = Math.max(0, st.nitro - 1);
+    st.boostEnd = 0;
+    st.nitroEnd = 0;
+    st.slowEnd = Math.max(st.slowEnd, nowSec + 1.4);
+    st.slowMult = 0.22;
+    st.slowKind = "crash";
+    updateNitroUI(pid);
+    sfx.crash();
+
+    const cone = $(`#cone-${pid}`);
+    if (cone) {
+      cone.classList.remove("fly");
+      void cone.offsetWidth;
+      cone.classList.add("fly");
+    }
+  }
+
+  function triggerMysteryBox(pid, boxIdx, nowSec) {
+    const st = RACE.p[pid];
+    const oppPid = pid === 1 ? 2 : 1;
+    const opp = RACE.p[oppPid];
+    st.boxesTaken[boxIdx] = true;
+    st.itemsUsed++;
+    const boxEl = $(`#box-${pid}-${boxIdx}`);
+    if (boxEl) boxEl.classList.add("taken");
+    sfx.itemBox();
+
+    // 落後者抽到強力加速或干擾道具的機率較高，製造逆轉翻盤驚喜！
+    const trailing = (opp.dist - st.dist) > 25;
+    const r = Math.random();
+    let item;
+    if (trailing) {
+      if (r < 0.45) item = "turbo";
+      else if (r < 0.68) item = "banana";
+      else if (r < 0.90) item = "ice";
+      else item = "shield";
+    } else {
+      if (r < 0.30) item = "shield";
+      else if (r < 0.58) item = "turbo";
+      else if (r < 0.79) item = "banana";
+      else item = "ice";
+    }
+
+    if (item === "turbo") {
+      st.boostAdd = 64;
+      st.boostEnd = Math.max(st.boostEnd, nowSec + 2.2);
+      st.boostKind = "turbo";
+      sfx.nitro();
+      showTrackToast(`🚀 ${getName(pid)} 抽到超級渦輪！全力暴衝！`);
+    } else if (item === "shield") {
+      st.hasShield = true;
+      updateShieldUI(pid);
+      sfx.shield();
+      showTrackToast(`🛡️ ${getName(pid)} 獲得黃金護盾！`, "shield");
+    } else if (item === "banana") {
+      launchProjectile(pid, oppPid, "🍌");
+      setTimeout(() => {
+        if (!RACE.running) return;
+        const curSec = (performance.now() - RACE.startTs) / 1000;
+        if (opp.hasShield) {
+          opp.hasShield = false;
+          updateShieldUI(oppPid);
+          sfx.shieldBlock();
+          showTrackToast(`🛡️ ${getName(oppPid)} 護盾擋下了香蕉皮！`, "shield");
+        } else {
+          opp.slowEnd = Math.max(opp.slowEnd, curSec + 2.2);
+          opp.slowMult = 0.28;
+          opp.slowKind = "banana";
+          sfx.crash();
+          showTrackToast(`🍌 ${getName(oppPid)} 踩到香蕉皮打滑減速！`);
+        }
+      }, 420);
+    } else if (item === "ice") {
+      launchProjectile(pid, oppPid, "🧊");
+      setTimeout(() => {
+        if (!RACE.running) return;
+        const curSec = (performance.now() - RACE.startTs) / 1000;
+        if (opp.hasShield) {
+          opp.hasShield = false;
+          updateShieldUI(oppPid);
+          sfx.shieldBlock();
+          showTrackToast(`🛡️ ${getName(oppPid)} 護盾擋下了冰凍彈！`, "shield");
+        } else {
+          opp.freezeEnd = Math.max(opp.freezeEnd, curSec + 2.5);
+          sfx.ice();
+          showTrackToast(`🧊 ${getName(oppPid)} 被冰凍 2.5 秒！`, "ice");
+        }
+      }, 420);
+    }
+  }
+
+  // ---------- 玩家答題互動（支援 iPad 多點觸控零干擾 + 電腦鍵盤） ----------
+  const KEY_LABELS = { 1: ["1", "2", "3", "4"], 2: ["7", "8", "9", "0"] };
+
+  function renderQuestion(pid) {
+    const st = RACE.p[pid];
+    const q = generateQuestion(pid);
+    st.curQ = q;
+    st.locked = false;
+    st.qStartTs = performance.now();
+
+    $(`#q-p${pid}`).innerHTML = q.html;
+    const fb = $(`#fb-p${pid}`);
+    fb.className = "q-feedback";
+    fb.textContent = st.nitro >= 2 ? "🔥 再答對立刻引爆超級氮氣！" : "3 秒內秒答超強爆發！";
+
+    const grid = $(`#ans-p${pid}`);
+    grid.innerHTML = "";
+    q.options.forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ans-btn";
+      btn.dataset.val = val;
+      btn.innerHTML = `<span class="key-cap">${KEY_LABELS[pid][idx]}</span>${val}`;
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        handleAnswer(pid, val, btn);
+      });
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleAnswer(pid, val, btn);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(pid, chosenVal, btnEl) {
+    if (!RACE.running) return;
+    const st = RACE.p[pid];
+    const nowSec = (performance.now() - RACE.startTs) / 1000;
+    if (st.locked || !st.curQ || nowSec < st.freezeEnd) return;
+    ac();
+
+    const myRun = RACE.runId;
+    const q = st.curQ;
+    const elapsedQ = (performance.now() - st.qStartTs) / 1000;
+    st.locked = true;
+    st.attempts++;
+
+    const btns = Array.from($(`#ans-p${pid}`).querySelectorAll(".ans-btn"));
+    btns.forEach((b) => { b.disabled = true; });
+    const fb = $(`#fb-p${pid}`);
+
+    if (chosenVal === q.ans) {
+      if (btnEl) btnEl.classList.add("correct");
+      st.correct++;
+      const res = applyAnswerBoost(pid, elapsedQ, nowSec);
+      fb.className = "q-feedback " + res.cls;
+      fb.textContent = res.tag;
+
+      setTimeout(() => {
+        if (!RACE.running || myRun !== RACE.runId) return;
+        renderQuestion(pid);
+      }, 240);
+    } else {
+      if (btnEl) btnEl.classList.add("wrong");
+      const rightBtn = btns.find((b) => Number(b.dataset.val) === q.ans);
+      if (rightBtn) rightBtn.classList.add("reveal");
+
+      triggerRoadblockCrash(pid, nowSec);
+      fb.className = "q-feedback err";
+      fb.textContent = `💥 撞路障打滑！正確：${q.fullEq}`;
+
+      setTimeout(() => {
+        if (!RACE.running || myRun !== RACE.runId) return;
+        renderQuestion(pid);
+      }, 1400);
+    }
+  }
+
+  // ---------- 電腦車手即時答題排程（同步持續行駛＋吃道具＋冰凍受控） ----------
+  function scheduleCpuAnswer(myRun) {
+    if (!RACE.running || myRun !== RACE.runId || CFG.mode !== "cpu") return;
+    const lv = CPU_LEVELS[CFG.cpuSpeed];
+    const delay = lv.minMs + Math.random() * (lv.maxMs - lv.minMs);
+    RACE.cpuTimer = setTimeout(() => {
+      if (!RACE.running || myRun !== RACE.runId) return;
+      const nowSec = (performance.now() - RACE.startTs) / 1000;
+      const st = RACE.p[2];
+      // 如果電腦正處於冰凍狀態，等解凍後再作答
+      if (nowSec < st.freezeEnd) {
+        scheduleCpuAnswer(myRun);
+        return;
+      }
+      st.attempts++;
+      if (Math.random() < lv.acc) {
+        st.correct++;
+        const simSec = Math.random() < lv.perfRate ? 2.1 : (Math.random() < 0.72 ? 4.3 : 6.8);
+        applyAnswerBoost(2, simSec, nowSec);
+      } else {
+        triggerRoadblockCrash(2, nowSec);
+      }
+      scheduleCpuAnswer(myRun);
+    }, delay);
+  }
+
+  // ---------- 60FPS 即時競速主迴圈（requestAnimationFrame） ----------
+  function startPhysicsLoop(myRun) {
+    RACE.lastFrameTs = performance.now();
+
+    const tick = (ts) => {
+      if (!RACE.running || myRun !== RACE.runId) return;
+      const dt = Math.min(0.05, (ts - RACE.lastFrameTs) / 1000);
+      RACE.lastFrameTs = ts;
+      const nowSec = (ts - RACE.startTs) / 1000;
+
+      let anyNitro = false;
+
+      // 1. 更新雙方連續速度與里程、道具箱碰撞與狀態特效
+      [1, 2].forEach((pid) => {
+        const st = RACE.p[pid];
+        let targetSpeed = BASE_SPEED;
+        const isNitro = nowSec < st.nitroEnd;
+        const isBoost = nowSec < st.boostEnd;
+        const isFrozen = nowSec < st.freezeEnd;
+        const isSlow = nowSec < st.slowEnd;
+
+        if (isNitro) {
+          targetSpeed += 72;
+          anyNitro = true;
+        } else if (isBoost) {
+          targetSpeed += st.boostAdd;
+        } else {
+          st.boostAdd = 0;
+        }
+
+        if (isFrozen) targetSpeed *= 0.34;
+        else if (isSlow) targetSpeed *= st.slowMult;
+
+        // 平滑加速度插值，手感像真實賽車油門！
+        st.speed += (targetSpeed - st.speed) * Math.min(1, dt * 6.5);
+        st.dist += st.speed * dt;
+
+        const kmh = Math.round(st.speed * 2.5);
+        if (kmh > st.maxSpeedKmh) st.maxSpeedKmh = kmh;
+
+        // 檢查是否撞上 30% / 60% / 80% 隨機問號道具箱
+        BOX_RATIOS.forEach((ratio, idx) => {
+          if (!st.boxesTaken[idx] && st.dist >= CFG.trackLen * ratio) {
+            triggerMysteryBox(pid, idx, nowSec);
+          }
+        });
+
+        // 車身視覺狀態（尾焰、護盾、冰凍、黑煙打滑）
+        const carEl = $(`#car-p${pid}`);
+        carEl.classList.toggle("boost-nitro", isNitro || (isBoost && st.boostKind === "turbo"));
+        carEl.classList.toggle("boost-blue", !isNitro && isBoost && (st.boostKind === "perfect" || st.boostKind === "great"));
+        carEl.classList.toggle("has-shield", st.hasShield);
+        carEl.classList.toggle("frozen", isFrozen);
+        carEl.classList.toggle("skid", !isFrozen && isSlow);
+        carEl.classList.toggle("crash-black", !isFrozen && isSlow && st.slowKind === "crash");
+
+        $(`#spd-lane-${pid}`).textContent = `${kmh} km/h`;
+        const chip = $(`#spd-chip-${pid}`);
+        if (chip) chip.textContent = `${kmh} km/h`;
+
+        // 更新玩家操作區冰凍結霜倒數層
+        const frost = $(`#frost-p${pid}`);
+        if (frost) {
+          if (isFrozen) {
+            frost.classList.remove("hidden");
+            $(`#frost-txt-p${pid}`).textContent = `按鈕凍結中… 還剩 ${(st.freezeEnd - nowSec).toFixed(1)} 秒`;
+          } else {
+            frost.classList.add("hidden");
+          }
+        }
+
+        // 更新 ⚡ 3 秒極速衝刺倒數條（僅活人玩家面板）
+        if (pid === 1 || CFG.mode === "pvp") {
+          const fill = $(`#bfill-p${pid}`);
+          const lbl = $(`#blbl-p${pid}`);
+          if (fill && lbl && st.curQ && !st.locked) {
+            const qSec = (ts - st.qStartTs) / 1000;
+            if (qSec <= 3.0) {
+              const rem = Math.max(0, 3.0 - qSec);
+              fill.style.width = `${(rem / 3.0) * 100}%`;
+              fill.className = "burst-fill";
+              lbl.textContent = `⚡ 秒答爆發 ${rem.toFixed(1)}s`;
+            } else if (qSec <= 6.0) {
+              const rem = Math.max(0, 6.0 - qSec);
+              fill.style.width = `${(rem / 3.0) * 100}%`;
+              fill.className = "burst-fill great";
+              lbl.textContent = `🚗 加速區間 GREAT`;
+            } else {
+              fill.style.width = "100%";
+              fill.className = "burst-fill good";
+              lbl.textContent = `👍 穩定加速 GOOD`;
+            }
+          }
+        }
+      });
+
+      // 2. 公路虛線、紅白路肩與草地持續向左高速流動
+      const leadSpeed = Math.max(RACE.p[1].speed, RACE.p[2].speed);
+      RACE.scrollPx += leadSpeed * 5.8 * dt;
+      $("#curb-top").style.transform = `translateX(${-(RACE.scrollPx % 48)}px)`;
+      $("#curb-bot").style.transform = `translateX(${-(RACE.scrollPx % 48)}px)`;
+      $("#center-dash").style.transform = `translateX(${-(RACE.scrollPx % 56)}px)`;
+      const grassOff = -(RACE.scrollPx * 0.45) % 160;
+      $("#grass-top").style.transform = `translateX(${grassOff}px)`;
+      $("#grass-bot").style.transform = `translateX(${grassOff}px)`;
+
+      // 超級氮氣畫面動漫速度線＋輕微鏡頭震動
+      const tz = $("#track-zone");
+      tz.classList.toggle("nitro-active", anyNitro);
+      tz.classList.toggle("cam-shake", anyNitro);
+
+      // 3. 動態鏡頭定位兩台車、道具箱與終點線（實時超車超有感！）
+      const leadDist = Math.max(RACE.p[1].dist, RACE.p[2].dist);
+      const camRight = Math.min(CFG.trackLen + 36, Math.max(VIEW_SPAN * 0.72, leadDist + 76));
+      const camLeft = camRight - VIEW_SPAN;
+
+      [1, 2].forEach((pid) => {
+        const st = RACE.p[pid];
+        const rawPct = ((st.dist - camLeft) / VIEW_SPAN) * 100;
+        const clamped = Math.max(10, Math.min(92, rawPct));
+        $(`#car-p${pid}`).style.left = `${clamped.toFixed(2)}%`;
+
+        // 定位該車道 3 個道具箱
+        BOX_RATIOS.forEach((ratio, idx) => {
+          const boxEl = $(`#box-${pid}-${idx}`);
+          if (!boxEl || st.boxesTaken[idx]) return;
+          const bDist = CFG.trackLen * ratio;
+          const bPct = ((bDist - camLeft) / VIEW_SPAN) * 100;
+          boxEl.style.left = `${bPct.toFixed(2)}%`;
+        });
+      });
+
+      // 終點黑白格線與金獎盃平滑駛入畫面
+      const finPct = ((CFG.trackLen - camLeft) / VIEW_SPAN) * 100;
+      $("#finish-world").style.left = `${finPct.toFixed(2)}%`;
+
+      // 4. 更新全景里程進度條與領先差距
+      const d1 = Math.min(CFG.trackLen, Math.round(RACE.p[1].dist));
+      const d2 = Math.min(CFG.trackLen, Math.round(RACE.p[2].dist));
+      const p2Name = CFG.mode === "pvp" ? "2P" : "電腦";
+      $("#mm-p1-txt").textContent = `🔴 1P：${d1}m / ${CFG.trackLen}m`;
+      $("#mm-p2-txt").textContent = `🔵 ${p2Name}：${d2}m / ${CFG.trackLen}m`;
+      $("#mm-pin-p1").style.left = `${Math.min(97, (RACE.p[1].dist / CFG.trackLen) * 100).toFixed(1)}%`;
+      $("#mm-pin-p2").style.left = `${Math.min(97, (RACE.p[2].dist / CFG.trackLen) * 100).toFixed(1)}%`;
+
+      const gap = Math.round(RACE.p[1].dist - RACE.p[2].dist);
+      if (Math.abs(gap) < 8) $("#mm-gap-txt").textContent = "🔥 並駕齊驅！";
+      else if (gap > 0) $("#mm-gap-txt").textContent = `🔴 1P 領先 +${gap}m`;
+      else $("#mm-gap-txt").textContent = `🔵 ${p2Name} 領先 +${-gap}m`;
+
+      // 5. 🏁 進入最後 20% 觸發 FINAL SPRINT 最後衝刺！
+      if (!RACE.finalSprint && leadDist >= CFG.trackLen * 0.80) {
+        RACE.finalSprint = true;
+        tz.classList.add("final-sprint");
+        $("#sprint-banner").classList.remove("hidden");
+        sfx.sprintAlarm();
+      }
+      if (RACE.finalSprint && nowSec - RACE.lastSprintBeat >= 0.34) {
+        RACE.lastSprintBeat = nowSec;
+        RACE.sprintBeatFlip = !RACE.sprintBeatFlip;
+        sfx.sprintPulse(RACE.sprintBeatFlip);
+      }
+
+      // 6. 判斷率先衝線奪冠！
+      if (RACE.p[1].dist >= CFG.trackLen || RACE.p[2].dist >= CFG.trackLen) {
+        const winnerPid = RACE.p[1].dist >= RACE.p[2].dist ? 1 : 2;
+        finishRace(winnerPid, myRun);
+        return;
+      }
+
+      RACE.rafId = requestAnimationFrame(tick);
+    };
+
+    RACE.rafId = requestAnimationFrame(tick);
+  }
+
+  // ---------- 3 → 2 → 1 → GO! 起跑流程 ----------
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  async function startRace() {
+    stopRaceLoop();
+    const myRun = RACE.runId;
+
+    RACE.p[1] = makeRacerState(1);
+    RACE.p[2] = makeRacerState(2);
+    RACE.scrollPx = 0;
+    RACE.finalSprint = false;
+    RACE.lastSprintBeat = 0;
+
+    const arena = $("#race-arena");
+    arena.className = "race-arena " + (CFG.mode === "cpu" ? "layout-cpu" : "layout-face");
+
+    const tz = $("#track-zone");
+    tz.classList.remove("final-sprint", "nitro-active", "cam-shake");
+    $("#sprint-banner").classList.add("hidden");
+    $("#frost-p1").classList.add("hidden");
+    $("#frost-p2").classList.add("hidden");
+
+    const c1 = getCar(CFG.p1.carId), c2 = getCar(CFG.p2.carId);
+    $("#car-p1-img").src = c1.src; $("#car-p1-img").className = c1.flip ? "flip" : "";
+    $("#car-p2-img").src = c2.src; $("#car-p2-img").className = c2.flip ? "flip" : "";
+
+    const p2Short = CFG.mode === "pvp" ? "2P" : "電腦";
+    $("#lane-p2-lbl").textContent = p2Short;
+    $("#car-p2-flag").textContent = `🔵 ${p2Short}`;
+    $("#mm-pin-p2").textContent = p2Short;
+    $("#mm-p1-txt").textContent = `🔴 1P：0m / ${CFG.trackLen}m`;
+    $("#mm-p2-txt").textContent = `🔵 ${p2Short}：0m / ${CFG.trackLen}m`;
+    $("#mm-gap-txt").textContent = "🏁 紅綠燈準備起跑！";
+    $("#mm-pin-p1").style.left = "0%";
+    $("#mm-pin-p2").style.left = "0%";
+    $("#finish-world").style.left = "120%";
+
+    [1, 2].forEach((pid) => {
+      const carEl = $(`#car-p${pid}`);
+      carEl.className = "racer-sprite";
+      carEl.style.left = "20%";
+      $(`#spd-lane-${pid}`).textContent = "0 km/h";
+      const chip = $(`#spd-chip-${pid}`);
+      if (chip) chip.textContent = "0 km/h";
+      updateNitroUI(pid);
+      updateShieldUI(pid);
+      for (let i = 0; i < 3; i++) {
+        const b = $(`#box-${pid}-${i}`);
+        if (b) { b.classList.remove("taken"); b.style.left = "120%"; }
+      }
+    });
+
+    $("#q-p1").textContent = "準備起跑…"; $("#ans-p1").innerHTML = ""; $("#fb-p1").textContent = "看紅綠燈！";
+    $("#q-p2").textContent = "準備起跑…"; $("#ans-p2").innerHTML = ""; $("#fb-p2").textContent = "看紅綠燈！";
+    $("#bfill-p1").style.width = "100%"; $("#bfill-p2").style.width = "100%";
+
+    showScreen("screen-game");
+
+    // 紅綠燈倒數 3 → 2 → 1 → GO!
+    const ov = $("#countdown-overlay");
+    const l1 = $("#tl-1"), l2 = $("#tl-2"), l3 = $("#tl-3"), num = $("#cd-num");
+    ov.classList.remove("hidden");
+    l1.className = "t-light"; l2.className = "t-light"; l3.className = "t-light";
+
+    num.textContent = "3"; l1.classList.add("lit-red"); sfx.cdBeep();
+    await sleep(740); if (myRun !== RACE.runId) return;
+
+    num.textContent = "2"; l2.classList.add("lit-yel"); sfx.cdBeep();
+    await sleep(740); if (myRun !== RACE.runId) return;
+
+    num.textContent = "1"; l3.classList.add("lit-yel"); sfx.cdBeep();
+    await sleep(740); if (myRun !== RACE.runId) return;
+
+    num.textContent = "GO!";
+    l1.className = "t-light lit-grn"; l2.className = "t-light lit-grn"; l3.className = "t-light lit-grn";
+    sfx.cdGo();
+    await sleep(380); if (myRun !== RACE.runId) return;
+    ov.classList.add("hidden");
+
+    // 正式出發！兩車持續向前奔馳！
+    RACE.running = true;
+    RACE.startTs = performance.now();
+    renderQuestion(1);
+    if (CFG.mode === "pvp") renderQuestion(2);
+    else scheduleCpuAnswer(myRun);
+
+    startPhysicsLoop(myRun);
+  }
+
+  async function finishRace(winnerPid, myRun) {
+    RACE.running = false;
+    if (RACE.rafId) { cancelAnimationFrame(RACE.rafId); RACE.rafId = null; }
+    if (RACE.cpuTimer) { clearTimeout(RACE.cpuTimer); RACE.cpuTimer = null; }
+
+    const elapsedSec = Math.max(1, Math.round((performance.now() - RACE.startTs) / 1000));
+    $("#track-zone").classList.remove("cam-shake");
+    $("#sprint-banner").classList.add("hidden");
+    $$(".ans-btn").forEach((b) => { b.disabled = true; });
+
+    sfx.win();
+    spawnTrackConfetti();
+    showTrackToast(`🏆 ${getName(winnerPid)} 衝過 ${CFG.trackLen}m 終點奪冠！`, "shield");
+
+    await sleep(1400);
+    if (myRun !== RACE.runId) return;
+    showResult(winnerPid, elapsedSec);
+  }
+
+  function showResult(winnerPid, elapsedSec) {
+    const newlyUnlocked = CFG.mode === "cpu" ? unlockNextGarageCar() : null;
+    const winCar = getCar(winnerPid === 1 ? CFG.p1.carId : CFG.p2.carId);
+    const winCarImg = $("#res-win-car");
+    winCarImg.src = winCar.src;
+    winCarImg.className = "podium-car" + (winCar.flip ? " flip" : "");
+
+    if (winnerPid === 1) {
+      $("#res-title").textContent = "🏆 1P（紅隊）勇奪極速總冠軍！";
+      $("#res-sub").textContent = `駕駛「${winCar.name}」以 ${formatTime(elapsedSec)} 率先衝過 ${CFG.trackLen}m 終點線！`;
+    } else if (CFG.mode === "pvp") {
+      $("#res-title").textContent = "🏆 2P（藍隊）勇奪極速總冠軍！";
+      $("#res-sub").textContent = `駕駛「${winCar.name}」以 ${formatTime(elapsedSec)} 率先衝過 ${CFG.trackLen}m 終點線！`;
+    } else {
+      $("#res-title").textContent = `🏁 電腦（${CPU_LEVELS[CFG.cpuSpeed].label}）率先衝線！`;
+      $("#res-sub").textContent = `全程 ${CFG.trackLen}m 用時 ${formatTime(elapsedSec)}！下次多搶 3 秒秒答就能逆轉奪冠！`;
+    }
+
+    const banner = $("#res-unlock-banner");
+    if (newlyUnlocked) {
+      $("#res-unlock-img").src = newlyUnlocked.src;
+      $("#res-unlock-img").alt = newlyUnlocked.name;
+      $("#res-unlock-title").textContent = newlyUnlocked.secret
+        ? `👑 傳說降臨！解鎖隱藏神車「${newlyUnlocked.name}」！`
+        : `🎉 解鎖新車：「${newlyUnlocked.name}」！`;
+      $("#res-unlock-sub").textContent = "已存入共通車庫，點「換車／調設定」馬上可以開上賽道！";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+
+    const cols = [1, 2].map((pid) => {
+      const st = RACE.p[pid];
+      const car = getCar(pid === 1 ? CFG.p1.carId : CFG.p2.carId);
+      const acc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : 0;
+      const isWin = pid === winnerPid;
+      const name = pid === 1 ? "🔴 1P 紅隊" : (CFG.mode === "pvp" ? "🔵 2P 藍隊" : "🔵 電腦");
+      return `
+        <div class="res-col ${pid === 2 ? "p2" : ""} ${isWin ? "winner" : ""}">
+          <div class="res-col-head">
+            <span class="team-badge ${pid === 2 ? "p2" : ""}">${name}${isWin ? " 👑" : ""}</span>
+            <span style="font-size:.82rem;font-weight:900;color:var(--wood-deep);">${car.name}</span>
+          </div>
+          <div class="res-col-grid">
+            <div class="res-stat"><strong>${st.correct} 題（${acc}%）</strong><span>答對題數與正確率</span></div>
+            <div class="res-stat"><strong>⚡ ${st.perfects} 次</strong><span>3 秒秒答爆發</span></div>
+            <div class="res-stat"><strong>🔥 ${st.turbos} 次</strong><span>超級氮氣噴射</span></div>
+            <div class="res-stat"><strong>🏎️ ${st.maxSpeedKmh} km/h</strong><span>最高衝刺時速</span></div>
+          </div>
+        </div>`;
+    }).join("");
+    $("#res-compare").innerHTML = cols;
+    showScreen("screen-result");
+  }
+
+  // ---------- 畫面按鈕與電腦鍵盤支援（1P：1–4；2P：7–0） ----------
+  $("#btn-start").addEventListener("click", () => { ac(); sfx.click(); startRace(); });
+  $("#btn-back-setup").addEventListener("click", () => { ac(); sfx.click(); showScreen("screen-setup"); });
+  $("#btn-replay").addEventListener("click", () => { ac(); sfx.click(); startRace(); });
+  $("#btn-res-setup").addEventListener("click", () => { ac(); sfx.click(); showScreen("screen-setup"); });
+
+  window.addEventListener("keydown", (e) => {
+    if (!RACE.running || !$("#screen-game").classList.contains("active")) return;
+    const p1Idx = ["1", "2", "3", "4"].indexOf(e.key);
+    if (p1Idx !== -1) {
+      e.preventDefault();
+      const btns = Array.from($("#ans-p1").querySelectorAll(".ans-btn"));
+      if (btns[p1Idx] && !btns[p1Idx].disabled) handleAnswer(1, Number(btns[p1Idx].dataset.val), btns[p1Idx]);
+      return;
+    }
+    if (CFG.mode === "pvp") {
+      const p2Idx = ["7", "8", "9", "0"].indexOf(e.key);
+      if (p2Idx !== -1) {
+        e.preventDefault();
+        const btns = Array.from($("#ans-p2").querySelectorAll(".ans-btn"));
+        if (btns[p2Idx] && !btns[p2Idx].disabled) handleAnswer(2, Number(btns[p2Idx].dataset.val), btns[p2Idx]);
+      }
+    }
+  });
+
+  buildCarPickers();
+  renderSetup();
+})();
+</script>
+</body>
+</html>

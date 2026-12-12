@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v12";
+const CACHE_NAME = "math-games-v13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -29,6 +29,8 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/parking/index.html",
   "./P2/vehicle-math/toll/",
   "./P2/vehicle-math/toll/index.html",
+  "./P2/vehicle-math/race/",
+  "./P2/vehicle-math/race/index.html",
   "./P2/vehicle-math/assets/hub-header.jpg",
   "./P2/vehicle-math/assets/card-train.jpg",
   "./P2/vehicle-math/assets/card-parking.jpg",
@@ -64,6 +66,9 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/assets/rear-bus.png",
   "./P2/vehicle-math/assets/rear-taxi.png",
   "./P2/vehicle-math/assets/rear-sportscar.png",
+  "./P2/vehicle-math/assets/race-red.png",
+  "./P2/vehicle-math/assets/race-blue.png",
+  "./P2/vehicle-math/assets/race-trophy.png",
   "./S1/directed-numbers/",
   "./S1/directed-numbers/index.html"
 ];
