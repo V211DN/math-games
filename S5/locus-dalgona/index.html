@@ -1,0 +1,4826 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>軌跡椪糖生存戰 / Locus Dalgona Challenge — S5 DSE 數學遊戲</title>
+  <meta name="description" content="香港中五（S5 / DSE）互動數學軌跡繪圖遊戲：在焦糖椪糖上刻畫 6 大經典 DSE 軌跡，支援純手繪與幾何輔助工具、生存模式與練習模式、中英文即時切換。" />
+  <meta name="theme-color" content="#0D1615" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="數學遊戲" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
+  <style>
+    /* ============================================================
+       Locus Dalgona Challenge — Classroom-Friendly Squid Game Theme
+       Zero external CDN dependencies — 100% offline-ready
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep: #0B1211;
+      --bg-mid: #101C1A;
+      --surface: #152321;
+      --surface-elev: #1B2D2A;
+      --surface-soft: #101A19;
+      --border: rgba(229, 169, 76, 0.22);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --pink: #ED1B76;
+      --pink-bright: #FF3B8D;
+      --pink-soft: rgba(237, 27, 118, 0.18);
+      --teal: #037A76;
+      --teal-bright: #12B8B1;
+      --teal-soft: rgba(3, 122, 118, 0.24);
+      --gold: #E5A94C;
+      --gold-bright: #FFD98A;
+      --gold-soft: rgba(229, 169, 76, 0.18);
+
+      --ink: #F5F2EA;
+      --ink-muted: #A9BDB8;
+      --ink-dim: #768D88;
+
+      --danger: #FF5B79;
+      --success: #22D3A8;
+      --warn: #F7B731;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-card: 0 22px 50px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(3, 122, 118, 0.26), transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(237, 27, 118, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(229, 169, 76, 0.12), transparent 44%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 36px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle tactile noise grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================================================
+       TOPBAR (Strictly OUTSIDE the main game card)
+       ============================================================ */
+    .page-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--ink);
+      background: rgba(21, 35, 33, 0.92);
+      border: 1.5px solid rgba(229, 169, 76, 0.38);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .back-home-btn:hover {
+      border-color: var(--gold);
+      background: rgba(29, 49, 46, 0.98);
+      transform: translateY(-1px);
+    }
+
+    .back-home-btn:active {
+      transform: translateY(1px);
+    }
+
+    .top-pill-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(21, 35, 33, 0.92);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+      transition: all 0.14s ease;
+    }
+
+    .top-pill-btn:hover {
+      border-color: var(--gold);
+      background: var(--surface-elev);
+      transform: translateY(-1px);
+    }
+
+    .top-pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    .lang-toggle-btn {
+      border-color: rgba(237, 27, 118, 0.55);
+      background: linear-gradient(135deg, rgba(237, 27, 118, 0.16), rgba(3, 122, 118, 0.2));
+    }
+
+    .lang-toggle-btn .lang-chip {
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-toggle-btn .lang-chip.active {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    /* ============================================================
+       MAIN GAME CARD
+       ============================================================ */
+    .game-card {
+      background: linear-gradient(165deg, rgba(24, 41, 38, 0.96) 0%, rgba(15, 26, 25, 0.98) 100%);
+      border: 1.5px solid rgba(229, 169, 76, 0.28);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle geometric strip along top edge */
+    .card-accent-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--gold) 50%, var(--pink) 100%);
+    }
+
+    /* ============================================================
+       START / MENU SCREEN
+       ============================================================ */
+    .menu-screen {
+      padding: 28px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .squid-shapes-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #21151C, #142624);
+      border: 1.5px solid rgba(237, 27, 118, 0.5);
+      box-shadow: 0 6px 18px rgba(237, 27, 118, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .brand-text h1 .gold-word {
+      color: var(--gold-bright);
+    }
+
+    .brand-subtitle {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .player-tag-btn {
+      appearance: none;
+      background: linear-gradient(135deg, #065753, #033E3B);
+      border: 1.5px solid rgba(18, 184, 177, 0.55);
+      border-radius: 14px;
+      padding: 10px 16px;
+      color: #EFFFFE;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 112px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      font-family: inherit;
+    }
+
+    .player-tag-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .player-tag-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #8BEAE5;
+      text-transform: uppercase;
+    }
+
+    .player-tag-num {
+      font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .player-tag-hint {
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 2px;
+    }
+
+    /* Mode Selector Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 20px 20px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: linear-gradient(160deg, rgba(28, 46, 43, 0.78), rgba(16, 27, 26, 0.92));
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-card.survival {
+      border-color: rgba(237, 27, 118, 0.55);
+      background: linear-gradient(155deg, rgba(237, 27, 118, 0.14), rgba(18, 28, 27, 0.95) 62%);
+    }
+
+    .mode-card.practice {
+      border-color: rgba(18, 184, 177, 0.5);
+      background: linear-gradient(155deg, rgba(3, 122, 118, 0.2), rgba(18, 28, 27, 0.95) 62%);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36);
+    }
+
+    .mode-card.survival:hover {
+      border-color: var(--pink-bright);
+    }
+
+    .mode-card.practice:hover {
+      border-color: var(--teal-bright);
+    }
+
+    .mode-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-card.survival .mode-pill {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .mode-card.practice .mode-pill {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .mode-desc {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .mode-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .feat-chip {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--ink);
+    }
+
+    .mode-cta {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .mode-card.survival .mode-cta { color: #FF7AB3; }
+    .mode-card.practice .mode-cta { color: #5BE3DC; }
+
+    /* Default Draw Mode Picker on Menu */
+    .menu-draw-bar {
+      background: rgba(11, 18, 17, 0.68);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .menu-draw-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .menu-draw-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--gold);
+      color: #1A1205;
+      box-shadow: 0 2px 8px rgba(229, 169, 76, 0.35);
+    }
+
+    /* 6-stage preview strip */
+    .stages-preview {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+    }
+
+    .stages-preview-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stage-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stage-preview-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.82rem;
+    }
+
+    .stage-num-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(229, 169, 76, 0.16);
+      border: 1px solid rgba(229, 169, 76, 0.4);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stage-preview-item.trap .stage-num-dot {
+      background: rgba(237, 27, 118, 0.2);
+      border-color: rgba(237, 27, 118, 0.55);
+      color: #FF85B8;
+    }
+
+    .stage-preview-item.boss .stage-num-dot {
+      background: linear-gradient(135deg, rgba(237, 27, 118, 0.35), rgba(229, 169, 76, 0.35));
+      border-color: var(--gold);
+      color: #FFF2C6;
+    }
+
+    /* ============================================================
+       PLAY SCREEN
+       ============================================================ */
+    .play-screen {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* HUD Bar */
+    .hud-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-meta-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-stage {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .badge-stage.trap-badge {
+      background: var(--pink);
+    }
+
+    .badge-stage.boss-badge {
+      background: linear-gradient(135deg, var(--pink), #B85B0A);
+    }
+
+    .badge-player-mini {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(3, 122, 118, 0.22);
+      border: 1px solid rgba(18, 184, 177, 0.4);
+      color: #9FF2ED;
+    }
+
+    .badge-tag-warn {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(237, 27, 118, 0.2);
+      border: 1px solid rgba(237, 27, 118, 0.55);
+      color: #FF8EC0;
+    }
+
+    .hud-status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(229, 169, 76, 0.45);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      min-width: 80px;
+      justify-content: center;
+    }
+
+    .timer-pill.urgent {
+      border-color: var(--pink-bright);
+      background: rgba(237, 27, 118, 0.22);
+      color: #FF87BA;
+      animation: pulseUrgent 0.65s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .lives-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .cookie-life {
+      width: 22px;
+      height: 22px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .cookie-life.cracked {
+      opacity: 0.38;
+      transform: scale(0.88) rotate(-14deg);
+    }
+
+    /* Practice Level Selector Strip */
+    .practice-level-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lvl-tab-btn {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .lvl-tab-btn:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .lvl-tab-btn.active {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+      color: #1A1205;
+    }
+
+    .lvl-tab-btn.cleared {
+      border-color: rgba(34, 211, 168, 0.55);
+    }
+
+    .practice-deck-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tier-seg {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(229, 169, 76, 0.32);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tier-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tier-btn.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    /* Prompt Box */
+    .prompt-banner {
+      background: linear-gradient(135deg, rgba(11, 20, 19, 0.9), rgba(20, 35, 32, 0.86));
+      border: 1.5px solid rgba(229, 169, 76, 0.34);
+      border-left: 5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-text-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .prompt-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .prompt-statement {
+      font-size: clamp(0.98rem, 2.2vw, 1.14rem);
+      font-weight: 800;
+      color: #FFFDF7;
+      line-height: 1.4;
+    }
+
+    .progress-readout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .branch-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .branch-pill.done {
+      background: rgba(34, 211, 168, 0.18);
+      border-color: rgba(34, 211, 168, 0.6);
+      color: #7CF5D5;
+    }
+
+    .branch-pill.warn {
+      background: rgba(237, 27, 118, 0.22);
+      border-color: rgba(255, 91, 121, 0.72);
+      color: #FF9EC5;
+    }
+
+    /* Main Workspace Grid: Canvas + Side Tool Dock */
+    .play-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Canvas Stage Container */
+    .canvas-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 46%, rgba(229, 169, 76, 0.08), rgba(8, 14, 13, 0.76) 72%);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .canvas-stage.shake {
+      animation: shakeTin 340ms ease-in-out;
+    }
+
+    @keyframes shakeTin {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-7px) rotate(-0.6deg); }
+      40% { transform: translateX(7px) rotate(0.6deg); }
+      65% { transform: translateX(-4px); }
+      85% { transform: translateX(3px); }
+    }
+
+    #dalgona-canvas {
+      width: 100%;
+      max-width: min(480px, max(310px, calc((100dvh - 225px) * 560 / 604)));
+      aspect-ratio: 560 / 604;
+      display: block;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+      border-radius: 14px;
+    }
+
+    /* Floating Toast inside Canvas Stage */
+    .stage-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(18, 14, 17, 0.94);
+      border: 1.5px solid var(--pink);
+      color: #FFE4F0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 12;
+      max-width: 92%;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .stage-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .stage-toast.warn-amber {
+      border-color: var(--gold-bright);
+      color: #FFF1CC;
+      background: rgba(34, 24, 9, 0.95);
+    }
+
+    .stage-toast.good-teal {
+      border-color: var(--success);
+      color: #D4FFF2;
+      background: rgba(9, 34, 28, 0.95);
+    }
+
+    /* Rubber Stamp Overlay on Tin */
+    .stamp-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .stamp-badge {
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 4px solid currentColor;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-transform: uppercase;
+      transform: rotate(-8deg) scale(1.6);
+      opacity: 0;
+      background: rgba(10, 16, 15, 0.78);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .stamp-badge.survived {
+      color: #24E0B5;
+      text-shadow: 0 0 18px rgba(36, 224, 181, 0.4);
+    }
+
+    .stamp-badge.eliminated {
+      color: #FF2E82;
+      text-shadow: 0 0 18px rgba(237, 27, 118, 0.45);
+    }
+
+    .stamp-badge.slam {
+      animation: stampSlam 340ms cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: rotate(-14deg) scale(2.1); opacity: 0; }
+      70% { transform: rotate(-7deg) scale(0.94); opacity: 1; }
+      100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+    }
+
+    .stamp-main {
+      font-size: clamp(1.35rem, 3.6vw, 1.95rem);
+      line-height: 1.1;
+    }
+
+    .stamp-sub {
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      margin-top: 4px;
+      opacity: 0.92;
+    }
+
+    /* Tool Dock (Right panel on desktop, below on mobile) */
+    .tool-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dock-panel {
+      background: rgba(11, 19, 18, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .mode-switch-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .tool-btn:not(.active):not(.active-teal):hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(229, 169, 76, 0.14);
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, var(--gold), #D4912F);
+      border-color: var(--gold-bright);
+      color: #1A1205;
+      box-shadow: 0 3px 12px rgba(229, 169, 76, 0.3);
+    }
+
+    .tool-btn.active:hover:not(:disabled),
+    .tool-btn.active-teal:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .tool-btn.active-teal {
+      background: linear-gradient(135deg, var(--teal-bright), var(--teal));
+      border-color: #6AF0E8;
+      color: #042120;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .assist-subtools {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .assist-hint-box {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      background: rgba(229, 169, 76, 0.08);
+      border: 1px dashed rgba(229, 169, 76, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary-pink {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, var(--pink-bright), var(--pink));
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #930C47, 0 8px 20px rgba(237, 27, 118, 0.32);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn-primary-pink:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-pink:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #930C47;
+    }
+
+    .btn-primary-teal {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #15B8B1, var(--teal));
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #024947, 0 8px 20px rgba(3, 122, 118, 0.3);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn-primary-teal:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      background: rgba(229, 169, 76, 0.12);
+    }
+
+    /* Post-Stage Explanation Drawer (Docked below workspace) */
+    .stage-result-bar {
+      background: linear-gradient(135deg, rgba(13, 38, 34, 0.96), rgba(16, 26, 25, 0.98));
+      border: 1.5px solid rgba(34, 211, 168, 0.52);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 240ms ease;
+    }
+
+    .stage-result-bar.failed-bar {
+      border-color: rgba(237, 27, 118, 0.65);
+      background: linear-gradient(135deg, rgba(44, 14, 28, 0.96), rgba(18, 22, 23, 0.98));
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-bar-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .result-bar-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #7CF5D5;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-result-bar.failed-bar .result-bar-title {
+      color: #FF7FB6;
+    }
+
+    .result-dse-desc {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .result-acc-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(229, 169, 76, 0.2);
+      border: 1px solid rgba(229, 169, 76, 0.48);
+      color: var(--gold-bright);
+    }
+
+    .result-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       FINAL SUMMARY SCREEN
+       ============================================================ */
+    .summary-screen {
+      padding: 30px 26px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+      animation: fadeUp 280ms ease;
+    }
+
+    .summary-stamp {
+      padding: 10px 26px;
+      border-radius: 14px;
+      border: 3.5px solid currentColor;
+      font-weight: 900;
+      font-size: clamp(1.35rem, 3.6vw, 1.9rem);
+      letter-spacing: 0.08em;
+      transform: rotate(-4deg);
+    }
+
+    .summary-stamp.win {
+      color: #24E0B5;
+      background: rgba(34, 211, 168, 0.1);
+    }
+
+    .summary-stamp.lose {
+      color: #FF3B8D;
+      background: rgba(237, 27, 118, 0.12);
+    }
+
+    .summary-player-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #065753, #033E3B);
+      border: 1.5px solid rgba(18, 184, 177, 0.5);
+    }
+
+    .summary-player-num {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+    }
+
+    .summary-stats-grid {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(11, 19, 18, 0.78);
+      border: 1.5px solid rgba(229, 169, 76, 0.24);
+      border-radius: 14px;
+      padding: 15px 12px;
+    }
+
+    .stat-val {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .summary-breakdown {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      text-align: left;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+    }
+
+    .breakdown-row.passed {
+      border-color: rgba(34, 211, 168, 0.4);
+      background: rgba(34, 211, 168, 0.08);
+    }
+
+    .breakdown-row.failed {
+      border-color: rgba(237, 27, 118, 0.45);
+      background: rgba(237, 27, 118, 0.09);
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 820px) {
+      .play-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .tool-dock {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .assist-subtools {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 10px 28px;
+      }
+
+      .menu-screen {
+        padding: 20px 16px 22px;
+      }
+
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-chips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .play-screen {
+        padding: 14px 12px 18px;
+      }
+
+      .tool-dock {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-breakdown {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-toast {
+        white-space: normal;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOPBAR STRICTLY OUTSIDE GAME CARD -->
+    <header class="page-topbar">
+      <div class="topbar-left">
+        <a href="../../" class="back-home-btn" id="btn-back-home">← 返回主頁</a>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="top-pill-btn hidden" id="btn-to-menu">🏠 <span data-i18n="menuBtn">主選單</span></button>
+        <button type="button" class="top-pill-btn lang-toggle-btn" id="btn-lang-toggle" aria-label="Switch Language">
+          <span class="lang-chip active" id="chip-zh">中文</span>
+          <span style="opacity:0.45">/</span>
+          <span class="lang-chip" id="chip-en">EN</span>
+        </button>
+        <button type="button" class="top-pill-btn" id="btn-mute-toggle" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- MAIN GAME CARD -->
+    <main class="game-card">
+      <div class="card-accent-bar"></div>
+
+      <!-- ================= MENU SCREEN ================= -->
+      <section class="menu-screen" id="screen-menu">
+        <div class="menu-header">
+          <div class="brand-lockup">
+            <div class="squid-shapes-badge" aria-hidden="true">
+              <svg width="64" height="24" viewBox="0 0 64 24" fill="none">
+                <circle cx="11" cy="12" r="7.5" stroke="#ED1B76" stroke-width="2.5"/>
+                <polygon points="32,4.5 40.5,19.5 23.5,19.5" stroke="#E5A94C" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="46.5" y="4.5" width="14" height="14" stroke="#12B8B1" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1 id="menu-title">軌跡<span class="gold-word">椪糖</span>生存戰</h1>
+              <p class="brand-subtitle" data-i18n="menuSubtitle">香港中五 DSE 數學・用刻針在焦糖椪糖上畫出正確幾何軌跡！</p>
+            </div>
+          </div>
+
+          <button type="button" class="player-tag-btn" id="btn-player-reroll" title="點擊更換編號 / Click to roll number">
+            <span class="player-tag-label" data-i18n="playerLabel">PLAYER</span>
+            <span class="player-tag-num" id="menu-player-num">456</span>
+            <span class="player-tag-hint" data-i18n="tapReroll">點擊換號</span>
+          </button>
+        </div>
+
+        <div class="mode-grid">
+          <button type="button" class="mode-card practice" id="btn-start-practice">
+            <div class="mode-card-head">
+              <div class="mode-title">📘 <span data-i18n="practiceTitle">練習模式</span></div>
+              <span class="mode-pill" data-i18n="practiceBadge">基礎＋進階</span>
+            </div>
+            <p class="mode-desc" data-i18n="practiceDesc">不限時、無淘汰！先從 6 關基礎題打穩根基，亦可隨時切換 10 關 DSE 進階應用題自由練習。</p>
+            <div class="mode-features">
+              <span class="feat-chip" data-i18n="featNoLimit">♾️ 不限時無淘汰</span>
+              <span class="feat-chip" data-i18n="featShowAns">👁️ 顯示標準答案</span>
+              <span class="feat-chip" data-i18n="featFreePick">🗂️ 16 題自由切換</span>
+            </div>
+            <div class="mode-cta"><span data-i18n="startPracticeCta">先去自由練習</span> →</div>
+          </button>
+
+          <button type="button" class="mode-card survival" id="btn-start-survival">
+            <div class="mode-card-head">
+              <div class="mode-title">🔥 <span data-i18n="survivalTitle">生存模式</span></div>
+              <span class="mode-pill" data-i18n="survivalBadge">進階隨機 6 關</span>
+            </div>
+            <p class="mode-desc" data-i18n="survivalDesc">從 DSE 進階應用題庫隨機抽出 6 關（與基礎練習題不同！），限時提交批改，答錯 3 次碎裂淘汰。</p>
+            <div class="mode-features">
+              <span class="feat-chip" data-i18n="featTimer">⏱️ 35–50 秒倒數</span>
+              <span class="feat-chip" data-i18n="featLives">🍪 3 條裂痕生命</span>
+              <span class="feat-chip" data-i18n="featDiverse">🎲 每次隨機組題</span>
+            </div>
+            <div class="mode-cta"><span data-i18n="startSurvivalCta">開始生存挑戰</span> →</div>
+          </button>
+        </div>
+
+        <div class="menu-draw-bar">
+          <div>
+            <div class="menu-draw-label" data-i18n="defaultDrawMode">繪圖工具模式（遊玩時可隨時切換）</div>
+            <div class="menu-draw-sub" data-i18n="defaultDrawSub">支援電腦滑鼠、iPad 手指觸控與 Apple Pencil</div>
+          </div>
+          <div class="seg-control" role="group" aria-label="Drawing mode">
+            <button type="button" class="seg-btn active" id="menu-draw-freehand">🪡 <span data-i18n="freehandShort">純手繪</span></button>
+            <button type="button" class="seg-btn" id="menu-draw-assist">📐 <span data-i18n="assistShort">幾何輔助</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PLAY SCREEN ================= -->
+      <section class="play-screen hidden" id="screen-play">
+        <div class="hud-header">
+          <div class="hud-top-row">
+            <div class="stage-meta-group">
+              <span class="badge-stage" id="hud-stage-badge">STAGE 1 / 6</span>
+              <span class="badge-player-mini" id="hud-player-badge">PLAYER 456</span>
+            </div>
+
+            <div class="hud-status-right" id="hud-survival-stats">
+              <div class="timer-pill" id="hud-timer">⏱ 35s</div>
+              <div class="lives-pill" id="hud-lives" aria-label="Cookie lives"></div>
+            </div>
+
+            <div class="practice-deck-wrap hidden" id="hud-practice-wrap">
+              <div class="tier-seg" role="group" aria-label="Practice question tier">
+                <button type="button" class="tier-btn active" id="btn-tier-core" data-i18n="tierCore">基礎 6 關</button>
+                <button type="button" class="tier-btn" id="btn-tier-adv" data-i18n="tierAdv">進階 10 關</button>
+              </div>
+              <div class="practice-level-bar" id="hud-practice-tabs"></div>
+            </div>
+          </div>
+
+          <div class="prompt-banner">
+            <div class="prompt-text-wrap">
+              <div class="prompt-kicker" id="hud-prompt-kicker">關卡 1</div>
+              <div class="prompt-statement" id="hud-prompt-text">動點 P 與定點 A 保持固定距離 r。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-workspace">
+          <!-- Dalgona Canvas Stage -->
+          <div class="canvas-stage" id="canvas-stage">
+            <div class="stage-toast" id="stage-toast"></div>
+            <canvas id="dalgona-canvas" width="560" height="604"></canvas>
+            <div class="stamp-overlay" id="stamp-overlay">
+              <div class="stamp-badge hidden" id="stamp-badge">
+                <div class="stamp-main" id="stamp-main">SURVIVED</div>
+                <div class="stamp-sub" id="stamp-sub">成功過關</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side Tool Dock -->
+          <aside class="tool-dock">
+            <div class="dock-panel">
+              <div class="dock-label" data-i18n="drawModeLabel">繪圖模式</div>
+              <div class="mode-switch-stack">
+                <button type="button" class="tool-btn active" id="btn-mode-freehand">🪡 <span data-i18n="freehandShort">純手繪</span></button>
+                <button type="button" class="tool-btn" id="btn-mode-assist">📐 <span data-i18n="assistShort">幾何輔助</span></button>
+              </div>
+
+              <div class="assist-subtools hidden" id="assist-subtools">
+                <button type="button" class="tool-btn active-teal" id="btn-tool-line">📏 <span data-i18n="toolLine">拉直線</span></button>
+                <button type="button" class="tool-btn" id="btn-tool-circle">⭕ <span data-i18n="toolCircle">拉圓規</span></button>
+                <button type="button" class="tool-btn" id="btn-tool-semi">🌗 <span data-i18n="toolSemi">拉半圓</span></button>
+              </div>
+
+              <div class="assist-hint-box" id="tool-hint-box"></div>
+            </div>
+
+            <div class="dock-panel">
+              <div class="dock-label" data-i18n="controlsLabel">操作與提交</div>
+              <button type="button" class="btn-primary-teal" id="btn-submit" style="width:100%;">✅ <span data-i18n="submitBtn">提交答案</span></button>
+              <div class="action-row">
+                <button type="button" class="tool-btn" id="btn-undo">↩️ <span data-i18n="undoBtn">復原</span></button>
+                <button type="button" class="tool-btn" id="btn-clear">🧹 <span data-i18n="clearBtn">清除重畫</span></button>
+              </div>
+              <button type="button" class="tool-btn" id="btn-hint">💡 <span data-i18n="hintBtnOff">查看提示</span></button>
+              <div class="assist-hint-box hidden" id="stage-hint-box" style="border-color:rgba(255,217,138,0.55);color:#FFF0C8;"></div>
+              <button type="button" class="tool-btn hidden" id="btn-show-answer">👁️ <span data-i18n="showAnswerOff">顯示標準軌跡</span></button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Stage Result / DSE Answer Explanation Bar -->
+        <div class="stage-result-bar hidden" id="stage-result-bar">
+          <div class="result-bar-info">
+            <div class="result-bar-title">
+              <span id="result-bar-heading">✅ 成功過關！</span>
+              <span class="result-acc-chip" id="result-acc-chip">精準度 94%</span>
+            </div>
+            <div class="result-dse-desc" id="result-dse-desc"></div>
+          </div>
+          <div class="result-bar-actions" id="result-bar-actions"></div>
+        </div>
+      </section>
+
+      <!-- ================= SUMMARY SCREEN ================= -->
+      <section class="summary-screen hidden" id="screen-summary">
+        <div class="summary-stamp win" id="summary-stamp">成功過關 / SURVIVED</div>
+
+        <div class="summary-player-banner">
+          <svg width="42" height="16" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="12" r="7.5" stroke="#ED1B76" stroke-width="3"/>
+            <polygon points="32,4.5 40.5,19.5 23.5,19.5" stroke="#E5A94C" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="46.5" y="4.5" width="14" height="14" stroke="#12B8B1" stroke-width="3"/>
+          </svg>
+          <span class="summary-player-num" id="summary-player-num">PLAYER 456</span>
+        </div>
+
+        <p id="summary-lead" style="color:var(--ink-muted);max-width:520px;line-height:1.55;"></p>
+
+        <div class="summary-stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-cleared">6 / 6</div>
+            <div class="stat-lbl" data-i18n="statClearedLbl">通過關數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-accuracy">92%</div>
+            <div class="stat-lbl" data-i18n="statAccLbl">平均精準度</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-time">1:42</div>
+            <div class="stat-lbl" data-i18n="statTimeLbl">總用時</div>
+          </div>
+        </div>
+
+        <div class="summary-breakdown" id="summary-breakdown"></div>
+
+        <div class="summary-actions">
+          <button type="button" class="btn-primary-pink" id="btn-replay-survival">🔥 <span data-i18n="replaySurvival">再次挑戰生存模式</span></button>
+          <button type="button" class="btn-primary-teal" id="btn-go-practice">📘 <span data-i18n="goPractice">切換練習模式</span></button>
+          <a href="../../" class="btn-secondary" id="btn-summary-home">← 返回主頁</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         CONSTANTS & CANVAS GEOMETRY
+         Logical canvas: 560 x 604
+         Cookie center: (280, 274), Tin radius: 254, Cookie radius: 218
+         Grid spacing: 36px (subtle debossed sugar pin-dots)
+         ============================================================ */
+      const CW = 560;
+      const CH = 604;
+      const CX = 280;
+      const CY = 274;
+      const R_TIN = 254;
+      const R_COOKIE = 218;
+      const R_SAMPLE = 196;
+      const GRID_STEP = 36;
+
+      // Forgiving tolerances for human hand-drawing while still rejecting wrong shapes & scribbles
+      const TOL_FREEHAND = 28;
+      const TOL_ASSIST = 18;
+      const MIN_PURITY = 0.72;
+      const MAX_INVALID_LEN = 160;
+      const MAX_CRACKS = 3;
+
+      /* ============================================================
+         I18N DICTIONARY (Strict HK DSE Standard Terminology)
+         ============================================================ */
+      const I18N = {
+        zh: {
+          menuBtn: '主選單',
+          menuTitleHtml: '軌跡<span class="gold-word">椪糖</span>生存戰',
+          menuSubtitle: '香港中五 DSE 數學・用刻針在焦糖椪糖上畫出正確幾何軌跡！',
+          playerLabel: '玩家編號',
+          tapReroll: '點擊換號',
+          survivalTitle: '生存模式',
+          survivalBadge: '進階隨機 6 關',
+          survivalDesc: '從 DSE 進階應用題庫隨機抽出 6 關（與基礎練習題不同！），限時提交批改，答錯 3 次碎裂淘汰。',
+          featTimer: '⏱️ 35–50 秒倒數',
+          featLives: '🍪 3 條裂痕生命',
+          featDiverse: '🎲 每次隨機組題',
+          startSurvivalCta: '開始生存挑戰',
+          practiceTitle: '練習模式',
+          practiceBadge: '基礎＋進階',
+          practiceDesc: '不限時、無淘汰！先從 6 關基礎題打穩根基，亦可隨時切換 10 關 DSE 進階應用題自由練習。',
+          featNoLimit: '♾️ 不限時無淘汰',
+          featShowAns: '👁️ 顯示標準答案',
+          featFreePick: '🗂️ 16 題自由切換',
+          startPracticeCta: '先去自由練習',
+          tierCore: '基礎 6 關',
+          tierAdv: '進階 10 關',
+          defaultDrawMode: '繪圖工具模式（遊玩時可隨時切換）',
+          defaultDrawSub: '支援電腦滑鼠、iPad 手指觸控與 Apple Pencil',
+          freehandShort: '純手繪',
+          assistShort: '幾何輔助',
+          drawModeLabel: '繪圖模式',
+          controlsLabel: '操作與提交',
+          submitBtn: '提交答案',
+          toolLine: '拉直線',
+          toolCircle: '拉圓規',
+          toolSemi: '拉半圓',
+          undoBtn: '復原',
+          clearBtn: '清除重畫',
+          hintBtnOff: '查看提示',
+          hintBtnOn: '收起提示',
+          showAnswerOff: '顯示標準軌跡',
+          showAnswerOn: '隱藏標準軌跡',
+          hintFreehand: '🪡 在焦糖椪糖上自由刻畫完整軌跡，畫好後按「提交答案」。',
+          hintLine: '📏 按住起點拖曳至終點放手即刻出直線，畫好後按「提交答案」。',
+          hintCircle: '⭕ 按住圓心向外拖曳設定半徑放手即刻出圓形，畫好後按「提交答案」。',
+          hintSemi: '🌗 按住圓心朝半圓凸出方向拖曳半徑即刻出 180° 半圓，畫好後按「提交答案」。',
+          stagePrefix: (n) => `關卡 ${n}`,
+          stageHud: (n, total) => `STAGE ${n} / ${total}`,
+          scaleRef: (sym, units) => `參考長度 ${sym}（${units} 格）`,
+          scaleUnit: '參考比例：1 單位（1 格）',
+          scaleNone: '依題目幾何條件刻畫（可參考淡色格點）',
+          emptySubmitToast: '✏️ 請先在椪糖上畫出軌跡，再按「提交答案」！',
+          submitFailSurvival: (reason, c) => `⚠️ ${reason} 糖餅出現裂紋（${c}/${MAX_CRACKS}）`,
+          submitFailPractice: (reason) => `💡 尚未過關：${reason}`,
+          failOffTrack: '軌跡位置或形狀有偏差，請檢查題目條件！',
+          failMessy: '畫面上有多餘偏離筆畫（或超出限定範圍），請「復原」或「清除重畫」！',
+          failIncomplete: '軌跡尚未畫完整（請畫滿範圍或閉合起終點）！',
+          failMissingParallel: '還缺另一側平行線！',
+          failMissingBisector: '還缺第二條角平分線！',
+          failMissingSemicircles: '還缺兩端的半圓！',
+          failMissingTopBottom: '還缺兩條平行線段！',
+          failMissingCorners: '還缺三角形頂點外側的圓弧轉角！',
+          survivedStampMain: '成功過關',
+          survivedStampSub: 'SURVIVED',
+          eliminatedStampMain: '淘汰',
+          eliminatedStampSub: 'ELIMINATED',
+          timeUpReason: '時間耗盡！椪糖未能及時完成。',
+          shatterReason: '糖餅裂滿 3 次碎裂！',
+          clearedHeading: (name) => `✅ 成功過關！答案：${name}`,
+          failedHeading: (name) => `💥 挑戰失敗！正確軌跡：${name}`,
+          accChip: (pct) => `精準度 ${pct}%`,
+          nextStageBtn: '下一關 →',
+          viewSummaryBtn: '查看最終結算 →',
+          retryPracticeBtn: '🔄 重練此關',
+          statClearedLbl: '通過關數',
+          statAccLbl: '平均精準度',
+          statTimeLbl: '總用時',
+          replaySurvival: '重新隨機挑戰生存模式',
+          goPractice: '切換練習模式',
+          summaryWinStamp: '成功過關 / SURVIVED',
+          summaryLoseStamp: '淘汰 / ELIMINATED',
+          summaryWinLead: (num) => `恭喜玩家 ${num} 號！你成功穩住刻針，完美通過本輪全部 6 關香港 DSE 進階軌跡考驗！`,
+          summaryLoseLead: (num, cleared) => `玩家 ${num} 號在第 ${cleared + 1} 關止步。建議到練習模式（基礎＋進階 16 題）熟習後再隨機重戰！`,
+          statusPassed: (acc) => `過關 · ${acc}%`,
+          statusFailed: '未通過',
+          statusUnplayed: '未到達',
+          practiceTabPrefix: 'L'
+        },
+        en: {
+          menuBtn: 'Menu',
+          menuTitleHtml: 'Locus <span class="gold-word">Dalgona</span> Challenge',
+          menuSubtitle: 'HK S5 DSE Maths · Carve the exact mathematical locus onto the caramel cookie!',
+          playerLabel: 'PLAYER',
+          tapReroll: 'Tap to roll',
+          survivalTitle: 'Survival Mode',
+          survivalBadge: '6 Random DSE Stages',
+          survivalDesc: '6 fresh DSE application challenges randomly drawn from the advanced bank (distinct from Core Practice)! 3 wrong submissions shatter the cookie.',
+          featTimer: '⏱️ 35–50s Timer',
+          featLives: '🍪 3 Crack Lives',
+          featDiverse: '🎲 Randomized Runs',
+          startSurvivalCta: 'Start Survival',
+          practiceTitle: 'Practice Mode',
+          practiceBadge: 'Core + Advanced',
+          practiceDesc: 'No timer, no elimination! Build foundations with 6 Core stages or switch anytime to 10 HK DSE Advanced application problems.',
+          featNoLimit: '♾️ No Timer / Lives',
+          featShowAns: '👁️ Show Answer',
+          featFreePick: '🗂️ 16 Stages Free Pick',
+          startPracticeCta: 'Start Practice First',
+          tierCore: 'Core (6)',
+          tierAdv: 'Advanced (10)',
+          defaultDrawMode: 'Drawing Mode (Switchable Anytime)',
+          defaultDrawSub: 'Supports mouse, iPad touch & Apple Pencil',
+          freehandShort: 'Freehand',
+          assistShort: 'Geometry Assist',
+          drawModeLabel: 'Drawing Mode',
+          controlsLabel: 'Actions & Submit',
+          submitBtn: 'Submit Answer',
+          toolLine: 'Straight Line',
+          toolCircle: 'Compass',
+          toolSemi: 'Semicircle',
+          undoBtn: 'Undo',
+          clearBtn: 'Clear',
+          hintBtnOff: 'Show Hint',
+          hintBtnOn: 'Hide Hint',
+          showAnswerOff: 'Show Answer',
+          showAnswerOn: 'Hide Answer',
+          hintFreehand: '🪡 Carve the full locus freely on the cookie, then tap "Submit Answer".',
+          hintLine: '📏 Press and drag from start to end to carve a line, then tap "Submit Answer".',
+          hintCircle: '⭕ Press at centre and drag outward to carve a circle, then tap "Submit Answer".',
+          hintSemi: '🌗 Press at centre and drag toward arc apex to carve a 180° semicircle, then tap "Submit Answer".',
+          stagePrefix: (n) => `Stage ${n}`,
+          stageHud: (n, total) => `STAGE ${n} / ${total}`,
+          scaleRef: (sym, units) => `Reference length ${sym} (${units} units)`,
+          scaleUnit: 'Reference scale: 1 unit (1 grid step)',
+          scaleNone: 'Carve according to the given geometric condition',
+          emptySubmitToast: '✏️ Carve your locus on the cookie first before submitting!',
+          submitFailSurvival: (reason, c) => `⚠️ ${reason} Cookie cracked (${c}/${MAX_CRACKS})`,
+          submitFailPractice: (reason) => `💡 Not quite yet: ${reason}`,
+          failOffTrack: 'The locus shape or position is off — re-read the condition!',
+          failMessy: 'Too many off-track strokes (or outside the allowed region) — tap Undo or Clear!',
+          failIncomplete: 'Incomplete locus — finish the full span or close the curve!',
+          failMissingParallel: 'Missing the other parallel line!',
+          failMissingBisector: 'Missing the second angle bisector!',
+          failMissingSemicircles: 'Missing the semicircles at both ends!',
+          failMissingTopBottom: 'Missing the two parallel segments!',
+          failMissingCorners: 'Missing the rounded circular arcs outside the triangle vertices!',
+          survivedStampMain: 'SURVIVED',
+          survivedStampSub: 'STAGE CLEARED',
+          eliminatedStampMain: 'ELIMINATED',
+          eliminatedStampSub: 'COOKIE SHATTERED',
+          timeUpReason: 'Time is up! Failed to finish carving in time.',
+          shatterReason: 'Cookie cracked 3 times and shattered!',
+          clearedHeading: (name) => `✅ Survived! Answer: ${name}`,
+          failedHeading: (name) => `💥 Eliminated! Correct Locus: ${name}`,
+          accChip: (pct) => `Accuracy ${pct}%`,
+          nextStageBtn: 'Next Stage →',
+          viewSummaryBtn: 'Final Results →',
+          retryPracticeBtn: '🔄 Retry Stage',
+          statClearedLbl: 'Stages Cleared',
+          statAccLbl: 'Avg. Accuracy',
+          statTimeLbl: 'Total Time',
+          replaySurvival: 'New Random Survival Run',
+          goPractice: 'Switch to Practice',
+          summaryWinStamp: 'SURVIVED / 成功過關',
+          summaryLoseStamp: 'ELIMINATED / 淘汰',
+          summaryWinLead: (num) => `Congratulations Player ${num}! You kept a steady needle and conquered all 6 HK DSE Advanced Locus challenges!`,
+          summaryLoseLead: (num, cleared) => `Player ${num} was eliminated on Stage ${cleared + 1}. Practice in Core + Advanced (16 stages) and try a fresh Survival run!`,
+          statusPassed: (acc) => `Passed · ${acc}%`,
+          statusFailed: 'Eliminated',
+          statusUnplayed: 'Not reached',
+          practiceTabPrefix: 'S'
+        }
+      };
+
+      /* ============================================================
+         MATHEMATICAL HELPERS
+         ============================================================ */
+      const hypot = Math.hypot;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      function distToSegment(px, py, ax, ay, bx, by) {
+        const vx = bx - ax, vy = by - ay;
+        const len2 = vx * vx + vy * vy;
+        if (len2 === 0) return hypot(px - ax, py - ay);
+        const t = clamp(((px - ax) * vx + (py - ay) * vy) / len2, 0, 1);
+        return hypot(px - (ax + t * vx), py - (ay + t * vy));
+      }
+
+      function distToLine(px, py, x0, y0, dx, dy) {
+        const len = hypot(dx, dy);
+        return Math.abs((px - x0) * dy - (py - y0) * dx) / len;
+      }
+
+      function distToPolyline(px, py, pts) {
+        let best = Infinity;
+        for (let i = 1; i < pts.length; i++) {
+          const d = distToSegment(px, py, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
+          if (d < best) best = d;
+        }
+        return best;
+      }
+
+      function pointInTriangle(px, py, a, b, c) {
+        const sign = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+        const p = { x: px, y: py };
+        const d1 = sign(p, a, b);
+        const d2 = sign(p, b, c);
+        const d3 = sign(p, c, a);
+        const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+        const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+        return !(hasNeg && hasPos);
+      }
+
+      /* Clip infinite line (through x0,y0 with unit direction ux,uy) to circle (CX,CY,R) */
+      function clipLineToCircle(x0, y0, ux, uy, R) {
+        const fx = x0 - CX, fy = y0 - CY;
+        const b = 2 * (fx * ux + fy * uy);
+        const c = fx * fx + fy * fy - R * R;
+        const disc = b * b - 4 * c;
+        if (disc <= 0) return null;
+        const sq = Math.sqrt(disc);
+        const t1 = (-b - sq) / 2;
+        const t2 = (-b + sq) / 2;
+        return [
+          { x: x0 + t1 * ux, y: y0 + t1 * uy },
+          { x: x0 + t2 * ux, y: y0 + t2 * uy }
+        ];
+      }
+
+      function sampleLineInCircle(x0, y0, ux, uy, R, step = 8) {
+        const seg = clipLineToCircle(x0, y0, ux, uy, R);
+        if (!seg) return [];
+        const len = hypot(seg[1].x - seg[0].x, seg[1].y - seg[0].y);
+        const count = Math.max(12, Math.round(len / step));
+        const pts = [];
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          pts.push({
+            x: seg[0].x + (seg[1].x - seg[0].x) * t,
+            y: seg[0].y + (seg[1].y - seg[0].y) * t,
+            hit: false
+          });
+        }
+        return pts;
+      }
+
+      function sampleSegment(ax, ay, bx, by, step = 8) {
+        const len = hypot(bx - ax, by - ay);
+        const count = Math.max(10, Math.round(len / step));
+        const pts = [];
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          pts.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, hit: false });
+        }
+        return pts;
+      }
+
+      function sampleArc(cx, cy, r, a0, a1, step = 8) {
+        const arcLen = Math.abs(a1 - a0) * r;
+        const count = Math.max(8, Math.round(arcLen / step));
+        const pts = [];
+        for (let i = 0; i <= count; i++) {
+          const a = a0 + (a1 - a0) * (i / count);
+          pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, hit: false });
+        }
+        return pts;
+      }
+
+      /* Precompute parabola y = CY - (x - CX)^2 / (4 * p), clipped inside radius maxR */
+      function buildParabolaCurve(p, maxR, samples = 180) {
+        const pts = [];
+        const xSpan = 165;
+        for (let i = 0; i <= samples; i++) {
+          const dx = -xSpan + (2 * xSpan * i) / samples;
+          const x = CX + dx;
+          const y = CY - (dx * dx) / (4 * p);
+          if (hypot(x - CX, y - CY) <= maxR) {
+            pts.push({ x, y });
+          }
+        }
+        return pts;
+      }
+
+      const PARABOLA_DENSE = buildParabolaCurve(GRID_STEP, R_COOKIE - 4, 220);
+
+      /* ============================================================
+         CORE 6 HK DSE S5 FUNDAMENTAL LOCUS LEVELS (Practice Core)
+         ============================================================ */
+      const CORE_LEVELS = [
+        {
+          id: 1,
+          type: 'circle',
+          timeLimit: 30,
+          special: null,
+          refScale: { symbol: 'r', px: 3 * GRID_STEP, units: 3 }, // 108px
+          name: { zh: '圓', en: 'Circle' },
+          prompt: {
+            zh: '動點 P 與定點 A 保持固定距離 r。',
+            en: 'A moving point P maintains a fixed distance r from a fixed point A.'
+          },
+          hint: {
+            zh: '💡 想想看：所有距離定點 A 均為固定長度 r 的點，圍起來會是什麼封閉圖形？記得對照下方 1:1 比例尺 r！',
+            en: '💡 Think: What closed shape is formed by all points at the exact same distance r from fixed point A? Check the 1:1 scale bar r below!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一個以 A 為圓心、半徑為 r 的圓。',
+            en: 'The locus of P is a circle with centre A and radius r.'
+          },
+          geom: { ax: CX, ay: CY, r: 3 * GRID_STEP },
+          dist(x, y) {
+            return Math.abs(hypot(x - this.geom.ax, y - this.geom.ay) - this.geom.r);
+          },
+          buildBranches() {
+            const pts = [];
+            const N = 84;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              pts.push({
+                x: this.geom.ax + Math.cos(a) * this.geom.r,
+                y: this.geom.ay + Math.sin(a) * this.geom.r,
+                hit: false
+              });
+            }
+            return [{ id: 'main', pts }];
+          },
+          drawGiven(ctx) {
+            drawPointMarker(ctx, this.geom.ax, this.geom.ay, 'A', 14, -12);
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.arc(this.geom.ax, this.geom.ay, this.geom.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        {
+          id: 2,
+          type: 'perp-bisector',
+          timeLimit: 32,
+          special: null,
+          refScale: null,
+          name: { zh: '垂直平分線', en: 'Perpendicular Bisector' },
+          prompt: {
+            zh: '動點 P 與兩定點 A、B 保持等距（PA = PB）。',
+            en: 'A moving point P is equidistant from two fixed points A and B (PA = PB).'
+          },
+          hint: {
+            zh: '💡 先找出 A 與 B 的正中點，再想想哪一條穿過中點的直線，其上每一點都與 A、B 等距？',
+            en: '💡 Start at the midpoint between A and B — which straight line through the midpoint keeps every point equidistant from A and B?'
+          },
+          answer: {
+            zh: 'P 的軌跡是線段 AB 的垂直平分線。',
+            en: 'The locus of P is the perpendicular bisector of the line segment AB.'
+          },
+          // 45° diagonal pair A & B so perp bisector is clean anti-diagonal!
+          geom: {
+            ax: CX - 2 * GRID_STEP,
+            ay: CY - 2 * GRID_STEP,
+            bx: CX + 2 * GRID_STEP,
+            by: CY + 2 * GRID_STEP
+          },
+          dist(x, y) {
+            // Midpoint (CX, CY), direction of bisector is (1, -1)/sqrt(2)
+            return distToLine(x, y, CX, CY, 1, -1);
+          },
+          buildBranches() {
+            const inv = Math.SQRT1_2;
+            return [{ id: 'main', pts: sampleLineInCircle(CX, CY, inv, -inv, R_SAMPLE, 8) }];
+          },
+          drawGiven(ctx) {
+            // Subtle faint dashed segment AB to visually connect A and B
+            ctx.save();
+            ctx.setLineDash([5, 6]);
+            ctx.strokeStyle = 'rgba(72, 37, 8, 0.34)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(this.geom.ax, this.geom.ay);
+            ctx.lineTo(this.geom.bx, this.geom.by);
+            ctx.stroke();
+            ctx.restore();
+
+            drawPointMarker(ctx, this.geom.ax, this.geom.ay, 'A', -18, -10);
+            drawPointMarker(ctx, this.geom.bx, this.geom.by, 'B', 14, 18);
+          },
+          drawStandardLocus(ctx) {
+            const inv = Math.SQRT1_2;
+            const seg = clipLineToCircle(CX, CY, inv, -inv, R_COOKIE - 4);
+            if (!seg) return;
+            ctx.beginPath();
+            ctx.moveTo(seg[0].x, seg[0].y);
+            ctx.lineTo(seg[1].x, seg[1].y);
+            ctx.stroke();
+          }
+        },
+
+        {
+          id: 3,
+          type: 'midway-parallel',
+          timeLimit: 32,
+          special: null,
+          refScale: null,
+          name: { zh: '中間平行線', en: 'Midway Parallel Line' },
+          prompt: {
+            zh: '動點 P 與兩條平行直線 L₁ 及 L₂ 保持等距。',
+            en: 'A moving point P is equidistant from two parallel straight lines L₁ and L₂.'
+          },
+          hint: {
+            zh: '💡 想想看：與兩條平行直線 L₁、L₂ 永遠保持相同垂直距離的點，會排在它們的哪個位置？',
+            en: '💡 Think: Where do all points lie if they stay at equal perpendicular distance from both parallel lines L₁ and L₂?'
+          },
+          answer: {
+            zh: 'P 的軌跡是一條與 L₁ 及 L₂ 平行且位於它們正中間的直線。',
+            en: 'The locus of P is a straight line parallel to and midway between L₁ and L₂.'
+          },
+          geom: { y1: CY - 2 * GRID_STEP, y2: CY + 2 * GRID_STEP }, // ±72px
+          dist(x, y) {
+            return Math.abs(y - CY);
+          },
+          buildBranches() {
+            return [{ id: 'main', pts: sampleLineInCircle(CX, CY, 1, 0, R_SAMPLE, 8) }];
+          },
+          drawGiven(ctx) {
+            drawGivenLine(ctx, CX, this.geom.y1, 1, 0, 'L₁', 0.72, -14);
+            drawGivenLine(ctx, CX, this.geom.y2, 1, 0, 'L₂', 0.72, 22);
+          },
+          drawStandardLocus(ctx) {
+            const seg = clipLineToCircle(CX, CY, 1, 0, R_COOKIE - 4);
+            if (!seg) return;
+            ctx.beginPath();
+            ctx.moveTo(seg[0].x, seg[0].y);
+            ctx.lineTo(seg[1].x, seg[1].y);
+            ctx.stroke();
+          }
+        },
+
+        {
+          id: 4,
+          type: 'pair-parallel',
+          timeLimit: 38,
+          special: 'trap',
+          refScale: { symbol: 'd', px: 2 * GRID_STEP, units: 2 }, // 72px
+          name: { zh: '一對平行線', en: 'Pair of Parallel Lines' },
+          prompt: {
+            zh: '動點 P 與定直線 L 保持固定距離 d。',
+            en: 'A moving point P maintains a fixed distance d from a fixed straight line L.'
+          },
+          hint: {
+            zh: '💡 小心漏畫！在直線 L 的「左右兩側」，都各有與 L 相距 d 的點喔！對照下方比例尺 d。',
+            en: '💡 Careful not to miss half the locus! Points at distance d exist on BOTH sides of line L — check the scale bar d below.'
+          },
+          answer: {
+            zh: 'P 的軌跡是一對分別位於 L 兩側、與 L 平行且相距 d 的直線。',
+            en: 'The locus of P is a pair of straight lines parallel to L, at a distance d on either side of L.'
+          },
+          geom: { lx: CX, d: 2 * GRID_STEP },
+          dist(x, y) {
+            return Math.min(
+              Math.abs(x - (this.geom.lx - this.geom.d)),
+              Math.abs(x - (this.geom.lx + this.geom.d))
+            );
+          },
+          buildBranches() {
+            return [
+              { id: 'left', pts: sampleLineInCircle(this.geom.lx - this.geom.d, CY, 0, 1, R_SAMPLE, 8) },
+              { id: 'right', pts: sampleLineInCircle(this.geom.lx + this.geom.d, CY, 0, 1, R_SAMPLE, 8) }
+            ];
+          },
+          drawGiven(ctx) {
+            drawGivenLine(ctx, this.geom.lx, CY, 0, 1, 'L', 0.2, 18);
+          },
+          drawStandardLocus(ctx) {
+            for (const xPos of [this.geom.lx - this.geom.d, this.geom.lx + this.geom.d]) {
+              const seg = clipLineToCircle(xPos, CY, 0, 1, R_COOKIE - 4);
+              if (!seg) continue;
+              ctx.beginPath();
+              ctx.moveTo(seg[0].x, seg[0].y);
+              ctx.lineTo(seg[1].x, seg[1].y);
+              ctx.stroke();
+            }
+          }
+        },
+
+        {
+          id: 5,
+          type: 'pair-angle-bisectors',
+          timeLimit: 40,
+          special: 'trap',
+          refScale: null,
+          name: { zh: '一對角平分線', en: 'Pair of Angle Bisectors' },
+          prompt: {
+            zh: '動點 P 與兩條相交直線 L₁ 及 L₂ 保持等距。',
+            en: 'A moving point P is equidistant from two intersecting straight lines L₁ and L₂.'
+          },
+          hint: {
+            zh: '💡 小心漏畫！兩條相交直線會形成銳角與鈍角兩組夾角，兩組夾角都要平分（共兩條互相垂直的直線）！',
+            en: '💡 Careful not to miss half the locus! Two intersecting lines form BOTH acute and obtuse angles — bisect both pairs (two perpendicular lines)!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一對平分 L₁ 與 L₂ 夾角（且互相垂直）的角平分線。',
+            en: 'The locus of P is the pair of angle bisectors of the angles formed by L₁ and L₂ (perpendicular to each other).'
+          },
+          // Intersecting at (CX, CY) with ±32° -> acute bisector horizontal (y=CY), obtuse bisector vertical (x=CX)
+          geom: { angleRad: 32 * Math.PI / 180 },
+          dist(x, y) {
+            return Math.min(Math.abs(y - CY), Math.abs(x - CX));
+          },
+          buildBranches() {
+            return [
+              { id: 'horiz', pts: sampleLineInCircle(CX, CY, 1, 0, R_SAMPLE, 8) },
+              { id: 'vert', pts: sampleLineInCircle(CX, CY, 0, 1, R_SAMPLE, 8) }
+            ];
+          },
+          drawGiven(ctx) {
+            const a = this.geom.angleRad;
+            drawGivenLine(ctx, CX, CY, Math.cos(a), Math.sin(a), 'L₁', 0.8, -14);
+            drawGivenLine(ctx, CX, CY, Math.cos(-a), Math.sin(-a), 'L₂', 0.8, 22);
+            // Subtle intersection dot
+            ctx.save();
+            ctx.fillStyle = '#4A2506';
+            ctx.beginPath();
+            ctx.arc(CX, CY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          },
+          drawStandardLocus(ctx) {
+            const s1 = clipLineToCircle(CX, CY, 1, 0, R_COOKIE - 4);
+            const s2 = clipLineToCircle(CX, CY, 0, 1, R_COOKIE - 4);
+            if (s1) {
+              ctx.beginPath();
+              ctx.moveTo(s1[0].x, s1[0].y);
+              ctx.lineTo(s1[1].x, s1[1].y);
+              ctx.stroke();
+            }
+            if (s2) {
+              ctx.beginPath();
+              ctx.moveTo(s2[0].x, s2[0].y);
+              ctx.lineTo(s2[1].x, s2[1].y);
+              ctx.stroke();
+            }
+          }
+        },
+
+        {
+          id: 6,
+          type: 'stadium',
+          timeLimit: 45,
+          special: 'boss',
+          refScale: { symbol: 'd', px: 2 * GRID_STEP, units: 2 }, // 72px
+          name: { zh: '跑道形', en: 'Stadium Shape' },
+          prompt: {
+            zh: '動點 P 與線段 AB 保持固定距離 d。',
+            en: 'A moving point P maintains a fixed distance d from a line segment AB.'
+          },
+          hint: {
+            zh: '💡 注意題目是有限長的「線段 AB」而非無限直線！上下兩側相距 d 的同時，繞過端點 A、B 外側會形成什麼彎曲形狀？',
+            en: '💡 Notice it is a finite line segment AB! Besides the straight parts above & below AB, what curved path wraps around endpoints A and B at distance d?'
+          },
+          answer: {
+            zh: 'P 的軌跡是由兩條與 AB 平行且相距 d 的線段，加上分別以 A、B 為圓心、半徑為 d 的兩個半圓所組成的封閉曲線（跑道形）。',
+            en: 'The locus of P is a closed curve (stadium shape) formed by two line segments parallel to AB at a distance d, joined by two semicircles of radius d centred at A and B.'
+          },
+          geom: {
+            ax: CX - 2 * GRID_STEP,
+            ay: CY,
+            bx: CX + 2 * GRID_STEP,
+            by: CY,
+            d: 2 * GRID_STEP
+          },
+          dist(x, y) {
+            const ds = distToSegment(x, y, this.geom.ax, this.geom.ay, this.geom.bx, this.geom.by);
+            return Math.abs(ds - this.geom.d);
+          },
+          buildBranches() {
+            const { ax, ay, bx, by, d } = this.geom;
+            const top = [], bottom = [], leftArc = [], rightArc = [];
+            const segSteps = 18;
+            for (let i = 0; i <= segSteps; i++) {
+              const x = ax + (bx - ax) * (i / segSteps);
+              top.push({ x, y: ay - d, hit: false });
+              bottom.push({ x, y: ay + d, hit: false });
+            }
+            const arcSteps = 26;
+            for (let i = 0; i <= arcSteps; i++) {
+              // Left semicircle: PI/2 to 3*PI/2
+              const al = Math.PI / 2 + (Math.PI * i) / arcSteps;
+              leftArc.push({ x: ax + Math.cos(al) * d, y: ay + Math.sin(al) * d, hit: false });
+              // Right semicircle: -PI/2 to PI/2
+              const ar = -Math.PI / 2 + (Math.PI * i) / arcSteps;
+              rightArc.push({ x: bx + Math.cos(ar) * d, y: by + Math.sin(ar) * d, hit: false });
+            }
+            return [
+              { id: 'top', pts: top },
+              { id: 'bottom', pts: bottom },
+              { id: 'leftArc', pts: leftArc },
+              { id: 'rightArc', pts: rightArc }
+            ];
+          },
+          drawGiven(ctx) {
+            const { ax, ay, bx, by } = this.geom;
+            ctx.save();
+            ctx.strokeStyle = '#3E1E06';
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+            ctx.restore();
+
+            drawPointMarker(ctx, ax, ay, 'A', -18, 22);
+            drawPointMarker(ctx, bx, by, 'B', 14, 22);
+          },
+          drawStandardLocus(ctx) {
+            const { ax, ay, bx, by, d } = this.geom;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay - d);
+            ctx.lineTo(bx, ay - d);
+            ctx.arc(bx, by, d, -Math.PI / 2, Math.PI / 2, false);
+            ctx.lineTo(ax, ay + d);
+            ctx.arc(ax, ay, d, Math.PI / 2, Math.PI * 1.5, false);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      ];
+
+      /* ============================================================
+         ADVANCED 10 HK DSE WORKSHEET APPLICATION LEVELS
+         Adapted directly from HK DSE S5 Locus worksheets:
+         - Square angle bisector, Trapezium midline, Rolling circle,
+           PA=AB trap, Right angle ∠APB=90°, Fixed-length chord midpoint,
+           Fixed △ABP area, Circles inside rectangle, Parabola,
+           Fixed distance outside right triangle
+         ============================================================ */
+      const ADV_LEVELS = [
+        // A1: Square ABCD — P on/inside ABCD equidistant from BC and CD (例題 19.1)
+        {
+          id: 1,
+          uid: 'adv-square-bisector',
+          tier: 1,
+          type: 'segment',
+          timeLimit: 35,
+          refScale: null,
+          name: { zh: '正方形內角平分線（對角線 AC）', en: 'Angle Bisector of ∠BCD (Diagonal AC)' },
+          prompt: {
+            zh: 'ABCD 是正方形。動點 P 在正方形 ABCD 上或以內，使 P 與 BC 和 CD 保持等距。',
+            en: 'ABCD is a square. A moving point P lies on or inside ABCD such that P is equidistant from BC and CD.'
+          },
+          hint: {
+            zh: '💡 與兩相鄰邊 BC、CD 等距的點必在 ∠BCD 的角平分線上，而且注意題目限定 P 在正方形上或以內！',
+            en: '💡 Points equidistant from adjacent sides BC and CD lie on the angle bisector of ∠BCD — and P must stay on or inside square ABCD!'
+          },
+          answer: {
+            zh: 'P 的軌跡是 ∠BCD 的角平分線（即正方形 ABCD 的對角線線段 AC，不伸出正方形外）。',
+            en: 'The locus of P is the angle bisector of ∠BCD inside ABCD (i.e. the diagonal line segment AC).'
+          },
+          geom: {
+            ax: CX - 2 * GRID_STEP, ay: CY - 2 * GRID_STEP,
+            bx: CX - 2 * GRID_STEP, by: CY + 2 * GRID_STEP,
+            cx: CX + 2 * GRID_STEP, cy: CY + 2 * GRID_STEP,
+            dx: CX + 2 * GRID_STEP, dy: CY - 2 * GRID_STEP
+          },
+          dist(x, y) {
+            return distToSegment(x, y, this.geom.ax, this.geom.ay, this.geom.cx, this.geom.cy);
+          },
+          buildBranches() {
+            return [{ id: 'main', pts: sampleSegment(this.geom.ax, this.geom.ay, this.geom.cx, this.geom.cy, 8) }];
+          },
+          drawGiven(ctx) {
+            const g = this.geom;
+            drawPolygonGiven(ctx, [
+              { x: g.ax, y: g.ay, label: 'A', ox: -16, oy: -12 },
+              { x: g.bx, y: g.by, label: 'B', ox: -16, oy: 16 },
+              { x: g.cx, y: g.cy, label: 'C', ox: 16, oy: 16 },
+              { x: g.dx, y: g.dy, label: 'D', ox: 16, oy: -12 }
+            ]);
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(this.geom.ax, this.geom.ay);
+            ctx.lineTo(this.geom.cx, this.geom.cy);
+            ctx.stroke();
+          }
+        },
+
+        // A2: Trapezium ABCD — P inside ABCD equidistant from AD and BC (KCW Q4b)
+        {
+          id: 2,
+          uid: 'adv-trapezium-midline',
+          tier: 1,
+          type: 'segment',
+          timeLimit: 35,
+          refScale: null,
+          name: { zh: '梯形內中間平行線段', en: 'Mid-segment Parallel to AD and BC' },
+          prompt: {
+            zh: 'ABCD 是梯形（AD // BC）。動點 P 在梯形 ABCD 內，使 P 與 AD 和 BC 保持等距。',
+            en: 'ABCD is a trapezium with AD // BC. A moving point P inside ABCD is equidistant from AD and BC.'
+          },
+          hint: {
+            zh: '💡 AD 與 BC 互相平行，與它們等距的點位於兩邊正中間；留意題目限定 P 在梯形 ABCD 以內！',
+            en: '💡 Since AD // BC, points equidistant from them lie midway between AD and BC — staying strictly inside trapezium ABCD!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一條位於梯形 ABCD 內、與 AD 及 BC 平行且等距的線段（連接 AB 與 CD 中點）。',
+            en: 'The locus of P is the line segment inside trapezium ABCD parallel to and midway between AD and BC (joining the midpoints of AB and CD).'
+          },
+          geom: {
+            ax: CX - 2 * GRID_STEP, ay: CY - 2 * GRID_STEP,
+            dx: CX + 2 * GRID_STEP, dy: CY - 2 * GRID_STEP,
+            bx: CX - 4 * GRID_STEP, by: CY + 2 * GRID_STEP,
+            cx: CX + 4 * GRID_STEP, cy: CY + 2 * GRID_STEP,
+            m1x: CX - 3 * GRID_STEP, m2x: CX + 3 * GRID_STEP
+          },
+          dist(x, y) {
+            return distToSegment(x, y, this.geom.m1x, CY, this.geom.m2x, CY);
+          },
+          buildBranches() {
+            return [{ id: 'main', pts: sampleSegment(this.geom.m1x, CY, this.geom.m2x, CY, 8) }];
+          },
+          drawGiven(ctx) {
+            const g = this.geom;
+            drawPolygonGiven(ctx, [
+              { x: g.ax, y: g.ay, label: 'A', ox: -14, oy: -14 },
+              { x: g.bx, y: g.by, label: 'B', ox: -16, oy: 16 },
+              { x: g.cx, y: g.cy, label: 'C', ox: 16, oy: 16 },
+              { x: g.dx, y: g.dy, label: 'D', ox: 14, oy: -14 }
+            ]);
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(this.geom.m1x, CY);
+            ctx.lineTo(this.geom.m2x, CY);
+            ctx.stroke();
+          }
+        },
+
+        // A3: Rolling circle of radius 1 around fixed circle of radius 3 (例題 19.2)
+        {
+          id: 3,
+          uid: 'adv-rolling-circle',
+          tier: 2,
+          type: 'circle',
+          timeLimit: 38,
+          refScale: { symbol: '1', px: GRID_STEP, units: 1, isUnit: true },
+          name: { zh: '以 A 為圓心、半徑 4 單位的圓', en: 'Circle with Centre A and Radius 4 Units' },
+          prompt: {
+            zh: '半徑為 1 單位的小圓（圓心 B）沿著半徑為 3 單位的固定圓（圓心 A）外圍滾動。畫出圓心 B 的軌跡。',
+            en: 'A small circle (centre B, radius 1 unit) rolls around the outside of a fixed circle (centre A, radius 3 units). Carve the locus of B.'
+          },
+          hint: {
+            zh: '💡 當小圓沿大圓外圍滾動時，兩圓心距離 AB 恆等於「大圓半徑 + 小圓半徑」= 3 + 1 = 4 格！',
+            en: '💡 As the small circle rolls externally, the distance AB stays constant at (3 + 1) = 4 units!'
+          },
+          answer: {
+            zh: 'B 的軌跡是一個以 A 為圓心、半徑為 4 單位（3 + 1）的圓。',
+            en: 'The locus of B is a circle with centre A and radius 4 units (3 + 1).'
+          },
+          geom: { ax: CX, ay: CY, R: 3 * GRID_STEP, rSmall: GRID_STEP, targetR: 4 * GRID_STEP },
+          dist(x, y) {
+            return Math.abs(hypot(x - this.geom.ax, y - this.geom.ay) - this.geom.targetR);
+          },
+          buildBranches() {
+            const pts = [];
+            const N = 96;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              pts.push({
+                x: this.geom.ax + Math.cos(a) * this.geom.targetR,
+                y: this.geom.ay + Math.sin(a) * this.geom.targetR,
+                hit: false
+              });
+            }
+            return [{ id: 'main', pts }];
+          },
+          drawGiven(ctx) {
+            const { ax, ay, R, rSmall } = this.geom;
+            drawCircleGiven(ctx, ax, ay, R);
+            drawPointMarker(ctx, ax, ay, 'A', -14, 16);
+
+            // Sample rolling circle touching externally at -35 deg
+            const ang = -0.62;
+            const bx = ax + Math.cos(ang) * (R + rSmall);
+            const by = ay + Math.sin(ang) * (R + rSmall);
+            drawCircleGiven(ctx, bx, by, rSmall, true);
+            drawPointMarker(ctx, bx, by, 'B', 14, -14);
+
+            // Radius labels
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(62, 30, 6, 0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - R, ay);
+            ctx.stroke();
+            ctx.restore();
+            drawEdgeLabel(ctx, ax - R * 0.5, ay - 12, '3');
+            drawEdgeLabel(ctx, bx + rSmall * 0.5, by + 16, '1');
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.arc(this.geom.ax, this.geom.ay, this.geom.targetR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        // A4: PA = AB trap (EW Q11)
+        {
+          id: 4,
+          uid: 'adv-pa-equals-ab',
+          tier: 2,
+          type: 'circle',
+          timeLimit: 36,
+          refScale: null,
+          name: { zh: '以 A 為圓心、AB 為半徑的圓', en: 'Circle with Centre A and Radius AB' },
+          prompt: {
+            zh: 'A、B 為兩定點。動點 P 滿足 PA = AB。畫出 P 的軌跡。',
+            en: 'A and B are two fixed points. A moving point P moves such that PA = AB. Carve the locus of P.'
+          },
+          hint: {
+            zh: '💡 看清楚條件是 PA = AB（不是 PA = PB！）：AB 是固定長度，所以 P 與定點 A 保持固定距離 AB！',
+            en: '💡 Read carefully: PA = AB (not PA = PB!). Since AB is fixed, P stays at constant distance AB from fixed point A!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一個以 A 為圓心、AB 為半徑的圓（通過點 B）。',
+            en: 'The locus of P is a circle with centre A and radius AB (passing through B).'
+          },
+          geom: { ax: CX - GRID_STEP, ay: CY, bx: CX + 2 * GRID_STEP, by: CY, r: 3 * GRID_STEP },
+          dist(x, y) {
+            return Math.abs(hypot(x - this.geom.ax, y - this.geom.ay) - this.geom.r);
+          },
+          buildBranches() {
+            const pts = [];
+            const N = 84;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              pts.push({
+                x: this.geom.ax + Math.cos(a) * this.geom.r,
+                y: this.geom.ay + Math.sin(a) * this.geom.r,
+                hit: false
+              });
+            }
+            return [{ id: 'main', pts }];
+          },
+          drawGiven(ctx) {
+            const g = this.geom;
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(62, 30, 6, 0.42)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(g.ax, g.ay);
+            ctx.lineTo(g.bx, g.by);
+            ctx.stroke();
+            ctx.restore();
+            drawPointMarker(ctx, g.ax, g.ay, 'A', -15, -14);
+            drawPointMarker(ctx, g.bx, g.by, 'B', 15, -14);
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.arc(this.geom.ax, this.geom.ay, this.geom.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        // A5: ∠APB = 90° / PA ⊥ PB (例題 19.8 & KCW 19.3 Q1)
+        {
+          id: 5,
+          uid: 'adv-right-angle-circle',
+          tier: 3,
+          type: 'circle',
+          timeLimit: 40,
+          refScale: null,
+          name: { zh: '以 AB 為直徑的圓（不含 A、B）', en: 'Circle with Diameter AB (excl. A, B)' },
+          prompt: {
+            zh: 'A、B 為兩定點。動點 P 滿足 ∠APB = 90°（即 PA ⊥ PB）。畫出 P 的軌跡。',
+            en: 'A and B are two fixed points. A moving point P moves such that ∠APB = 90° (i.e. PA ⊥ PB). Carve the locus of P.'
+          },
+          hint: {
+            zh: '💡 回想「半圓上的圓周角 = 90°」的逆定理：以線段 AB 為直徑的圓上任意一點 P（A、B 除外）都滿足 ∠APB = 90°！',
+            en: '💡 Recall the converse of "angle in a semicircle = 90°": any point P on the circle with diameter AB (excluding A, B) satisfies ∠APB = 90°!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一個以 AB 為直徑的圓（不包括點 A 和點 B）。',
+            en: 'The locus of P is a circle with AB as diameter (excluding points A and B).'
+          },
+          geom: { ax: CX - 3 * GRID_STEP, ay: CY, bx: CX + 3 * GRID_STEP, by: CY, r: 3 * GRID_STEP },
+          dist(x, y) {
+            return Math.abs(hypot(x - CX, y - CY) - this.geom.r);
+          },
+          buildBranches() {
+            const pts = [];
+            const N = 84;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              pts.push({ x: CX + Math.cos(a) * this.geom.r, y: CY + Math.sin(a) * this.geom.r, hit: false });
+            }
+            return [{ id: 'main', pts }];
+          },
+          drawGiven(ctx) {
+            const g = this.geom;
+            ctx.save();
+            ctx.setLineDash([5, 6]);
+            ctx.strokeStyle = 'rgba(62, 30, 6, 0.35)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(g.ax, g.ay);
+            ctx.lineTo(g.bx, g.by);
+            ctx.stroke();
+            ctx.restore();
+            drawPointMarker(ctx, g.ax, g.ay, 'A', -18, 0);
+            drawPointMarker(ctx, g.bx, g.by, 'B', 18, 0);
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.arc(CX, CY, this.geom.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        // A6: Midpoint M of moving chord AB=6 in circle of radius 5 (KCW Q2 — 3-4-5 Pythagoras!)
+        {
+          id: 6,
+          uid: 'adv-chord-midpoint',
+          tier: 3,
+          type: 'circle',
+          timeLimit: 42,
+          refScale: { symbol: '1', px: GRID_STEP, units: 1, isUnit: true },
+          name: { zh: '以 O 為圓心、半徑 4 單位的同心圓', en: 'Concentric Circle (Centre O, Radius 4 Units)' },
+          prompt: {
+            zh: '固定圓的圓心為 O、半徑為 5 單位。M 是該圓上可動弦 AB（定長 6 單位）的中點。畫出 M 的軌跡。',
+            en: 'A fixed circle has centre O and radius 5 units. M is the midpoint of a moving chord AB of fixed length 6 units. Carve the locus of M.'
+          },
+          hint: {
+            zh: '💡 圓心至弦中點的連線垂直平分弦！半弦長 = 3、半徑 = 5，由畢氏定理 OM = √(5² − 3²) = 4 格！',
+            en: '💡 OM ⊥ AB and AM = 3. By Pythagoras\' theorem, OM = √(5² − 3²) = 4 units — M stays 4 grid units from O!'
+          },
+          answer: {
+            zh: 'M 的軌跡是一個以 O 為圓心、半徑為 4 單位（√(5² − 3²) = 4）的同心圓。',
+            en: 'The locus of M is a concentric circle with centre O and radius 4 units (since √(5² − 3²) = 4).'
+          },
+          geom: { R: 5 * GRID_STEP, targetR: 4 * GRID_STEP, halfChord: 3 * GRID_STEP },
+          dist(x, y) {
+            return Math.abs(hypot(x - CX, y - CY) - this.geom.targetR);
+          },
+          buildBranches() {
+            const pts = [];
+            const N = 96;
+            for (let i = 0; i < N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              pts.push({ x: CX + Math.cos(a) * this.geom.targetR, y: CY + Math.sin(a) * this.geom.targetR, hit: false });
+            }
+            return [{ id: 'main', pts }];
+          },
+          drawGiven(ctx) {
+            const { R, targetR, halfChord } = this.geom;
+            drawCircleGiven(ctx, CX, CY, R);
+            drawPointMarker(ctx, CX, CY, 'O', -15, 16);
+
+            // Sample chord AB at top (y = CY - 4 units, x = CX ± 3 units)
+            const cyChord = CY - targetR;
+            const ax = CX - halfChord, bx = CX + halfChord;
+            ctx.save();
+            ctx.strokeStyle = '#3E1E06';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ax, cyChord);
+            ctx.lineTo(bx, cyChord);
+            ctx.stroke();
+
+            // Radius OA dashed
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(62, 30, 6, 0.55)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(CX, CY);
+            ctx.lineTo(ax, cyChord);
+            ctx.stroke();
+            ctx.restore();
+
+            drawPointMarker(ctx, ax, cyChord, 'A', -14, -12);
+            drawPointMarker(ctx, bx, cyChord, 'B', 14, -12);
+            drawPointMarker(ctx, CX, cyChord, 'M', 0, -16);
+            drawEdgeLabel(ctx, (CX + ax) / 2 - 14, (CY + cyChord) / 2 + 6, '5');
+            drawEdgeLabel(ctx, CX + halfChord * 0.5, cyChord + 16, '6');
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.arc(CX, CY, this.geom.targetR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        },
+
+        // A7: Fixed area △ABP = 4 sq. units with AB = 4 units (KCW Q6 — Pair of parallel lines at h=2!)
+        {
+          id: 7,
+          uid: 'adv-triangle-area',
+          tier: 4,
+          type: 'pair-parallel',
+          timeLimit: 42,
+          refScale: { symbol: '1', px: GRID_STEP, units: 1, isUnit: true },
+          name: { zh: '位於 AB 兩側相距 2 單位的一對平行線', en: 'Pair of Parallel Lines at Distance 2 from AB' },
+          prompt: {
+            zh: '線段 AB 長 4 單位。動點 P 滿足 △ABP 的面積恆為 4 平方單位。畫出 P 的軌跡。',
+            en: 'Segment AB has length 4 units. A moving point P moves such that the area of △ABP is always 4 sq. units. Carve the locus of P.'
+          },
+          hint: {
+            zh: '💡 由 ½ × 底(4) × 高(h) = 4，得高 h = 2 格！小心：AB 的「上方與下方兩側」都各有 1 條平行線！',
+            en: '💡 From ½ × 4 × h = 4, height h = 2 grid units! Careful: draw parallel lines on BOTH sides (above and below) of AB!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一對分別位於直線 AB 兩側、與 AB 平行且相距 2 單位的直線。',
+            en: 'The locus of P is a pair of straight lines parallel to AB, at a perpendicular distance of 2 units on either side of AB.'
+          },
+          geom: { ax: CX - 2 * GRID_STEP, bx: CX + 2 * GRID_STEP, h: 2 * GRID_STEP },
+          dist(x, y) {
+            return Math.min(Math.abs(y - (CY - this.geom.h)), Math.abs(y - (CY + this.geom.h)));
+          },
+          buildBranches() {
+            return [
+              { id: 'top', pts: sampleLineInCircle(CX, CY - this.geom.h, 1, 0, R_SAMPLE, 8) },
+              { id: 'bottom', pts: sampleLineInCircle(CX, CY + this.geom.h, 1, 0, R_SAMPLE, 8) }
+            ];
+          },
+          drawGiven(ctx) {
+            const { ax, bx } = this.geom;
+            ctx.save();
+            ctx.strokeStyle = '#3E1E06';
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ax, CY);
+            ctx.lineTo(bx, CY);
+            ctx.stroke();
+            ctx.restore();
+            drawPointMarker(ctx, ax, CY, 'A', -16, 18);
+            drawPointMarker(ctx, bx, CY, 'B', 16, 18);
+            drawEdgeLabel(ctx, CX, CY - 14, '4');
+          },
+          drawStandardLocus(ctx) {
+            for (const yPos of [CY - this.geom.h, CY + this.geom.h]) {
+              const seg = clipLineToCircle(CX, yPos, 1, 0, R_COOKIE - 4);
+              if (!seg) continue;
+              ctx.beginPath();
+              ctx.moveTo(seg[0].x, seg[0].y);
+              ctx.lineTo(seg[1].x, seg[1].y);
+              ctx.stroke();
+            }
+          }
+        },
+
+        // A8: Centres of circles (diameter 4) inside rectangle 4 x 8 (KCW Q5 — Bounded mid-segment!)
+        {
+          id: 8,
+          uid: 'adv-rect-circle-centres',
+          tier: 4,
+          type: 'segment',
+          timeLimit: 42,
+          refScale: { symbol: '1', px: GRID_STEP, units: 1, isUnit: true },
+          name: { zh: '長方形中央長 4 單位的水平線段', en: 'Central Horizontal Segment of Length 4 Units' },
+          prompt: {
+            zh: 'ABCD 是長方形，AB = 4 單位、AD = 8 單位。畫出所有完全位於 ABCD 內且直徑為 4 單位的圓之圓心 P 的軌跡。',
+            en: 'ABCD is a rectangle with AB = 4 units and AD = 8 units. Carve the locus of the centres P of all circles of diameter 4 units lying inside ABCD.'
+          },
+          hint: {
+            zh: '💡 圓的直徑是 4（半徑 = 2 格），所以圓心必在上下正中間，且距離左右兩邊 AB、CD 至少 2 格（不能畫到左右邊緣！）。',
+            en: '💡 Radius = 2 units! So the centre lies midway vertically and must stop 2 grid units away from both left edge AB and right edge CD!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一條與 AD、BC 平行且等距的水平線段，長度為 4 單位（兩端各距離 AB 與 CD 2 單位）。',
+            en: 'The locus of P is a horizontal line segment parallel to and midway between AD and BC, of length 4 units (stopping 2 units from AB and CD).'
+          },
+          geom: {
+            left: CX - 4 * GRID_STEP, right: CX + 4 * GRID_STEP,
+            top: CY - 2 * GRID_STEP, bottom: CY + 2 * GRID_STEP,
+            segLeft: CX - 2 * GRID_STEP, segRight: CX + 2 * GRID_STEP
+          },
+          dist(x, y) {
+            return distToSegment(x, y, this.geom.segLeft, CY, this.geom.segRight, CY);
+          },
+          buildBranches() {
+            return [{ id: 'main', pts: sampleSegment(this.geom.segLeft, CY, this.geom.segRight, CY, 8) }];
+          },
+          drawGiven(ctx) {
+            const g = this.geom;
+            drawPolygonGiven(ctx, [
+              { x: g.left, y: g.top, label: 'A', ox: -14, oy: -14 },
+              { x: g.left, y: g.bottom, label: 'B', ox: -14, oy: 16 },
+              { x: g.right, y: g.bottom, label: 'C', ox: 14, oy: 16 },
+              { x: g.right, y: g.top, label: 'D', ox: 14, oy: -14 }
+            ]);
+            drawEdgeLabel(ctx, CX, g.top - 14, '8');
+            drawEdgeLabel(ctx, g.left - 16, CY, '4');
+          },
+          drawStandardLocus(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(this.geom.segLeft, CY);
+            ctx.lineTo(this.geom.segRight, CY);
+            ctx.stroke();
+          }
+        },
+
+        // A9: Parabola — Equidistant from fixed point F and fixed line L (例題 19.9 / EW Q9 / KCW 19.3 Q2)
+        {
+          id: 9,
+          uid: 'adv-parabola',
+          tier: 5,
+          type: 'parabola',
+          timeLimit: 45,
+          refScale: null,
+          name: { zh: '拋物線', en: 'Parabola' },
+          prompt: {
+            zh: '動點 P 與定點 F 及定直線 L 保持相等距離。畫出 P 的軌跡。',
+            en: 'A moving point P is equidistant from a fixed point F and a fixed straight line L. Carve the locus of P.'
+          },
+          hint: {
+            zh: '💡 軌跡是一條開口向上的「拋物線」：頂點在 F 與 L 正中點（距各 1 格），左右 2 格處與 F 同高（距各 2 格），左右 4 格處往上 4 格！',
+            en: '💡 It is an upward parabola! Check exact grid dots: vertex midway between F & L (1=1), at ±2 units across same height as F (2=2), at ±4 units across 4 units up (5=5)!'
+          },
+          answer: {
+            zh: 'P 的軌跡是一條以 F 為焦點、L 為準線、開口向上的拋物線。',
+            en: 'The locus of P is a parabola opening upward (equidistant from focus F and directrix L).'
+          },
+          geom: { fx: CX, fy: CY - GRID_STEP, ly: CY + GRID_STEP },
+          dist(x, y) {
+            return distToPolyline(x, y, PARABOLA_DENSE);
+          },
+          buildBranches() {
+            const sampled = buildParabolaCurve(GRID_STEP, R_SAMPLE, 54).map((p) => ({
+              x: p.x, y: p.y, hit: false
+            }));
+            return [{ id: 'main', pts: sampled }];
+          },
+          drawGiven(ctx) {
+            drawGivenLine(ctx, CX, this.geom.ly, 1, 0, 'L', 0.82, 22);
+            drawPointMarker(ctx, this.geom.fx, this.geom.fy, 'F', 15, -10);
+          },
+          drawStandardLocus(ctx) {
+            if (PARABOLA_DENSE.length < 2) return;
+            ctx.beginPath();
+            ctx.moveTo(PARABOLA_DENSE[0].x, PARABOLA_DENSE[0].y);
+            for (let i = 1; i < PARABOLA_DENSE.length; i++) {
+              ctx.lineTo(PARABOLA_DENSE[i].x, PARABOLA_DENSE[i].y);
+            }
+            ctx.stroke();
+          }
+        },
+
+        // A10: Boss Stage — Fixed distance d outside right-angled triangle △ABC (EW Q1!)
+        {
+          id: 10,
+          uid: 'adv-triangle-offset',
+          tier: 6,
+          type: 'rounded-triangle',
+          timeLimit: 50,
+          refScale: { symbol: 'd', px: GRID_STEP, units: 1 },
+          name: { zh: '圓角三角形封閉曲線（三線段＋三圓弧）', en: 'Rounded-Corner Triangle (3 Segments + 3 Arcs)' },
+          prompt: {
+            zh: '△ABC 為直角三角形（∠B = 90°）。動點 P 在 △ABC 外，與 △ABC 保持固定距離 d。畫出 P 的軌跡。',
+            en: '△ABC is a right-angled triangle (∠B = 90°). A moving point P moves outside △ABC at a fixed distance d from △ABC. Carve the locus of P.'
+          },
+          hint: {
+            zh: '💡 三條邊外側各形成一條相距 d 的平行線段，而在三個頂點 A、B、C 外側必須以「圓弧」平滑連接（不是尖角！）。',
+            en: '💡 Each side forms an outer parallel segment at distance d, joined smoothly by 3 circular arcs centred at vertices A, B, and C (not sharp corners!).'
+          },
+          answer: {
+            zh: 'P 的軌跡是由三條分別與 △ABC 各邊平行且相距 d 的線段，加上分別以 A、B、C 為圓心、半徑為 d 的三個圓弧組成的封閉曲線。',
+            en: 'The locus of P is a closed curve formed by 3 segments parallel to the sides of △ABC at distance d, joined by 3 circular arcs of radius d centred at A, B, and C.'
+          },
+          geom: {
+            a: { x: CX - 2 * GRID_STEP, y: CY - 2 * GRID_STEP },
+            b: { x: CX - 2 * GRID_STEP, y: CY + 2 * GRID_STEP },
+            c: { x: CX + 2 * GRID_STEP, y: CY + 2 * GRID_STEP },
+            d: GRID_STEP
+          },
+          dist(x, y) {
+            const { a, b, c, d } = this.geom;
+            const edgeDist = Math.min(
+              distToSegment(x, y, a.x, a.y, b.x, b.y),
+              distToSegment(x, y, b.x, b.y, c.x, c.y),
+              distToSegment(x, y, c.x, c.y, a.x, a.y)
+            );
+            const inside = pointInTriangle(x, y, a, b, c);
+            const signed = inside ? -edgeDist : edgeDist;
+            return Math.abs(signed - d);
+          },
+          buildBranches() {
+            const { a, b, c, d } = this.geom;
+            const s = d * Math.SQRT1_2; // outward normal of hypotenuse AC is (+1/√2, -1/√2)
+            // Straight outer segments
+            const segAB = sampleSegment(a.x - d, a.y, b.x - d, b.y, 8);
+            const segBC = sampleSegment(b.x, b.y + d, c.x, c.y + d, 8);
+            const segCA = sampleSegment(c.x + s, c.y - s, a.x + s, a.y - s, 8);
+            // Circular corner arcs
+            const arcB = sampleArc(b.x, b.y, d, Math.PI, Math.PI * 0.5, 7);       // 180° -> 90°
+            const arcC = sampleArc(c.x, c.y, d, Math.PI * 0.5, -Math.PI * 0.25, 7); // 90° -> -45°
+            const arcA = sampleArc(a.x, a.y, d, -Math.PI * 0.25, -Math.PI, 7);      // -45° -> -180°
+            return [
+              { id: 'sides', pts: [...segAB, ...segBC, ...segCA] },
+              { id: 'corners', pts: [...arcB, ...arcC, ...arcA] }
+            ];
+          },
+          drawGiven(ctx) {
+            const { a, b, c } = this.geom;
+            drawPolygonGiven(ctx, [
+              { x: a.x, y: a.y, label: 'A', ox: -12, oy: -14 },
+              { x: b.x, y: b.y, label: 'B', ox: -16, oy: 16 },
+              { x: c.x, y: c.y, label: 'C', ox: 16, oy: 14 }
+            ]);
+            // Right angle symbol at B
+            drawRightAngleMark(ctx, b.x, b.y, 14, 1, -1);
+          },
+          drawStandardLocus(ctx) {
+            const { a, b, c, d } = this.geom;
+            const s = d * Math.SQRT1_2;
+            ctx.beginPath();
+            ctx.moveTo(a.x - d, a.y);
+            ctx.lineTo(b.x - d, b.y);
+            ctx.arc(b.x, b.y, d, Math.PI, Math.PI * 0.5, true);
+            ctx.lineTo(c.x, c.y + d);
+            ctx.arc(c.x, c.y, d, Math.PI * 0.5, -Math.PI * 0.25, true);
+            ctx.lineTo(a.x + s, a.y - s);
+            ctx.arc(a.x, a.y, d, -Math.PI * 0.25, -Math.PI, true);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      ];
+
+      /* Build a fresh 6-stage escalating Survival challenge from the 10-question Advanced DSE pool */
+      function buildSurvivalDeck() {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const t1 = ADV_LEVELS.filter((l) => l.tier === 1);
+        const t2 = ADV_LEVELS.filter((l) => l.tier === 2);
+        const t3 = ADV_LEVELS.filter((l) => l.tier === 3);
+        const t4 = ADV_LEVELS.filter((l) => l.tier === 4);
+        const t5 = ADV_LEVELS.filter((l) => l.tier === 5);
+        const t6 = ADV_LEVELS.filter((l) => l.tier === 6);
+        return [pick(t1), pick(t2), pick(t3), pick(t4), pick(t5), pick(t6)];
+      }
+
+      /* ============================================================
+         PROCEDURAL WEB AUDIO ENGINE
+         ============================================================ */
+      const Sound = (() => {
+        let ctx = null;
+        let muted = false;
+        let lastScrapeAt = 0;
+
+        function ensure() {
+          if (muted) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function createNoiseBuffer(ac, dur) {
+          const len = Math.floor(ac.sampleRate * dur);
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          return buf;
+        }
+
+        return {
+          get muted() { return muted; },
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          },
+          click() {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(gain).connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          },
+          carve() {
+            const nowMs = performance.now();
+            if (nowMs - lastScrapeAt < 52) return;
+            lastScrapeAt = nowMs;
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const src = ac.createBufferSource();
+            src.buffer = createNoiseBuffer(ac, 0.042);
+            const filter = ac.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(2400 + Math.random() * 900, now);
+            filter.Q.setValueAtTime(3.2, now);
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            src.connect(filter).connect(gain).connect(ac.destination);
+            src.start(now);
+            src.stop(now + 0.045);
+          },
+          crack() {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            // Crisp brittle snap
+            const src = ac.createBufferSource();
+            src.buffer = createNoiseBuffer(ac, 0.14);
+            const hp = ac.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(950, now);
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(0.28, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            src.connect(hp).connect(ng).connect(ac.destination);
+            src.start(now);
+            src.stop(now + 0.14);
+
+            // Low brittle impulse
+            const osc = ac.createOscillator();
+            const og = ac.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(58, now + 0.11);
+            og.gain.setValueAtTime(0.18, now);
+            og.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(og).connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.125);
+          },
+          shatter() {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            [0, 0.05, 0.11, 0.19].forEach((offset, idx) => {
+              const src = ac.createBufferSource();
+              src.buffer = createNoiseBuffer(ac, 0.22);
+              const bp = ac.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(1400 - idx * 210, now + offset);
+              const g = ac.createGain();
+              g.gain.setValueAtTime(0.26 - idx * 0.04, now + offset);
+              g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+              src.connect(bp).connect(g).connect(ac.destination);
+              src.start(now + offset);
+              src.stop(now + offset + 0.22);
+            });
+            const bass = ac.createOscillator();
+            const bg = ac.createGain();
+            bass.type = 'sine';
+            bass.frequency.setValueAtTime(125, now);
+            bass.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+            bg.gain.setValueAtTime(0.28, now);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            bass.connect(bg).connect(ac.destination);
+            bass.start(now);
+            bass.stop(now + 0.5);
+          },
+          heartbeat() {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            [0, 0.18].forEach((offset, idx) => {
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(idx === 0 ? 74 : 58, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.12);
+              g.gain.setValueAtTime(idx === 0 ? 0.2 : 0.14, now + offset);
+              g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+              osc.connect(g).connect(ac.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.15);
+            });
+          },
+          success() {
+            const ac = ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+              const osc = ac.createOscillator();
+              const g = ac.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.085);
+              g.gain.setValueAtTime(0.001, now + i * 0.085);
+              g.gain.linearRampToValueAtTime(0.15, now + i * 0.085 + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.42);
+              osc.connect(g).connect(ac.destination);
+              osc.start(now + i * 0.085);
+              osc.stop(now + i * 0.085 + 0.45);
+            });
+          }
+        };
+      })();
+
+      /* ============================================================
+         APPLICATION STATE
+         ============================================================ */
+      const state = {
+        lang: 'zh',
+        screen: 'menu',        // 'menu' | 'play' | 'summary'
+        gameMode: 'practice',  // 'practice' | 'survival'
+        practiceTier: 'core',  // 'core' (6) | 'adv' (10)
+        activeDeck: CORE_LEVELS,
+        drawMode: 'freehand',  // 'freehand' | 'assist'
+        assistTool: 'line',    // 'line' | 'circle' | 'semi'
+        playerNumber: '456',
+
+        levelIdx: 0,
+        stageEnded: false,
+        stagePassed: false,
+        showAnswer: false,
+        hintVisible: false,
+
+        // Survival tracking
+        cracks: 0,
+        timeLeft: 30,
+        timerHandle: null,
+        survivalStartTime: 0,
+        survivalTotalSec: 0,
+        survivalResults: [],   // { levelKey, passed, accuracy }
+        practiceCleared: new Set(),
+
+        // Drawing data for active stage
+        branches: [],          // checkpoints for active level
+        strokes: [],           // array of { mode, pts: [{x,y,valid,dist}] }
+        crackLines: [],        // procedural fracture polylines
+        particles: [],         // golden sugar sparks
+        shatterAnim: 0,        // 0..1 when eliminated
+        glowAnim: 0,           // 0..1 when passed
+
+        // Active pointer state
+        isDrawing: false,
+        activePointerId: null,
+        currentStroke: null,
+        assistStart: null,
+        assistCurrent: null
+      };
+
+      function currentLevel() {
+        return state.activeDeck[state.levelIdx] || state.activeDeck[0];
+      }
+
+      function getLevelKey(lv) {
+        return lv.uid || `core-${lv.id}`;
+      }
+
+      /* ============================================================
+         DOM REFERENCES
+         ============================================================ */
+      const dom = {
+        screenMenu: document.getElementById('screen-menu'),
+        screenPlay: document.getElementById('screen-play'),
+        screenSummary: document.getElementById('screen-summary'),
+
+        btnToMenu: document.getElementById('btn-to-menu'),
+        btnLangToggle: document.getElementById('btn-lang-toggle'),
+        chipZh: document.getElementById('chip-zh'),
+        chipEn: document.getElementById('chip-en'),
+        btnMuteToggle: document.getElementById('btn-mute-toggle'),
+
+        menuTitle: document.getElementById('menu-title'),
+        menuPlayerNum: document.getElementById('menu-player-num'),
+        btnPlayerReroll: document.getElementById('btn-player-reroll'),
+        btnStartSurvival: document.getElementById('btn-start-survival'),
+        btnStartPractice: document.getElementById('btn-start-practice'),
+        menuDrawFreehand: document.getElementById('menu-draw-freehand'),
+        menuDrawAssist: document.getElementById('menu-draw-assist'),
+
+        hudStageBadge: document.getElementById('hud-stage-badge'),
+        hudPlayerBadge: document.getElementById('hud-player-badge'),
+        hudSurvivalStats: document.getElementById('hud-survival-stats'),
+        hudTimer: document.getElementById('hud-timer'),
+        hudLives: document.getElementById('hud-lives'),
+        hudPracticeWrap: document.getElementById('hud-practice-wrap'),
+        btnTierCore: document.getElementById('btn-tier-core'),
+        btnTierAdv: document.getElementById('btn-tier-adv'),
+        hudPracticeTabs: document.getElementById('hud-practice-tabs'),
+        hudPromptKicker: document.getElementById('hud-prompt-kicker'),
+        hudPromptText: document.getElementById('hud-prompt-text'),
+
+        canvasStage: document.getElementById('canvas-stage'),
+        canvas: document.getElementById('dalgona-canvas'),
+        stageToast: document.getElementById('stage-toast'),
+        stampBadge: document.getElementById('stamp-badge'),
+        stampMain: document.getElementById('stamp-main'),
+        stampSub: document.getElementById('stamp-sub'),
+
+        btnModeFreehand: document.getElementById('btn-mode-freehand'),
+        btnModeAssist: document.getElementById('btn-mode-assist'),
+        assistSubtools: document.getElementById('assist-subtools'),
+        btnToolLine: document.getElementById('btn-tool-line'),
+        btnToolCircle: document.getElementById('btn-tool-circle'),
+        btnToolSemi: document.getElementById('btn-tool-semi'),
+        toolHintBox: document.getElementById('tool-hint-box'),
+        btnSubmit: document.getElementById('btn-submit'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnClear: document.getElementById('btn-clear'),
+        btnHint: document.getElementById('btn-hint'),
+        stageHintBox: document.getElementById('stage-hint-box'),
+        btnShowAnswer: document.getElementById('btn-show-answer'),
+
+        stageResultBar: document.getElementById('stage-result-bar'),
+        resultBarHeading: document.getElementById('result-bar-heading'),
+        resultAccChip: document.getElementById('result-acc-chip'),
+        resultDseDesc: document.getElementById('result-dse-desc'),
+        resultBarActions: document.getElementById('result-bar-actions'),
+
+        summaryStamp: document.getElementById('summary-stamp'),
+        summaryPlayerNum: document.getElementById('summary-player-num'),
+        summaryLead: document.getElementById('summary-lead'),
+        statCleared: document.getElementById('stat-cleared'),
+        statAccuracy: document.getElementById('stat-accuracy'),
+        statTime: document.getElementById('stat-time'),
+        summaryBreakdown: document.getElementById('summary-breakdown'),
+        btnReplaySurvival: document.getElementById('btn-replay-survival'),
+        btnGoPractice: document.getElementById('btn-go-practice')
+      };
+
+      const ctx = dom.canvas.getContext('2d');
+      let toastTimeout = null;
+      let animFrameId = null;
+
+      /* ============================================================
+         PRE-RENDERED DALGONA COOKIE TEXTURE (OFFSCREEN)
+         ============================================================ */
+      const cookieBaseCanvas = document.createElement('canvas');
+      cookieBaseCanvas.width = CW;
+      cookieBaseCanvas.height = CH;
+
+      function buildCookieBaseTexture() {
+        const bctx = cookieBaseCanvas.getContext('2d');
+        bctx.clearRect(0, 0, CW, CH);
+
+        // 1. Metallic Tin Outer Rim
+        bctx.save();
+        bctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+        bctx.shadowBlur = 24;
+        bctx.shadowOffsetY = 8;
+        const tinGrad = bctx.createRadialGradient(CX - 70, CY - 80, 30, CX, CY, R_TIN);
+        tinGrad.addColorStop(0, '#DCE4E3');
+        tinGrad.addColorStop(0.55, '#9AA7A6');
+        tinGrad.addColorStop(0.84, '#6E7C7B');
+        tinGrad.addColorStop(0.95, '#C5D0CE');
+        tinGrad.addColorStop(1, '#4C5858');
+        bctx.fillStyle = tinGrad;
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_TIN, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.restore();
+
+        // Inner recessed dark tin well
+        const wellGrad = bctx.createRadialGradient(CX, CY, R_COOKIE - 10, CX, CY, R_TIN - 12);
+        wellGrad.addColorStop(0, '#1D1813');
+        wellGrad.addColorStop(0.75, '#332C24');
+        wellGrad.addColorStop(1, '#586261');
+        bctx.fillStyle = wellGrad;
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_TIN - 12, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Subtle metallic specular ring
+        bctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_TIN - 3, -Math.PI * 0.85, -Math.PI * 0.15);
+        bctx.stroke();
+
+        // 2. Caramel Dalgona Cookie Disc
+        bctx.save();
+        bctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+        bctx.shadowBlur = 14;
+        bctx.shadowOffsetY = 5;
+        const cookieGrad = bctx.createRadialGradient(CX - 48, CY - 56, 22, CX, CY, R_COOKIE);
+        cookieGrad.addColorStop(0, '#F5C976');
+        cookieGrad.addColorStop(0.52, '#E5A94C');
+        cookieGrad.addColorStop(0.86, '#C9852C');
+        cookieGrad.addColorStop(1, '#9E6118');
+        bctx.fillStyle = cookieGrad;
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_COOKIE, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.restore();
+
+        // Clip inside cookie for procedural honeycomb pores & debossed dot-grid
+        bctx.save();
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_COOKIE - 1, 0, Math.PI * 2);
+        bctx.clip();
+
+        // Deterministic PRNG for realistic baking-soda pores
+        let seed = 1337456;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+
+        for (let i = 0; i < 420; i++) {
+          const ang = rand() * Math.PI * 2;
+          const rad = Math.sqrt(rand()) * (R_COOKIE - 6);
+          const px = CX + Math.cos(ang) * rad;
+          const py = CY + Math.sin(ang) * rad;
+          const r = 0.7 + rand() * 2.1;
+          bctx.fillStyle = rand() > 0.35
+            ? `rgba(128, 72, 16, ${0.06 + rand() * 0.11})`
+            : `rgba(255, 240, 200, ${0.08 + rand() * 0.1})`;
+          bctx.beginPath();
+          bctx.arc(px, py, r, 0, Math.PI * 2);
+          bctx.fill();
+        }
+
+        // Subtle toasted outer ring bevel
+        bctx.strokeStyle = 'rgba(116, 62, 12, 0.38)';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.arc(CX, CY, R_COOKIE - 3, 0, Math.PI * 2);
+        bctx.stroke();
+
+        // Subtle debossed dot-grid (spacing = GRID_STEP = 36px, centered on CX, CY)
+        for (let gx = CX - 6 * GRID_STEP; gx <= CX + 6 * GRID_STEP; gx += GRID_STEP) {
+          for (let gy = CY - 6 * GRID_STEP; gy <= CY + 6 * GRID_STEP; gy += GRID_STEP) {
+            if (hypot(gx - CX, gy - CY) > R_COOKIE - 14) continue;
+            bctx.fillStyle = 'rgba(92, 49, 10, 0.22)';
+            bctx.beginPath();
+            bctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+            bctx.fill();
+            bctx.fillStyle = 'rgba(255, 241, 206, 0.26)';
+            bctx.beginPath();
+            bctx.arc(gx + 0.8, gy + 0.8, 1.1, 0, Math.PI * 2);
+            bctx.fill();
+          }
+        }
+        bctx.restore();
+      }
+
+      /* ============================================================
+         CANVAS DRAWING HELPERS FOR GIVEN GEOMETRY & SCALE BAR
+         ============================================================ */
+      function drawPointMarker(c, x, y, label, ox = 14, oy = -12) {
+        c.save();
+        // Crisp dark caramel cross + solid dot
+        c.strokeStyle = 'rgba(255, 244, 214, 0.72)';
+        c.lineWidth = 4.5;
+        c.beginPath();
+        c.arc(x, y, 5.5, 0, Math.PI * 2);
+        c.stroke();
+
+        c.fillStyle = '#3B1C06';
+        c.beginPath();
+        c.arc(x, y, 5.5, 0, Math.PI * 2);
+        c.fill();
+
+        // Label with bright caramel halo for high legibility
+        c.font = '900 18px "PingFang TC", "Noto Sans TC", -apple-system, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 4;
+        c.strokeStyle = 'rgba(248, 212, 138, 0.92)';
+        c.strokeText(label, x + ox, y + oy);
+        c.fillStyle = '#2B1304';
+        c.fillText(label, x + ox, y + oy);
+        c.restore();
+      }
+
+      function drawGivenLine(c, x0, y0, ux, uy, label, labelT = 0.75, perpOffset = -15) {
+        const seg = clipLineToCircle(x0, y0, ux, uy, R_COOKIE - 6);
+        if (!seg) return;
+        c.save();
+        // Soft light bevel underneath so line looks stamped into cookie
+        c.strokeStyle = 'rgba(255, 240, 198, 0.55)';
+        c.lineWidth = 5.5;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(seg[0].x, seg[0].y + 1);
+        c.lineTo(seg[1].x, seg[1].y + 1);
+        c.stroke();
+
+        c.strokeStyle = '#3E1E06';
+        c.lineWidth = 3.2;
+        c.beginPath();
+        c.moveTo(seg[0].x, seg[0].y);
+        c.lineTo(seg[1].x, seg[1].y);
+        c.stroke();
+
+        // Small arrowheads at both ends indicating straight line extends infinitely
+        drawLineArrow(c, seg[0].x, seg[0].y, -ux, -uy);
+        drawLineArrow(c, seg[1].x, seg[1].y, ux, uy);
+
+        // Label
+        const lx = seg[0].x + (seg[1].x - seg[0].x) * labelT - uy * perpOffset;
+        const ly = seg[0].y + (seg[1].y - seg[0].y) * labelT + ux * perpOffset;
+        c.font = 'italic 900 18px Georgia, "Times New Roman", serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 4;
+        c.strokeStyle = 'rgba(248, 212, 138, 0.92)';
+        c.strokeText(label, lx, ly);
+        c.fillStyle = '#2B1304';
+        c.fillText(label, lx, ly);
+        c.restore();
+      }
+
+      function drawLineArrow(c, tipX, tipY, dx, dy) {
+        const size = 8;
+        const px = -dy, py = dx;
+        c.beginPath();
+        c.moveTo(tipX - dx * size + px * 4.5, tipY - dy * size + py * 4.5);
+        c.lineTo(tipX, tipY);
+        c.lineTo(tipX - dx * size - px * 4.5, tipY - dy * size - py * 4.5);
+        c.stroke();
+      }
+
+      function drawPolygonGiven(c, verts) {
+        if (!verts || verts.length < 3) return;
+        c.save();
+        // Subtle caramel fill tint inside polygon so interior is visually clear
+        c.fillStyle = 'rgba(72, 34, 6, 0.11)';
+        c.beginPath();
+        c.moveTo(verts[0].x, verts[0].y);
+        for (let i = 1; i < verts.length; i++) c.lineTo(verts[i].x, verts[i].y);
+        c.closePath();
+        c.fill();
+
+        // Crisp embossed outline
+        c.strokeStyle = 'rgba(255, 240, 198, 0.5)';
+        c.lineWidth = 5;
+        c.lineJoin = 'round';
+        c.stroke();
+
+        c.strokeStyle = '#3E1E06';
+        c.lineWidth = 3;
+        c.stroke();
+        c.restore();
+
+        for (const v of verts) {
+          drawPointMarker(c, v.x, v.y, v.label, v.ox, v.oy);
+        }
+      }
+
+      function drawCircleGiven(c, cx, cy, r, dashed = false) {
+        c.save();
+        c.fillStyle = 'rgba(72, 34, 6, 0.08)';
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.fill();
+
+        if (dashed) c.setLineDash([6, 5]);
+        c.strokeStyle = 'rgba(255, 240, 198, 0.45)';
+        c.lineWidth = 5;
+        c.stroke();
+
+        c.strokeStyle = '#3E1E06';
+        c.lineWidth = 2.8;
+        c.stroke();
+        c.restore();
+      }
+
+      function drawEdgeLabel(c, x, y, text) {
+        c.save();
+        c.font = '900 15px "PingFang TC", "Noto Sans TC", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 4;
+        c.strokeStyle = 'rgba(248, 212, 138, 0.94)';
+        c.strokeText(text, x, y);
+        c.fillStyle = '#2B1304';
+        c.fillText(text, x, y);
+        c.restore();
+      }
+
+      function drawRightAngleMark(c, vx, vy, size, dirX, dirY) {
+        c.save();
+        c.strokeStyle = '#3E1E06';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(vx + dirX * size, vy);
+        c.lineTo(vx + dirX * size, vy + dirY * size);
+        c.lineTo(vx, vy + dirY * size);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawReferenceScaleBar(c, level) {
+        const barY = 568;
+        const t = I18N[state.lang];
+
+        // Dark sleek ruler plaque below the tin (1:1 identical canvas pixel scale!)
+        c.save();
+        c.fillStyle = 'rgba(13, 24, 23, 0.92)';
+        c.strokeStyle = level.refScale ? 'rgba(229, 169, 76, 0.55)' : 'rgba(255, 255, 255, 0.14)';
+        c.lineWidth = 1.5;
+        roundRect(c, 28, 538, CW - 56, 56, 13);
+        c.fill();
+        c.stroke();
+
+        if (!level.refScale) {
+          c.fillStyle = '#A9BDB8';
+          c.font = '700 13.5px "PingFang TC", "Noto Sans TC", sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(t.scaleNone, CW / 2, 566);
+          c.restore();
+          return;
+        }
+
+        const { symbol, px, units, isUnit } = level.refScale;
+        const label = isUnit ? t.scaleUnit : t.scaleRef(symbol, units);
+
+        c.fillStyle = '#FFD98A';
+        c.font = '800 13px "PingFang TC", "Noto Sans TC", sans-serif';
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        c.fillText(label, 48, 566);
+
+        // Exact 1:1 measurement bar on right half
+        const endX = CW - 50;
+        const startX = endX - px;
+
+        // Glow bar
+        c.strokeStyle = '#FFD98A';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(startX, barY);
+        c.lineTo(endX, barY);
+        c.stroke();
+
+        // End caps + unit ticks matching exact GRID_STEP!
+        for (let u = 0; u <= units; u++) {
+          const tx = startX + u * GRID_STEP;
+          const isEnd = u === 0 || u === units;
+          c.lineWidth = isEnd ? 2.8 : 1.6;
+          c.strokeStyle = isEnd ? '#FFD98A' : 'rgba(255, 217, 138, 0.55)';
+          c.beginPath();
+          c.moveTo(tx, barY - (isEnd ? 9 : 5));
+          c.lineTo(tx, barY + (isEnd ? 9 : 5));
+          c.stroke();
+        }
+
+        // Symbol badge above center of bar
+        c.fillStyle = '#FFF7DE';
+        c.font = 'italic 900 14px Georgia, serif';
+        c.textAlign = 'center';
+        c.fillText(symbol, (startX + endX) / 2, barY - 14);
+        c.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      /* ============================================================
+         PROCEDURAL CRACK GENERATOR
+         ============================================================ */
+      function spawnCrack(originX, originY) {
+        const lines = [];
+        // Main jagged fracture radiating outward toward cookie rim
+        let ang = Math.atan2(originY - CY, originX - CX);
+        if (hypot(originX - CX, originY - CY) < 25) {
+          ang = Math.random() * Math.PI * 2;
+        }
+
+        const buildBranch = (sx, sy, baseAng, steps, stepLen) => {
+          const pts = [{ x: sx, y: sy }];
+          let cx = sx, cy = sy, a = baseAng;
+          for (let i = 0; i < steps; i++) {
+            a += (Math.random() - 0.5) * 0.7;
+            cx += Math.cos(a) * stepLen;
+            cy += Math.sin(a) * stepLen;
+            if (hypot(cx - CX, cy - CY) >= R_COOKIE - 2) {
+              const clampAng = Math.atan2(cy - CY, cx - CX);
+              pts.push({
+                x: CX + Math.cos(clampAng) * (R_COOKIE - 1),
+                y: CY + Math.sin(clampAng) * (R_COOKIE - 1)
+              });
+              break;
+            }
+            pts.push({ x: cx, y: cy });
+          }
+          return pts;
+        };
+
+        const main = buildBranch(originX, originY, ang, 10, 22);
+        lines.push({ pts: main, width: 2.6 });
+
+        // Secondary opposite small fracture
+        const opp = buildBranch(originX, originY, ang + Math.PI + (Math.random() - 0.5) * 0.6, 4, 15);
+        lines.push({ pts: opp, width: 1.8 });
+
+        // Forking side splinter
+        if (main.length > 2) {
+          const mid = main[Math.floor(main.length / 2)];
+          const fork = buildBranch(mid.x, mid.y, ang + (Math.random() > 0.5 ? 0.75 : -0.75), 5, 16);
+          lines.push({ pts: fork, width: 1.5 });
+        }
+
+        state.crackLines.push(...lines);
+      }
+
+      function spawnSparks(x, y, count = 3, color = '#FFF0B8') {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 0.8 + Math.random() * 2.4;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.5,
+            r: 1.3 + Math.random() * 1.8,
+            life: 1,
+            color
+          });
+        }
+      }
+
+      /* ============================================================
+         MAIN RENDER LOOP
+         ============================================================ */
+      function renderCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = CW * dpr;
+        const targetH = CH * dpr;
+        if (dom.canvas.width !== targetW || dom.canvas.height !== targetH) {
+          dom.canvas.width = targetW;
+          dom.canvas.height = targetH;
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, CW, CH);
+
+        const level = currentLevel();
+
+        // 1. Base Tin & Cookie Texture
+        ctx.drawImage(cookieBaseCanvas, 0, 0);
+
+        // Clip inside cookie for all cookie markings
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(CX, CY, R_COOKIE - 1, 0, Math.PI * 2);
+        ctx.clip();
+
+        // 2. Standard Mathematical Locus Overlay (Practice "Show Answer" OR Stage End)
+        if ((state.gameMode === 'practice' && state.showAnswer) || state.stageEnded) {
+          ctx.save();
+          const pulse = 0.8 + 0.2 * Math.sin(performance.now() / 220);
+          ctx.strokeStyle = state.stagePassed
+            ? `rgba(34, 211, 168, ${0.42 + 0.35 * state.glowAnim})`
+            : 'rgba(18, 184, 177, 0.55)';
+          ctx.lineWidth = state.stagePassed ? 11 : 9;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          level.drawStandardLocus(ctx);
+
+          ctx.strokeStyle = state.stagePassed ? '#B8FFEB' : '#6FF5EE';
+          ctx.lineWidth = 3;
+          ctx.setLineDash(state.stageEnded ? [] : [9, 7]);
+          ctx.globalAlpha = state.stageEnded ? 0.96 : 0.9 * pulse;
+          level.drawStandardLocus(ctx);
+          ctx.restore();
+        }
+
+        // 3. Given Geometric Elements (Points A, B, Lines L / L1 / L2, Segment AB)
+        level.drawGiven(ctx);
+
+        // 4. Committed Player Strokes (Glowing Golden Etching vs Off-Track Scars)
+        const allStrokes = state.currentStroke
+          ? [...state.strokes, state.currentStroke]
+          : state.strokes;
+
+        for (const stroke of allStrokes) {
+          drawCarvedStroke(ctx, stroke);
+        }
+
+        // 5. Live Geometry Assist Preview (While Dragging Line / Compass / Semicircle)
+        if (state.isDrawing && state.drawMode === 'assist' && state.assistStart && state.assistCurrent) {
+          drawAssistPreview(ctx, state.assistTool, state.assistStart, state.assistCurrent);
+        }
+
+        // 6. Cookie Cracks
+        if (state.crackLines.length > 0) {
+          for (const cr of state.crackLines) {
+            drawCrackLine(ctx, cr.pts, cr.width);
+          }
+        }
+
+        // 7. Shatter Fracture Effect (Eliminated in Survival)
+        if (state.shatterAnim > 0) {
+          drawShatterOverlay(ctx, state.shatterAnim);
+        }
+
+        // 8. Sugar Crumb Spark Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.04;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore(); // end cookie clip
+
+        // 9. Reference 1:1 Scale Bar (Below Tin)
+        drawReferenceScaleBar(ctx, level);
+
+        ctx.restore();
+
+        // Advance animations smoothly
+        let needsNext = state.particles.length > 0 || state.isDrawing || state.showAnswer;
+        if (state.stagePassed && state.glowAnim < 1) {
+          state.glowAnim = Math.min(1, state.glowAnim + 0.06);
+          needsNext = true;
+        }
+        if (state.stageEnded && !state.stagePassed && state.shatterAnim < 1) {
+          state.shatterAnim = Math.min(1, state.shatterAnim + 0.08);
+          needsNext = true;
+        }
+        if (needsNext && state.screen === 'play') {
+          animFrameId = requestAnimationFrame(renderCanvas);
+        } else {
+          animFrameId = null;
+        }
+      }
+
+      function requestRender() {
+        if (!animFrameId && state.screen === 'play') {
+          animFrameId = requestAnimationFrame(renderCanvas);
+        }
+      }
+
+      function drawCarvedStroke(c, stroke) {
+        const pts = stroke.pts;
+        if (!pts || pts.length < 2) return;
+
+        c.save();
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) {
+          c.lineTo(pts[k].x, pts[k].y);
+        }
+
+        // Uniform luminous golden caramel etching (no live solid/dashed spoiler)
+        c.strokeStyle = 'rgba(110, 56, 8, 0.65)';
+        c.lineWidth = 8.5;
+        c.stroke();
+
+        c.strokeStyle = 'rgba(255, 224, 118, 0.9)';
+        c.lineWidth = 5;
+        c.stroke();
+
+        c.strokeStyle = '#FFF9DF';
+        c.lineWidth = 2.2;
+        c.stroke();
+        c.restore();
+      }
+
+      function drawAssistPreview(c, tool, p0, p1) {
+        c.save();
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        if (tool === 'line') {
+          c.strokeStyle = 'rgba(18, 184, 177, 0.45)';
+          c.lineWidth = 8;
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+
+          c.strokeStyle = '#FFF6D1';
+          c.lineWidth = 2.6;
+          c.setLineDash([8, 6]);
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+
+          drawAssistHandle(c, p0.x, p0.y);
+          drawAssistHandle(c, p1.x, p1.y);
+        } else if (tool === 'circle' || tool === 'semi') {
+          const r = hypot(p1.x - p0.x, p1.y - p0.y);
+          const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+
+          // Radius arm
+          c.strokeStyle = 'rgba(255, 245, 210, 0.75)';
+          c.lineWidth = 1.8;
+          c.setLineDash([4, 4]);
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+
+          if (r > 6) {
+            c.setLineDash([]);
+            c.strokeStyle = 'rgba(18, 184, 177, 0.42)';
+            c.lineWidth = 8;
+            c.beginPath();
+            if (tool === 'circle') {
+              c.arc(p0.x, p0.y, r, 0, Math.PI * 2);
+            } else {
+              c.arc(p0.x, p0.y, r, ang - Math.PI / 2, ang + Math.PI / 2);
+            }
+            c.stroke();
+
+            c.strokeStyle = '#FFF6D1';
+            c.lineWidth = 2.6;
+            c.setLineDash([8, 5]);
+            c.beginPath();
+            if (tool === 'circle') {
+              c.arc(p0.x, p0.y, r, 0, Math.PI * 2);
+            } else {
+              c.arc(p0.x, p0.y, r, ang - Math.PI / 2, ang + Math.PI / 2);
+            }
+            c.stroke();
+          }
+
+          drawAssistHandle(c, p0.x, p0.y, '#ED1B76');
+          drawAssistHandle(c, p1.x, p1.y, '#12B8B1');
+        }
+        c.restore();
+      }
+
+      function drawAssistHandle(c, x, y, fill = '#12B8B1') {
+        c.save();
+        c.fillStyle = fill;
+        c.strokeStyle = '#FFFDF5';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(x, y, 5.5, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+
+      function drawCrackLine(c, pts, width) {
+        if (pts.length < 2) return;
+        c.save();
+        c.lineJoin = 'miter';
+        c.lineCap = 'round';
+        // Bright highlight edge beside fracture
+        c.strokeStyle = 'rgba(255, 232, 184, 0.45)';
+        c.lineWidth = width + 1.4;
+        c.beginPath();
+        c.moveTo(pts[0].x + 1, pts[0].y + 1);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x + 1, pts[i].y + 1);
+        c.stroke();
+
+        // Deep dark crack fissure
+        c.strokeStyle = '#2B1106';
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawShatterOverlay(c, progress) {
+        c.save();
+        // Dark spiderweb fracture rays radiating from center
+        const rays = [0.2, 1.15, 2.05, 3.3, 4.4, 5.35];
+        c.strokeStyle = `rgba(32, 11, 5, ${0.88 * progress})`;
+        c.lineWidth = 3.2;
+        for (const a of rays) {
+          c.beginPath();
+          c.moveTo(CX, CY);
+          const midR = R_COOKIE * 0.48 * progress;
+          const endR = R_COOKIE * progress;
+          c.lineTo(CX + Math.cos(a + 0.1) * midR, CY + Math.sin(a + 0.1) * midR);
+          c.lineTo(CX + Math.cos(a - 0.06) * endR, CY + Math.sin(a - 0.06) * endR);
+          c.stroke();
+        }
+        // Subtle dim tint
+        c.fillStyle = `rgba(26, 8, 16, ${0.28 * progress})`;
+        c.fillRect(0, 0, CW, CH);
+        c.restore();
+      }
+
+      /* ============================================================
+         GRADING ENGINE (EXPLICIT SUBMIT — FORGIVING & CHEAT-PROOF)
+         ============================================================ */
+      function maxContiguousGap(pts, isClosed) {
+        const n = pts.length;
+        if (n === 0) return 0;
+        let maxGap = 0;
+        let cur = 0;
+        const limit = isClosed ? n * 2 : n;
+        for (let i = 0; i < limit; i++) {
+          if (!pts[i % n].hit) {
+            cur++;
+            if (cur > maxGap) maxGap = cur;
+          } else {
+            cur = 0;
+          }
+        }
+        return Math.min(maxGap, n);
+      }
+
+      function branchEndpointsCovered(pts, edgeWindow = 6) {
+        if (pts.length < edgeWindow * 2) return true;
+        let startHit = false;
+        let endHit = false;
+        for (let i = 0; i < edgeWindow; i++) {
+          if (pts[i].hit) startHit = true;
+          if (pts[pts.length - 1 - i].hit) endHit = true;
+        }
+        return startHit && endHit;
+      }
+
+      function computeStrokeInkStats(allStrokes) {
+        let validLen = 0;
+        let invalidLen = 0;
+        let worstPt = null;
+        let worstDist = -1;
+
+        for (const stroke of allStrokes) {
+          const pts = stroke.pts;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (!p.valid && p.dist > worstDist) {
+              worstDist = p.dist;
+              worstPt = p;
+            }
+            if (i > 0) {
+              const p0 = pts[i - 1];
+              const seg = hypot(p.x - p0.x, p.y - p0.y);
+              if (p0.valid && p.valid) {
+                validLen += seg;
+              } else {
+                invalidLen += seg;
+              }
+            }
+          }
+        }
+        const totalLen = validLen + invalidLen;
+        const purity = totalLen > 0 ? validLen / totalLen : 1;
+        return { validLen, invalidLen, totalLen, purity, worstPt };
+      }
+
+      function evaluateBranchesForSubmit() {
+        const level = currentLevel();
+        for (const br of state.branches) {
+          for (const pt of br.pts) pt.hit = false;
+        }
+
+        for (const stroke of state.strokes) {
+          const hitRadius = stroke.mode === 'assist' ? TOL_ASSIST + 2 : TOL_FREEHAND;
+          const pts = stroke.pts;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (!p.valid) continue;
+            markNearCheckpoints(p.x, p.y, hitRadius);
+            if (i > 0 && pts[i - 1].valid) {
+              const prev = pts[i - 1];
+              const segLen = hypot(p.x - prev.x, p.y - prev.y);
+              if (segLen > 5) {
+                const steps = Math.ceil(segLen / 4);
+                for (let s = 1; s < steps; s++) {
+                  const t = s / steps;
+                  markNearCheckpoints(
+                    prev.x + (p.x - prev.x) * t,
+                    prev.y + (p.y - prev.y) * t,
+                    hitRadius
+                  );
+                }
+              }
+            }
+          }
+        }
+
+        const isClosedSingle = level.type === 'circle';
+        const branchStats = state.branches.map((br) => {
+          const hitCount = br.pts.reduce((acc, p) => acc + (p.hit ? 1 : 0), 0);
+          return {
+            id: br.id,
+            ratio: br.pts.length ? hitCount / br.pts.length : 0,
+            maxGap: maxContiguousGap(br.pts, isClosedSingle),
+            endsOk: isClosedSingle ? true : branchEndpointsCovered(br.pts, 5)
+          };
+        });
+
+        const ink = computeStrokeInkStats(state.strokes);
+        return { branchStats, ink };
+      }
+
+      function markNearCheckpoints(x, y, radius) {
+        const r2 = radius * radius;
+        for (const br of state.branches) {
+          for (const pt of br.pts) {
+            if (pt.hit) continue;
+            const dx = pt.x - x, dy = pt.y - y;
+            if (dx * dx + dy * dy <= r2) {
+              pt.hit = true;
+            }
+          }
+        }
+      }
+
+      function submitAnswer() {
+        if (state.stageEnded || state.screen !== 'play') return;
+        const t = I18N[state.lang];
+
+        if (state.strokes.length === 0) {
+          Sound.click();
+          showToast(t.emptySubmitToast, 'warn-amber', 2200);
+          return;
+        }
+
+        const level = currentLevel();
+        const { branchStats: stats, ink } = evaluateBranchesForSubmit();
+        const maxInvalidAllowed = level.type === 'segment' ? 95 : MAX_INVALID_LEN;
+        const isClean = ink.purity >= MIN_PURITY && ink.invalidLen <= maxInvalidAllowed;
+
+        let geometryComplete = false;
+        let failReason = t.failOffTrack;
+
+        if (level.type === 'pair-parallel' || level.type === 'pair-angle-bisectors') {
+          const b0 = stats[0], b1 = stats[1];
+          const b0Ok = b0.ratio >= 0.80 && b0.endsOk && b0.maxGap <= 8;
+          const b1Ok = b1.ratio >= 0.80 && b1.endsOk && b1.maxGap <= 8;
+          geometryComplete = b0Ok && b1Ok;
+
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if ((b0.ratio >= 0.65 && b1.ratio < 0.4) || (b1.ratio >= 0.65 && b0.ratio < 0.4)) {
+              failReason = level.type === 'pair-parallel' ? t.failMissingParallel : t.failMissingBisector;
+            } else if (b0.ratio >= 0.5 && b1.ratio >= 0.5) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        } else if (level.type === 'stadium') {
+          const [top, bottom, leftArc, rightArc] = stats;
+          const totalPts = state.branches.reduce((a, b) => a + b.pts.length, 0);
+          const hitPts = state.branches.reduce((a, b) => a + b.pts.filter((p) => p.hit).length, 0);
+          const overall = totalPts ? hitPts / totalPts : 0;
+
+          geometryComplete =
+            overall >= 0.82 &&
+            top.ratio >= 0.72 && top.maxGap <= 7 &&
+            bottom.ratio >= 0.72 && bottom.maxGap <= 7 &&
+            leftArc.ratio >= 0.72 && leftArc.maxGap <= 8 &&
+            rightArc.ratio >= 0.72 && rightArc.maxGap <= 8;
+
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if (top.ratio >= 0.60 && bottom.ratio >= 0.60 && (leftArc.ratio < 0.45 || rightArc.ratio < 0.45)) {
+              failReason = t.failMissingSemicircles;
+            } else if (leftArc.ratio >= 0.60 && rightArc.ratio >= 0.60 && (top.ratio < 0.45 || bottom.ratio < 0.45)) {
+              failReason = t.failMissingTopBottom;
+            } else if (overall >= 0.55) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        } else if (level.type === 'rounded-triangle') {
+          const [sides, corners] = stats;
+          const totalPts = state.branches.reduce((a, b) => a + b.pts.length, 0);
+          const hitPts = state.branches.reduce((a, b) => a + b.pts.filter((p) => p.hit).length, 0);
+          const overall = totalPts ? hitPts / totalPts : 0;
+
+          geometryComplete = overall >= 0.80 && sides.ratio >= 0.75 && corners.ratio >= 0.70;
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if (sides.ratio >= 0.65 && corners.ratio < 0.50) {
+              failReason = t.failMissingCorners;
+            } else if (overall >= 0.55) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        } else if (level.type === 'circle') {
+          const b0 = stats[0];
+          geometryComplete = b0.ratio >= 0.84 && b0.maxGap <= 11;
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if (b0.ratio >= 0.45) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        } else if (level.type === 'segment' || level.type === 'parabola') {
+          const b0 = stats[0];
+          geometryComplete = b0.ratio >= 0.80 && b0.endsOk && b0.maxGap <= 8;
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if (b0.ratio >= 0.45) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        } else {
+          // Single straight line across cookie (Core Levels 2 & 3)
+          const b0 = stats[0];
+          geometryComplete = b0.ratio >= 0.80 && b0.endsOk && b0.maxGap <= 8;
+          if (!geometryComplete) {
+            if (!isClean && ink.invalidLen > maxInvalidAllowed) {
+              failReason = t.failMessy;
+            } else if (b0.ratio >= 0.45) {
+              failReason = t.failIncomplete;
+            } else {
+              failReason = t.failOffTrack;
+            }
+          }
+        }
+
+        if (geometryComplete && isClean) {
+          completeStage(true);
+          return;
+        }
+
+        if (geometryComplete && !isClean) {
+          failReason = t.failMessy;
+        }
+
+        // Handle failed submission
+        if (state.gameMode === 'practice') {
+          Sound.click();
+          showToast(t.submitFailPractice(failReason), 'warn-amber', 3200);
+          return;
+        }
+
+        // Survival mode: deduct 1 crack life on wrong submission
+        const crackOrigin = ink.worstPt || { x: CX + (Math.random() - 0.5) * 90, y: CY + (Math.random() - 0.5) * 90 };
+        state.cracks++;
+        spawnCrack(crackOrigin.x, crackOrigin.y);
+        Sound.crack();
+        renderLivesHud();
+
+        dom.canvasStage.classList.remove('shake');
+        void dom.canvasStage.offsetWidth;
+        dom.canvasStage.classList.add('shake');
+
+        showToast(t.submitFailSurvival(failReason, state.cracks), 'pink', 3200);
+        requestRender();
+
+        if (state.cracks >= MAX_CRACKS) {
+          completeStage(false, 'shatter');
+        }
+      }
+
+      function computeStageAccuracy() {
+        let sum = 0;
+        let count = 0;
+        for (const stroke of state.strokes) {
+          const tol = stroke.mode === 'assist' ? TOL_ASSIST : TOL_FREEHAND;
+          for (const p of stroke.pts) {
+            if (p.valid) {
+              sum += Math.max(0, 100 * (1 - p.dist / (tol * 1.45)));
+              count++;
+            }
+          }
+        }
+        if (count === 0) return 0;
+        const ink = computeStrokeInkStats(state.strokes);
+        const raw = (sum / count) * (0.45 + 0.55 * ink.purity);
+        const crackPenalty = state.gameMode === 'survival' ? state.cracks * 6 : 0;
+        return Math.round(clamp(raw - crackPenalty, 45, 100));
+      }
+
+      /* ============================================================
+         STAGE COMPLETION HANDLERS
+         ============================================================ */
+      function completeStage(passed, failReason = '') {
+        if (state.stageEnded) return;
+        state.stageEnded = true;
+        state.stagePassed = passed;
+        state.isDrawing = false;
+        state.currentStroke = null;
+        state.assistStart = null;
+        state.assistCurrent = null;
+        stopTimer();
+        hideToast();
+        dom.btnSubmit.disabled = true;
+
+        const level = currentLevel();
+        const t = I18N[state.lang];
+        const acc = passed ? computeStageAccuracy() : 0;
+
+        if (passed) {
+          Sound.success();
+          spawnSparks(CX, CY, 26, '#7CF5D5');
+          spawnSparks(CX, CY, 22, '#FFE08A');
+          if (state.gameMode === 'practice') {
+            state.practiceCleared.add(getLevelKey(level));
+            renderPracticeTabs();
+          } else {
+            state.survivalResults[state.levelIdx] = { levelKey: getLevelKey(level), passed: true, accuracy: acc };
+          }
+        } else {
+          Sound.shatter();
+          if (state.gameMode === 'survival') {
+            state.survivalResults[state.levelIdx] = { levelKey: getLevelKey(level), passed: false, accuracy: 0 };
+            state.survivalTotalSec = Math.max(1, Math.round((performance.now() - state.survivalStartTime) / 1000));
+          }
+        }
+
+        // Slam rubber stamp onto cookie
+        dom.stampBadge.className = `stamp-badge ${passed ? 'survived' : 'eliminated'} slam`;
+        dom.stampMain.textContent = passed ? t.survivedStampMain : t.eliminatedStampMain;
+        dom.stampSub.textContent = passed ? t.survivedStampSub : t.eliminatedStampSub;
+
+        // Populate DSE Explanation Drawer
+        renderStageResultBar(passed, acc, failReason);
+        requestRender();
+      }
+
+      function renderStageResultBar(passed, acc, failReason) {
+        const level = currentLevel();
+        const t = I18N[state.lang];
+
+        dom.stageResultBar.classList.remove('hidden', 'failed-bar');
+        if (!passed) dom.stageResultBar.classList.add('failed-bar');
+
+        const reasonSuffix = !passed && failReason
+          ? ` — ${failReason === 'time' ? t.timeUpReason : t.shatterReason}`
+          : '';
+        const locusName = level.name[state.lang];
+        dom.resultBarHeading.textContent =
+          (passed ? t.clearedHeading(locusName) : t.failedHeading(locusName)) + reasonSuffix;
+
+        if (passed) {
+          dom.resultAccChip.classList.remove('hidden');
+          dom.resultAccChip.textContent = t.accChip(acc);
+        } else {
+          dom.resultAccChip.classList.add('hidden');
+        }
+
+        dom.resultDseDesc.textContent = level.answer[state.lang];
+
+        // Action buttons inside result bar
+        dom.resultBarActions.innerHTML = '';
+        if (state.gameMode === 'survival') {
+          if (passed && state.levelIdx < state.activeDeck.length - 1) {
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'btn-primary-teal';
+            nextBtn.textContent = t.nextStageBtn;
+            nextBtn.addEventListener('click', () => {
+              Sound.click();
+              loadStage(state.levelIdx + 1);
+            });
+            dom.resultBarActions.appendChild(nextBtn);
+          } else {
+            if (passed) {
+              state.survivalTotalSec = Math.max(1, Math.round((performance.now() - state.survivalStartTime) / 1000));
+            }
+            const sumBtn = document.createElement('button');
+            sumBtn.type = 'button';
+            sumBtn.className = passed ? 'btn-primary-teal' : 'btn-primary-pink';
+            sumBtn.textContent = t.viewSummaryBtn;
+            sumBtn.addEventListener('click', () => {
+              Sound.click();
+              showSummaryScreen();
+            });
+            dom.resultBarActions.appendChild(sumBtn);
+          }
+        } else {
+          // Practice mode: Retry + Next stage
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn-secondary';
+          retryBtn.textContent = t.retryPracticeBtn;
+          retryBtn.addEventListener('click', () => {
+            Sound.click();
+            loadStage(state.levelIdx);
+          });
+          dom.resultBarActions.appendChild(retryBtn);
+
+          if (state.levelIdx < state.activeDeck.length - 1) {
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'btn-primary-teal';
+            nextBtn.textContent = t.nextStageBtn;
+            nextBtn.addEventListener('click', () => {
+              Sound.click();
+              loadStage(state.levelIdx + 1);
+            });
+            dom.resultBarActions.appendChild(nextBtn);
+          }
+        }
+      }
+
+      /* ============================================================
+         POINTER EVENTS (MOUSE + TOUCH + APPLE PENCIL)
+         ============================================================ */
+      function getCanvasPoint(e) {
+        const rect = dom.canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * CW,
+          y: ((e.clientY - rect.top) / rect.height) * CH
+        };
+      }
+
+      function isInsideCookie(x, y, margin = 0) {
+        return hypot(x - CX, y - CY) <= R_COOKIE - margin;
+      }
+
+      function handlePointerDown(e) {
+        if (state.screen !== 'play' || state.stageEnded) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+        const pt = getCanvasPoint(e);
+        if (!isInsideCookie(pt.x, pt.y, -10)) return; // ignore clicks on bottom scale bar
+
+        e.preventDefault();
+        dom.canvas.setPointerCapture(e.pointerId);
+        state.isDrawing = true;
+        state.activePointerId = e.pointerId;
+
+        if (state.drawMode === 'freehand') {
+          const level = currentLevel();
+          const dist = level.dist(pt.x, pt.y);
+          const valid = !isInsideCookie(pt.x, pt.y, 4) || dist <= TOL_FREEHAND;
+          state.currentStroke = {
+            mode: 'freehand',
+            pts: [{ x: pt.x, y: pt.y, valid, dist }]
+          };
+        } else {
+          state.assistStart = pt;
+          state.assistCurrent = pt;
+        }
+        requestRender();
+      }
+
+      function handlePointerMove(e) {
+        if (!state.isDrawing || e.pointerId !== state.activePointerId || state.stageEnded) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+
+        if (state.drawMode === 'freehand') {
+          const stroke = state.currentStroke;
+          if (!stroke) return;
+          const prev = stroke.pts[stroke.pts.length - 1];
+          const segLen = hypot(pt.x - prev.x, pt.y - prev.y);
+          if (segLen < 2.2) return;
+
+          if (!isInsideCookie(pt.x, pt.y, 2)) return;
+
+          const level = currentLevel();
+          const dist = level.dist(pt.x, pt.y);
+          const valid = dist <= TOL_FREEHAND;
+
+          stroke.pts.push({ x: pt.x, y: pt.y, valid, dist });
+          Sound.carve();
+          if (Math.random() < 0.4) spawnSparks(pt.x, pt.y, 1, '#FFF1BA');
+          requestRender();
+        } else {
+          state.assistCurrent = pt;
+          requestRender();
+        }
+      }
+
+      function handlePointerUp(e) {
+        if (!state.isDrawing || e.pointerId !== state.activePointerId) return;
+        e.preventDefault();
+        try { dom.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        state.isDrawing = false;
+        state.activePointerId = null;
+
+        if (state.stageEnded) return;
+
+        if (state.drawMode === 'freehand') {
+          if (state.currentStroke && state.currentStroke.pts.length >= 2) {
+            state.strokes.push(state.currentStroke);
+          }
+          state.currentStroke = null;
+        } else if (state.assistStart && state.assistCurrent) {
+          commitAssistStroke(state.assistTool, state.assistStart, state.assistCurrent);
+          state.assistStart = null;
+          state.assistCurrent = null;
+        }
+        requestRender();
+      }
+
+      function commitAssistStroke(tool, p0, p1) {
+        const rawPts = [];
+        const span = hypot(p1.x - p0.x, p1.y - p0.y);
+        if (span < 10) return;
+
+        if (tool === 'line') {
+          const steps = Math.max(12, Math.ceil(span / 4));
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const x = p0.x + (p1.x - p0.x) * t;
+            const y = p0.y + (p1.y - p0.y) * t;
+            if (isInsideCookie(x, y, 2)) rawPts.push({ x, y });
+          }
+        } else if (tool === 'circle') {
+          const r = span;
+          const circ = 2 * Math.PI * r;
+          const steps = Math.max(36, Math.ceil(circ / 4));
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const x = p0.x + Math.cos(a) * r;
+            const y = p0.y + Math.sin(a) * r;
+            if (isInsideCookie(x, y, 2)) rawPts.push({ x, y });
+          }
+        } else if (tool === 'semi') {
+          const r = span;
+          const midAng = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          const arcLen = Math.PI * r;
+          const steps = Math.max(24, Math.ceil(arcLen / 4));
+          for (let i = 0; i <= steps; i++) {
+            const a = midAng - Math.PI / 2 + (Math.PI * i) / steps;
+            const x = p0.x + Math.cos(a) * r;
+            const y = p0.y + Math.sin(a) * r;
+            if (isInsideCookie(x, y, 2)) rawPts.push({ x, y });
+          }
+        }
+
+        if (rawPts.length < 3) return;
+
+        const level = currentLevel();
+        const gradedPts = rawPts.map((p) => {
+          const dist = level.dist(p.x, p.y);
+          return { x: p.x, y: p.y, valid: dist <= TOL_ASSIST, dist };
+        });
+
+        state.strokes.push({ mode: 'assist', pts: gradedPts });
+        Sound.carve();
+        const mid = gradedPts[Math.floor(gradedPts.length / 2)];
+        spawnSparks(mid.x, mid.y, 7, '#FFF0B8');
+      }
+
+      /* ============================================================
+         TIMER & STAGE LIFECYCLE
+         ============================================================ */
+      function stopTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        renderTimerHud();
+        state.timerHandle = setInterval(() => {
+          if (state.stageEnded || state.gameMode !== 'survival') {
+            stopTimer();
+            return;
+          }
+          state.timeLeft--;
+          renderTimerHud();
+          if (state.timeLeft <= 10 && state.timeLeft > 0) {
+            Sound.heartbeat();
+          }
+          if (state.timeLeft <= 0) {
+            completeStage(false, 'time');
+          }
+        }, 1000);
+      }
+
+      function loadStage(idx) {
+        state.levelIdx = clamp(idx, 0, state.activeDeck.length - 1);
+        const level = currentLevel();
+
+        state.stageEnded = false;
+        state.stagePassed = false;
+        state.cracks = 0;
+        state.hintVisible = false;
+        state.timeLeft = level.timeLimit;
+        state.branches = level.buildBranches();
+        state.strokes = [];
+        state.currentStroke = null;
+        state.crackLines = [];
+        state.particles = [];
+        state.shatterAnim = 0;
+        state.glowAnim = 0;
+        state.isDrawing = false;
+        state.assistStart = null;
+        state.assistCurrent = null;
+
+        if (state.gameMode === 'survival') {
+          state.showAnswer = false;
+        }
+
+        dom.btnSubmit.disabled = false;
+        dom.stampBadge.className = 'stamp-badge hidden';
+        dom.stageResultBar.classList.add('hidden');
+        hideToast();
+
+        renderPlayHud();
+        if (state.gameMode === 'survival') {
+          startTimer();
+        } else {
+          stopTimer();
+        }
+        requestRender();
+      }
+
+      function startGame(mode) {
+        Sound.click();
+        state.gameMode = mode;
+        state.screen = 'play';
+        state.showAnswer = false;
+
+        if (mode === 'survival') {
+          state.activeDeck = buildSurvivalDeck();
+          state.survivalStartTime = performance.now();
+          state.survivalTotalSec = 0;
+          state.survivalResults = state.activeDeck.map((lv) => ({
+            levelKey: getLevelKey(lv),
+            passed: null,
+            accuracy: 0
+          }));
+        } else {
+          state.practiceTier = 'core';
+          state.activeDeck = CORE_LEVELS;
+        }
+
+        showScreen('play');
+        loadStage(0);
+      }
+
+      function switchPracticeTier(tier) {
+        if (state.gameMode !== 'practice' || state.practiceTier === tier) return;
+        Sound.click();
+        state.practiceTier = tier;
+        state.activeDeck = tier === 'adv' ? ADV_LEVELS : CORE_LEVELS;
+        loadStage(0);
+      }
+
+      function showScreen(name) {
+        state.screen = name;
+        dom.screenMenu.classList.toggle('hidden', name !== 'menu');
+        dom.screenPlay.classList.toggle('hidden', name !== 'play');
+        dom.screenSummary.classList.toggle('hidden', name !== 'summary');
+        dom.btnToMenu.classList.toggle('hidden', name === 'menu');
+
+        if (name !== 'play') stopTimer();
+      }
+
+      function showSummaryScreen() {
+        showScreen('summary');
+        renderSummary();
+      }
+
+      /* ============================================================
+         UI RENDERING & LIVE BILINGUAL SWITCHING
+         ============================================================ */
+      function showToast(msg, variant = 'pink', duration = 2200) {
+        clearTimeout(toastTimeout);
+        dom.stageToast.textContent = msg;
+        dom.stageToast.className = 'stage-toast show';
+        if (variant === 'warn-amber') dom.stageToast.classList.add('warn-amber');
+        if (variant === 'good-teal') dom.stageToast.classList.add('good-teal');
+        toastTimeout = setTimeout(hideToast, duration);
+      }
+
+      function hideToast() {
+        clearTimeout(toastTimeout);
+        dom.stageToast.classList.remove('show');
+      }
+
+      function renderLivesHud() {
+        dom.hudLives.innerHTML = '';
+        for (let i = 0; i < MAX_CRACKS; i++) {
+          const cracked = i < state.cracks;
+          const span = document.createElement('span');
+          span.className = `cookie-life${cracked ? ' cracked' : ''}`;
+          span.innerHTML = cracked
+            ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                 <circle cx="12" cy="12" r="9.5" fill="#784C1C" stroke="#FF5B79" stroke-width="1.8"/>
+                 <path d="M7 5 L12 11 L9 14 L15 20" stroke="#1A0904" stroke-width="2.2" stroke-linecap="round"/>
+               </svg>`
+            : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                 <circle cx="12" cy="12" r="9.5" fill="#E5A94C" stroke="#FFE09C" stroke-width="1.6"/>
+                 <circle cx="12" cy="12" r="4.5" stroke="#8C5312" stroke-width="1.5"/>
+               </svg>`;
+          dom.hudLives.appendChild(span);
+        }
+      }
+
+      function renderTimerHud() {
+        dom.hudTimer.textContent = `⏱ ${state.timeLeft}s`;
+        dom.hudTimer.classList.toggle('urgent', state.timeLeft <= 10);
+      }
+
+      function renderPracticeTabs() {
+        const t = I18N[state.lang];
+        dom.btnTierCore.classList.toggle('active', state.practiceTier === 'core');
+        dom.btnTierAdv.classList.toggle('active', state.practiceTier === 'adv');
+        dom.hudPracticeTabs.innerHTML = '';
+        state.activeDeck.forEach((lv, idx) => {
+          const key = getLevelKey(lv);
+          const cleared = state.practiceCleared.has(key);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `lvl-tab-btn${idx === state.levelIdx ? ' active' : ''}${cleared ? ' cleared' : ''}`;
+          btn.textContent = `${t.practiceTabPrefix}${idx + 1}${cleared ? ' ✓' : ''}`;
+          btn.title = t.stagePrefix(idx + 1);
+          btn.addEventListener('click', () => {
+            Sound.click();
+            loadStage(idx);
+          });
+          dom.hudPracticeTabs.appendChild(btn);
+        });
+      }
+
+      function updateHintUI() {
+        const level = currentLevel();
+        const t = I18N[state.lang];
+        dom.btnHint.classList.toggle('active', state.hintVisible);
+        dom.btnHint.innerHTML = `💡 <span>${state.hintVisible ? t.hintBtnOn : t.hintBtnOff}</span>`;
+        dom.stageHintBox.classList.toggle('hidden', !state.hintVisible);
+        dom.stageHintBox.textContent = level.hint[state.lang];
+      }
+
+      function renderPlayHud() {
+        const level = currentLevel();
+        const t = I18N[state.lang];
+        const stageNum = state.levelIdx + 1;
+
+        dom.hudStageBadge.textContent = t.stageHud(stageNum, state.activeDeck.length);
+        dom.hudStageBadge.className = 'badge-stage';
+        dom.hudPlayerBadge.textContent = `PLAYER ${state.playerNumber}`;
+
+        const isSurvival = state.gameMode === 'survival';
+        dom.hudSurvivalStats.classList.toggle('hidden', !isSurvival);
+        dom.hudPracticeWrap.classList.toggle('hidden', isSurvival);
+        dom.btnShowAnswer.classList.toggle('hidden', isSurvival);
+
+        if (isSurvival) {
+          renderTimerHud();
+          renderLivesHud();
+        } else {
+          renderPracticeTabs();
+          updateShowAnswerBtn();
+        }
+
+        // Only display stage number — never spoil the locus shape name before submission!
+        dom.hudPromptKicker.textContent = t.stagePrefix(stageNum);
+        dom.hudPromptText.textContent = level.prompt[state.lang];
+
+        updateHintUI();
+        updateDrawToolUI();
+      }
+
+      function updateShowAnswerBtn() {
+        const t = I18N[state.lang];
+        dom.btnShowAnswer.classList.toggle('active-teal', state.showAnswer);
+        dom.btnShowAnswer.innerHTML = `👁️ <span>${state.showAnswer ? t.showAnswerOn : t.showAnswerOff}</span>`;
+      }
+
+      function updateDrawToolUI() {
+        const t = I18N[state.lang];
+        const isFree = state.drawMode === 'freehand';
+
+        dom.menuDrawFreehand.classList.toggle('active', isFree);
+        dom.menuDrawAssist.classList.toggle('active', !isFree);
+
+        dom.btnModeFreehand.classList.toggle('active', isFree);
+        dom.btnModeAssist.classList.toggle('active', !isFree);
+        dom.assistSubtools.classList.toggle('hidden', isFree);
+
+        dom.btnToolLine.classList.toggle('active-teal', state.assistTool === 'line');
+        dom.btnToolCircle.classList.toggle('active-teal', state.assistTool === 'circle');
+        dom.btnToolSemi.classList.toggle('active-teal', state.assistTool === 'semi');
+
+        if (isFree) {
+          dom.toolHintBox.textContent = t.hintFreehand;
+        } else if (state.assistTool === 'line') {
+          dom.toolHintBox.textContent = t.hintLine;
+        } else if (state.assistTool === 'circle') {
+          dom.toolHintBox.textContent = t.hintCircle;
+        } else {
+          dom.toolHintBox.textContent = t.hintSemi;
+        }
+      }
+
+      function renderSummary() {
+        const t = I18N[state.lang];
+        const total = state.activeDeck.length;
+        const clearedList = state.survivalResults.filter((r) => r.passed === true);
+        const clearedCount = clearedList.length;
+        const allCleared = clearedCount === total;
+        const avgAcc = clearedCount
+          ? Math.round(clearedList.reduce((a, r) => a + r.accuracy, 0) / clearedCount)
+          : 0;
+
+        const mins = Math.floor(state.survivalTotalSec / 60);
+        const secs = String(state.survivalTotalSec % 60).padStart(2, '0');
+
+        dom.summaryStamp.textContent = allCleared ? t.summaryWinStamp : t.summaryLoseStamp;
+        dom.summaryStamp.className = `summary-stamp ${allCleared ? 'win' : 'lose'}`;
+        dom.summaryPlayerNum.textContent = `PLAYER ${state.playerNumber}`;
+        dom.summaryLead.textContent = allCleared
+          ? t.summaryWinLead(state.playerNumber)
+          : t.summaryLoseLead(state.playerNumber, clearedCount);
+
+        dom.statCleared.textContent = `${clearedCount} / ${total}`;
+        dom.statAccuracy.textContent = `${avgAcc}%`;
+        dom.statTime.textContent = `${mins}:${secs}`;
+
+        dom.summaryBreakdown.innerHTML = '';
+        state.activeDeck.forEach((lv, idx) => {
+          const rec = state.survivalResults[idx] || { passed: null, accuracy: 0 };
+          const row = document.createElement('div');
+          row.className = `breakdown-row${rec.passed === true ? ' passed' : rec.passed === false ? ' failed' : ''}`;
+          const stageLabel = rec.passed === null
+            ? t.stagePrefix(idx + 1)
+            : `${t.stagePrefix(idx + 1)} · ${lv.name[state.lang]}`;
+          const statusText = rec.passed === true
+            ? `✅ ${t.statusPassed(rec.accuracy)}`
+            : rec.passed === false
+              ? `💥 ${t.statusFailed}`
+              : `— ${t.statusUnplayed}`;
+          row.innerHTML = `<span><strong>${stageLabel}</strong></span><span>${statusText}</span>`;
+          dom.summaryBreakdown.appendChild(row);
+        });
+      }
+
+      function applyLanguage() {
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+        dom.chipZh.classList.toggle('active', state.lang === 'zh');
+        dom.chipEn.classList.toggle('active', state.lang === 'en');
+
+        dom.menuTitle.innerHTML = t.menuTitleHtml;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof t[key] === 'string') {
+            el.textContent = t[key];
+          }
+        });
+
+        updateDrawToolUI();
+
+        if (state.screen === 'play') {
+          renderPlayHud();
+          if (state.stageEnded) {
+            dom.stampMain.textContent = state.stagePassed ? t.survivedStampMain : t.eliminatedStampMain;
+            dom.stampSub.textContent = state.stagePassed ? t.survivedStampSub : t.eliminatedStampSub;
+            const acc = state.stagePassed ? computeStageAccuracy() : 0;
+            renderStageResultBar(state.stagePassed, acc, '');
+          }
+          requestRender();
+        } else if (state.screen === 'summary') {
+          renderSummary();
+        }
+      }
+
+      /* ============================================================
+         EVENT LISTENERS
+         ============================================================ */
+      dom.btnLangToggle.addEventListener('click', () => {
+        Sound.click();
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        applyLanguage();
+      });
+
+      dom.btnMuteToggle.addEventListener('click', () => {
+        const isMuted = Sound.toggleMute();
+        dom.btnMuteToggle.textContent = isMuted ? '🔇' : '🔊';
+        if (!isMuted) Sound.click();
+      });
+
+      dom.btnToMenu.addEventListener('click', () => {
+        Sound.click();
+        showScreen('menu');
+      });
+
+      const ICONIC_NUMBERS = ['456', '001', '067', '218', '199', '101', '240', '388'];
+      let numCursor = 0;
+      dom.btnPlayerReroll.addEventListener('click', () => {
+        Sound.click();
+        numCursor = (numCursor + 1) % ICONIC_NUMBERS.length;
+        state.playerNumber = ICONIC_NUMBERS[numCursor];
+        dom.menuPlayerNum.textContent = state.playerNumber;
+      });
+
+      dom.btnStartSurvival.addEventListener('click', () => startGame('survival'));
+      dom.btnStartPractice.addEventListener('click', () => startGame('practice'));
+      dom.btnTierCore.addEventListener('click', () => switchPracticeTier('core'));
+      dom.btnTierAdv.addEventListener('click', () => switchPracticeTier('adv'));
+
+      function setDrawMode(mode) {
+        Sound.click();
+        state.drawMode = mode;
+        state.isDrawing = false;
+        state.currentStroke = null;
+        state.assistStart = null;
+        state.assistCurrent = null;
+        updateDrawToolUI();
+        requestRender();
+      }
+
+      dom.menuDrawFreehand.addEventListener('click', () => setDrawMode('freehand'));
+      dom.menuDrawAssist.addEventListener('click', () => setDrawMode('assist'));
+      dom.btnModeFreehand.addEventListener('click', () => setDrawMode('freehand'));
+      dom.btnModeAssist.addEventListener('click', () => setDrawMode('assist'));
+
+      function setAssistTool(tool) {
+        Sound.click();
+        state.assistTool = tool;
+        updateDrawToolUI();
+      }
+
+      dom.btnToolLine.addEventListener('click', () => setAssistTool('line'));
+      dom.btnToolCircle.addEventListener('click', () => setAssistTool('circle'));
+      dom.btnToolSemi.addEventListener('click', () => setAssistTool('semi'));
+
+      dom.btnSubmit.addEventListener('click', submitAnswer);
+
+      dom.btnHint.addEventListener('click', () => {
+        Sound.click();
+        state.hintVisible = !state.hintVisible;
+        updateHintUI();
+      });
+
+      dom.btnUndo.addEventListener('click', () => {
+        if (state.stageEnded || state.strokes.length === 0) return;
+        Sound.click();
+        state.strokes.pop();
+        requestRender();
+      });
+
+      dom.btnClear.addEventListener('click', () => {
+        if (state.stageEnded && state.gameMode === 'survival') return;
+        Sound.click();
+        if (state.stageEnded && state.gameMode === 'practice') {
+          loadStage(state.levelIdx);
+          return;
+        }
+        state.strokes = [];
+        state.currentStroke = null;
+        requestRender();
+      });
+
+      dom.btnShowAnswer.addEventListener('click', () => {
+        if (state.gameMode !== 'practice') return;
+        Sound.click();
+        state.showAnswer = !state.showAnswer;
+        updateShowAnswerBtn();
+        requestRender();
+      });
+
+      dom.btnReplaySurvival.addEventListener('click', () => startGame('survival'));
+      dom.btnGoPractice.addEventListener('click', () => startGame('practice'));
+
+      // Canvas Pointer Events
+      dom.canvas.addEventListener('pointerdown', handlePointerDown);
+      dom.canvas.addEventListener('pointermove', handlePointerMove);
+      dom.canvas.addEventListener('pointerup', handlePointerUp);
+      dom.canvas.addEventListener('pointercancel', handlePointerUp);
+
+      /* ============================================================
+         INITIALIZATION
+         ============================================================ */
+      buildCookieBaseTexture();
+      applyLanguage();
+      showScreen('menu');
+    })();
+  </script>
+</body>
+</html>
