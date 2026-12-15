@@ -7,6 +7,8 @@
 - `P1/` – `P6/`：小一至小六數學遊戲
 - `S1/` – `S6/`：中一至中六數學遊戲
   - `S1/directed-numbers/`：有向數運算挑戰
+- `Cross-Grade/`：跨年級綜合數學遊戲
+  - `Cross-Grade/math-escape-room/`：數學密室逃脫：神探書房（S1–S3 初中 / S1–S6 DSE 雙程度＋中英切換）
 - `SEN/`：特殊教育需要數學遊戲
 - `index.html`：合集首頁選單（已註冊 PWA `manifest.webmanifest` 與 `sw.js`）
 - `icons/`：PWA App 圖示（`icon-180.png`、`icon-192.png`、`icon-512.png`、`icon.svg`）
@@ -29,3 +31,4 @@
 
 - 合集首頁：`https://v211dn.github.io/math-games/`
 - 有向數運算挑戰：`https://v211dn.github.io/math-games/S1/directed-numbers/`
+- 數學密室逃脫：神探書房：`https://v211dn.github.io/math-games/Cross-Grade/math-escape-room/`

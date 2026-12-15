@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v13";
+const CACHE_NAME = "math-games-v14";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./covers/multiplication-bingo.jpg",
   "./covers/vehicle-math.jpg",
   "./covers/directed-numbers.jpg",
+  "./covers/math-escape-room.jpg",
   "./P1/ten-frame-math/",
   "./P1/ten-frame-math/index.html",
   "./P2/animal-race-math/",
@@ -70,7 +71,12 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/assets/race-blue.png",
   "./P2/vehicle-math/assets/race-trophy.png",
   "./S1/directed-numbers/",
-  "./S1/directed-numbers/index.html"
+  "./S1/directed-numbers/index.html",
+  "./Cross-Grade/math-escape-room/",
+  "./Cross-Grade/math-escape-room/index.html",
+  "./Cross-Grade/math-escape-room/assets/room1-library.jpg",
+  "./Cross-Grade/math-escape-room/assets/room2-lab.jpg",
+  "./Cross-Grade/math-escape-room/assets/room3-clocktower.jpg"
 ];
 
 self.addEventListener("install", (event) => {

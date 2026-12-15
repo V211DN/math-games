@@ -1,0 +1,4135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>數學密室逃脫：神探書房 | Math Escape: The Detective's Study</title>
+  <meta name="description" content="神秘復古偵探書房風中學數學連環密室逃脫遊戲，支援初中 S1–S3 與全中學 DSE S1–S6 雙程度及中英文即時切換。" />
+  <meta name="theme-color" content="#1C4B3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="神探書房" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
+  <style>
+    /* =========================================================================
+       MYSTERIOUS VINTAGE DETECTIVE STUDY — DESIGN SYSTEM
+       Walnut Wood · Antique Brass · Emerald Banker's Lamp (#1C4B3B) · Parchment
+       Zero external CDN dependencies — Offline PWA ready
+       ========================================================================= */
+    :root {
+      --bg-espresso: #120D0A;
+      --bg-walnut: #1C1410;
+      --bg-leather: #261C16;
+      --bg-velvet: #17110D;
+      --parchment: #F6EEDB;
+      --parchment-deep: #EBDDC0;
+      --parchment-edge: #D4C19C;
+
+      --emerald: #1C4B3B;
+      --emerald-light: #286953;
+      --emerald-glow: #3A9676;
+      --emerald-soft: #E0EFE9;
+
+      --brass: #C89B4B;
+      --brass-bright: #E7C37A;
+      --brass-dark: #8C6627;
+      --amber-glow: #F2B84B;
+
+      --crimson: #8F2D28;
+      --crimson-soft: #FAE8E6;
+
+      --ink-light: #F3EAD7;
+      --ink-muted: #B9AA92;
+      --ink-sepia: #241B13;
+      --ink-sepia-muted: #5C4B3B;
+
+      --border-brass: rgba(200, 155, 75, 0.36);
+      --border-brass-strong: rgba(231, 195, 122, 0.7);
+      --shadow-card: 0 22px 54px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(231, 195, 122, 0.16);
+      --radius-lg: 20px;
+
+      --font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, "Times New Roman", serif;
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink-light);
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(28, 75, 59, 0.28), transparent 45%),
+        radial-gradient(ellipse at 84% 14%, rgba(200, 155, 75, 0.15), transparent 44%),
+        radial-gradient(ellipse at 50% 95%, rgba(140, 102, 39, 0.12), transparent 50%),
+        linear-gradient(180deg, #16100C 0%, #0E0A08 100%);
+      padding: 14px 14px 28px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       OUTER PAGE TOPBAR (Outside main game card — unified home button)
+       ========================================================================= */
+    .page-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(38, 28, 22, 0.92);
+      border: 1.5px solid var(--border-brass);
+      color: var(--ink-light);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .back-home-btn:hover {
+      background: #33251D;
+      border-color: var(--brass-bright);
+      transform: translateY(-1px);
+    }
+
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(38, 28, 22, 0.92);
+      border: 1.5px solid var(--border-brass);
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: all 0.16s ease;
+      min-height: 36px;
+    }
+
+    .util-btn:hover {
+      background: #35271E;
+      border-color: var(--brass-bright);
+      color: var(--brass-bright);
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(23, 17, 13, 0.95);
+      border: 1.5px solid var(--border-brass);
+      border-radius: 999px;
+      padding: 2px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-opt.active {
+      background: linear-gradient(135deg, var(--brass), var(--brass-dark));
+      color: #19120B;
+      box-shadow: 0 1px 6px rgba(200, 155, 75, 0.45);
+    }
+
+    /* =========================================================================
+       MAIN GAME CARD
+       ========================================================================= */
+    .game-card {
+      background: linear-gradient(180deg, #241B15 0%, #1A130F 100%);
+      border: 1.5px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       SCREEN 1: MYSTERIOUS TITLE & DIFFICULTY SELECTION (NO SPOILER IMAGES)
+       ========================================================================= */
+    .title-hero {
+      padding: 36px 28px 34px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(28, 75, 59, 0.36), transparent 56%),
+        radial-gradient(circle at 85% 90%, rgba(200, 155, 75, 0.14), transparent 46%);
+    }
+
+    .title-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .crest-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2A6E57 0%, #1C4B3B 68%, #123127 100%);
+      border: 2px solid var(--brass-bright);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(28, 75, 59, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+    }
+
+    .emblem-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(200, 155, 75, 0.14);
+      border: 1px solid rgba(231, 195, 122, 0.42);
+      color: var(--brass-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .title-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3.8vw, 2.65rem);
+      font-weight: 800;
+      color: var(--brass-bright);
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+      margin-bottom: 14px;
+    }
+
+    .title-subtitle {
+      font-size: 1rem;
+      color: #D7CBB4;
+      line-height: 1.75;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .title-divider {
+      width: 140px;
+      height: 1px;
+      margin: 24px auto 22px;
+      background: linear-gradient(90deg, transparent, var(--brass), transparent);
+    }
+
+    .diff-section-label {
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 880px;
+      margin: 0 auto 26px;
+    }
+
+    .diff-card {
+      text-align: left;
+      background: rgba(23, 17, 13, 0.88);
+      border: 2px solid var(--border-brass);
+      border-radius: 16px;
+      padding: 18px 20px;
+      cursor: pointer;
+      color: var(--ink-light);
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-card:hover {
+      border-color: var(--brass-bright);
+      background: rgba(34, 25, 19, 0.96);
+      transform: translateY(-2px);
+    }
+
+    .diff-card.selected {
+      background: linear-gradient(155deg, rgba(28, 75, 59, 0.55) 0%, rgba(25, 19, 15, 0.96) 70%);
+      border-color: var(--brass-bright);
+      box-shadow: 0 0 0 2px rgba(231, 195, 122, 0.25), 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .diff-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .diff-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brass-bright);
+    }
+
+    .diff-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(200, 155, 75, 0.2);
+      border: 1px solid rgba(200, 155, 75, 0.48);
+      color: var(--brass-bright);
+      white-space: nowrap;
+    }
+
+    .diff-card.selected .diff-badge {
+      background: var(--emerald);
+      border-color: var(--emerald-glow);
+      color: #E8F8F1;
+    }
+
+    .diff-topics {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .diff-check-indicator {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--emerald-glow);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .diff-card.selected .diff-check-indicator {
+      opacity: 1;
+    }
+
+    .start-cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brass-bright);
+      background: linear-gradient(135deg, var(--emerald-light) 0%, var(--emerald) 100%);
+      color: #FDF9EF;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+      min-height: 50px;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(135deg, #317E64 0%, #1F5946 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(58, 150, 118, 0.35);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-brass);
+      background: rgba(38, 28, 22, 0.9);
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      min-height: 44px;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--brass-bright);
+      background: #36281F;
+      color: var(--brass-bright);
+    }
+
+    .feature-footnote {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       SCREEN 2: ESCAPE ROOM GAMEPLAY (MYSTERIOUS, ZERO CIRCLES, ZERO COUNTS)
+       ========================================================================= */
+    .room-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, #2A2019 0%, #1F1712 100%);
+      border-bottom: 1.5px solid var(--border-brass);
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .room-title-text {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--brass-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .hud-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(28, 75, 59, 0.55);
+      border: 1px solid rgba(58, 150, 118, 0.5);
+      color: #D2EEE3;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(18, 13, 10, 0.75);
+      border: 1px solid var(--border-brass);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-metric strong {
+      color: var(--brass-bright);
+    }
+
+    .hud-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-brass);
+      background: rgba(38, 28, 22, 0.95);
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 34px;
+    }
+
+    .hud-toggle-btn:hover {
+      border-color: var(--brass-bright);
+      color: var(--brass-bright);
+    }
+
+    .hud-toggle-btn.hint-glow {
+      background: linear-gradient(135deg, var(--brass) 0%, var(--brass-dark) 100%);
+      border-color: var(--brass-bright);
+      color: #1A120B;
+      box-shadow: 0 0 14px rgba(231, 195, 122, 0.35);
+    }
+
+    /* =========================================================================
+       INTERACTIVE 16:9 SCENE VIEWPORT (PURE ARTWORK — NO CIRCLES!)
+       ========================================================================= */
+    .scene-wrapper {
+      position: relative;
+      background: #0D0907;
+    }
+
+    .scene-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .scene-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      transition: filter 0.45s ease;
+    }
+
+    /* Dynamic lighting states controlled by clicking lamps/candles/lanterns! */
+    .scene-frame.lamp-off .scene-bg-img {
+      filter: brightness(0.68) contrast(1.08);
+    }
+
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 65px rgba(10, 6, 4, 0.52);
+      z-index: 2;
+    }
+
+    /* Dynamic light-dimming overlays for individual toggleable lamps/candles */
+    .light-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .lamp-shadow-spot {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(8, 6, 4, 0.82) 0%, rgba(10, 8, 6, 0.48) 46%, transparent 74%);
+      transition: opacity 0.35s ease;
+      opacity: 0;
+    }
+    .lamp-shadow-spot.off {
+      opacity: 1;
+    }
+
+    /* UV flashlight beam flash overlay */
+    .uv-flash-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 60% 36%, rgba(124, 92, 255, 0.46), rgba(56, 30, 145, 0.2) 38%, transparent 68%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 4;
+    }
+    .uv-flash-overlay.show {
+      opacity: 1;
+    }
+
+    /* Subtle tap ripple wherever student clicks on the room */
+    .tap-ripple {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(231, 195, 122, 0.78);
+      background: radial-gradient(circle, rgba(231, 195, 122, 0.28), transparent 70%);
+      transform: translate(-50%, -50%) scale(0.35);
+      pointer-events: none;
+      z-index: 14;
+      animation: tapPop 0.55s ease-out forwards;
+    }
+
+    @keyframes tapPop {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+    }
+
+    /* Equipped item floating banner */
+    .equipped-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(20, 48, 38, 0.94);
+      border: 1.5px solid var(--brass-bright);
+      color: #F4FBF8;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equipped-banner.show {
+      display: inline-flex;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .equipped-cancel {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Invisible Object Hit Regions (BOTH puzzle mechanisms & interactive decoys!) */
+    .hit-zone {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 8;
+      outline: none;
+    }
+
+    .hit-zone.decoy {
+      z-index: 6;
+    }
+
+    /* Single-Target Hint Shimmer (ONLY appears on ONE object when Hint button is pressed!) */
+    .single-hint-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .single-hint-marker.show {
+      display: flex;
+      animation: fadeOnly 0.25s ease;
+    }
+
+    .hint-pulse-halo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 224, 140, 0.95);
+      background: radial-gradient(circle, rgba(242, 184, 75, 0.35) 0%, rgba(242, 184, 75, 0.04) 70%);
+      box-shadow: 0 0 22px rgba(242, 184, 75, 0.85);
+      animation: singlePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes singlePulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.95; }
+      50% { transform: scale(1.18); opacity: 0.6; }
+    }
+
+    .hint-float-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(18, 13, 10, 0.92);
+      border: 1px solid var(--brass-bright);
+      color: var(--brass-bright);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* =========================================================================
+       BOTTOM WORKBENCH: NARRATION + INVENTORY + DYNAMIC CLUES
+       ========================================================================= */
+    .narration-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      background: rgba(18, 13, 10, 0.95);
+      border-top: 1px solid var(--border-brass);
+      border-bottom: 1px solid rgba(200, 155, 75, 0.22);
+      min-height: 48px;
+    }
+
+    .narration-icon {
+      flex-shrink: 0;
+      font-size: 1.05rem;
+    }
+
+    .narration-text {
+      font-size: 0.9rem;
+      color: #EDE1C8;
+      line-height: 1.5;
+    }
+
+    .workbench-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      padding: 14px 18px 16px;
+      background: linear-gradient(180deg, #1E1611 0%, #150F0B 100%);
+    }
+
+    .tray-box {
+      background: rgba(14, 10, 8, 0.72);
+      border: 1px solid var(--border-brass);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tray-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tray-hint {
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+
+    .inventory-slots, .clue-slots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 52px;
+    }
+
+    .inv-empty {
+      font-size: 0.82rem;
+      color: #847560;
+      font-style: italic;
+      padding: 6px 4px;
+    }
+
+    .inv-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #2D221A 0%, #201711 100%);
+      border: 1.5px solid var(--border-brass);
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 44px;
+    }
+
+    .inv-item:hover {
+      border-color: var(--brass-bright);
+      transform: translateY(-1px);
+    }
+
+    .inv-item.equipped {
+      background: linear-gradient(135deg, var(--emerald-light) 0%, var(--emerald) 100%);
+      border-color: var(--brass-bright);
+      box-shadow: 0 0 0 2px rgba(231, 195, 122, 0.35), 0 4px 14px rgba(28, 75, 59, 0.55);
+      color: #FFFFFF;
+    }
+
+    .inv-item.used {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .inv-emoji {
+      font-size: 1.15rem;
+    }
+
+    .clue-chip {
+      flex: 0 1 auto;
+      min-width: 78px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(28, 75, 59, 0.55) 0%, rgba(19, 49, 39, 0.85) 100%);
+      border: 1.5px solid var(--brass-bright);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .clue-chip-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #C7E8DB;
+      letter-spacing: 0.04em;
+    }
+
+    .clue-chip-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brass-bright);
+    }
+
+    /* =========================================================================
+       PARCHMENT PUZZLE MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 6, 4, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeOnly 0.2s ease;
+    }
+
+    @keyframes fadeOnly {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-frame {
+      width: 100%;
+      max-width: 650px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-deep) 100%);
+      color: var(--ink-sepia);
+      border: 3px solid var(--brass);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(140, 102, 39, 0.35);
+      position: relative;
+    }
+
+    .modal-frame.uv-mode {
+      background: linear-gradient(180deg, #1E1733 0%, #140F24 100%);
+      color: #EDE6FF;
+      border-color: #9C7CF6;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(132, 94, 247, 0.38);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 14px;
+      background: linear-gradient(180deg, #271D16 0%, #1C1410 100%);
+      color: var(--ink-light);
+      border-bottom: 2px solid var(--brass);
+    }
+
+    .modal-head-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(28, 75, 59, 0.7);
+      border: 1px solid rgba(92, 198, 160, 0.45);
+      color: #D1F2E6;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--brass-bright);
+    }
+
+    .modal-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-brass);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink-light);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--crimson);
+      border-color: #E38680;
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-story {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink-sepia-muted);
+      padding-left: 12px;
+      border-left: 3px solid var(--brass);
+    }
+
+    .modal-frame.uv-mode .modal-story {
+      color: #C9BDFF;
+      border-left-color: #9C7CF6;
+    }
+
+    .modal-diagram {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1.5px solid var(--parchment-edge);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .modal-frame.uv-mode .modal-diagram {
+      background: rgba(15, 10, 32, 0.78);
+      border-color: rgba(156, 124, 246, 0.45);
+    }
+
+    .modal-diagram svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .question-box {
+      background: rgba(255, 253, 248, 0.85);
+      border: 1.5px solid #CEB88E;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1.01rem;
+      line-height: 1.68;
+      color: var(--ink-sepia);
+      font-weight: 600;
+    }
+
+    .modal-frame.uv-mode .question-box {
+      background: rgba(34, 24, 64, 0.78);
+      border-color: rgba(169, 141, 255, 0.55);
+      color: #F4EFFF;
+      text-shadow: 0 0 10px rgba(173, 143, 255, 0.35);
+    }
+
+    .question-format-note {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+
+    .modal-frame.uv-mode .question-format-note {
+      color: #AEEFD9;
+    }
+
+    .gate-box {
+      background: rgba(28, 75, 59, 0.1);
+      border: 1.5px dashed var(--emerald);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gate-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-sepia);
+    }
+
+    .gate-action-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brass);
+      background: linear-gradient(135deg, var(--emerald-light) 0%, var(--emerald) 100%);
+      color: #FFF;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .gate-action-btn:hover {
+      transform: translateY(-1px);
+      background: #2C745B;
+    }
+
+    .gate-missing-msg {
+      font-size: 0.86rem;
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .answer-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1 1 180px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 2px solid #B59966;
+      background: #FFFDF8;
+      color: var(--ink-sepia);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      outline: none;
+      min-height: 48px;
+    }
+
+    .answer-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(28, 75, 59, 0.22);
+    }
+
+    .modal-frame.uv-mode .answer-input {
+      background: #100B1E;
+      color: #F4EEFF;
+      border-color: #9C7CF6;
+    }
+
+    .submit-btn {
+      padding: 11px 24px;
+      border-radius: 10px;
+      border: 1.5px solid var(--brass-dark);
+      background: linear-gradient(135deg, var(--emerald-light) 0%, var(--emerald) 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      transition: all 0.16s ease;
+    }
+
+    .submit-btn:hover {
+      background: #2D755C;
+      transform: translateY(-1px);
+    }
+
+    .tumbler-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(34, 25, 19, 0.92);
+      border-radius: 12px;
+      border: 1.5px solid var(--brass);
+      color: var(--ink-light);
+    }
+
+    .tumbler-clue-ref {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .tumbler-ref-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(200, 155, 75, 0.18);
+      border: 1px solid var(--border-brass);
+      color: var(--brass-bright);
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .tumbler-dials {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .dial-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dial-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .dial-step-btn {
+      width: 48px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-brass);
+      background: #33251B;
+      color: var(--brass-bright);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dial-step-btn:hover {
+      background: #473426;
+    }
+
+    .dial-num {
+      width: 48px;
+      height: 52px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #16100C 0%, #2A1F17 50%, #16100C 100%);
+      border: 2px solid var(--brass);
+      color: var(--brass-bright);
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .feedback-banner.show {
+      display: block;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .feedback-banner.error {
+      background: var(--crimson-soft);
+      border: 1.5px solid var(--crimson);
+      color: #6B1A16;
+    }
+
+    .feedback-banner.success {
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald);
+      color: #133A2D;
+    }
+
+    .modal-frame.uv-mode .feedback-banner.error {
+      background: rgba(143, 45, 40, 0.35);
+      color: #FFD5D2;
+    }
+    .modal-frame.uv-mode .feedback-banner.success {
+      background: rgba(28, 75, 59, 0.55);
+      color: #DCFAEE;
+    }
+
+    .solution-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(28, 75, 59, 0.35);
+      font-size: 0.86rem;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .hints-panel {
+      border-top: 1px solid rgba(140, 102, 39, 0.3);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hint-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #B5945A;
+      background: rgba(200, 155, 75, 0.16);
+      color: #543B14;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hint-btn:hover:not(:disabled) {
+      background: rgba(200, 155, 75, 0.32);
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .modal-frame.uv-mode .hint-btn {
+      color: #E7DCFF;
+      border-color: rgba(169, 141, 255, 0.55);
+      background: rgba(156, 124, 246, 0.2);
+    }
+
+    .hint-card {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(200, 155, 75, 0.14);
+      border-left: 3.5px solid var(--brass-dark);
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--ink-sepia);
+    }
+
+    .modal-frame.uv-mode .hint-card {
+      background: rgba(156, 124, 246, 0.16);
+      border-left-color: #B49BFF;
+      color: #ECE5FF;
+    }
+
+    /* =========================================================================
+       ROOM TRANSITION & VICTORY CERTIFICATE
+       ========================================================================= */
+    .transition-card {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #271E17 0%, #17110D 100%);
+      border: 2px solid var(--brass-bright);
+      border-radius: 20px;
+      padding: 28px 26px;
+      text-align: center;
+      color: var(--ink-light);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .transition-icon {
+      font-size: 3rem;
+      filter: drop-shadow(0 4px 12px rgba(231, 195, 122, 0.45));
+    }
+
+    .transition-card h2 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      color: var(--brass-bright);
+    }
+
+    .transition-card p {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #DFD2BB;
+    }
+
+    .victory-wrap {
+      padding: 28px 24px 32px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(162, 196, 232, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(200, 155, 75, 0.16), transparent 50%);
+    }
+
+    .certificate {
+      max-width: 740px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #F9F2E2 0%, #EFE1C2 100%);
+      color: var(--ink-sepia);
+      border: 4px double var(--brass-dark);
+      border-radius: 16px;
+      padding: 28px 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 6px rgba(200, 155, 75, 0.16);
+      text-align: center;
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #BD403A 0%, #8F2D28 65%, #5C1915 100%);
+      border: 3px solid #D97973;
+      box-shadow: 0 6px 16px rgba(92, 25, 21, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      color: #FBE9D0;
+    }
+
+    .cert-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+
+    .cert-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      font-weight: 800;
+      color: #24190F;
+      margin-bottom: 8px;
+    }
+
+    .cert-rank {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #F5FBF8;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cert-epilogue {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: var(--ink-sepia-muted);
+      max-width: 590px;
+      margin: 0 auto 20px;
+    }
+
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cert-stat-box {
+      background: rgba(255, 252, 245, 0.85);
+      border: 1.5px solid #D2BD93;
+      border-radius: 10px;
+      padding: 10px 8px;
+    }
+
+    .cert-stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-sepia-muted);
+      margin-bottom: 4px;
+    }
+
+    .cert-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .cert-splits {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      font-size: 0.82rem;
+    }
+
+    .cert-split-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(200, 155, 75, 0.2);
+      border: 1px solid #C8A66A;
+      font-weight: 700;
+      color: #3D2B14;
+    }
+
+    .cert-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cert-btn-dark {
+      background: #2B1F16;
+      color: #F6EEDB;
+      border: 1.5px solid #6E5124;
+    }
+    .cert-btn-dark:hover {
+      background: #3F2E21;
+      color: var(--brass-bright);
+    }
+
+    .notebook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(224, 239, 233, 0.8);
+      border: 1px solid var(--emerald);
+      font-size: 0.88rem;
+    }
+
+    .nb-empty {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(255, 253, 248, 0.72);
+      border: 1px dashed #C4AE86;
+      color: var(--ink-sepia-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .nb-name {
+      font-weight: 700;
+      color: var(--ink-sepia);
+    }
+
+    .nb-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #FFF;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .workbench-row {
+        grid-template-columns: 1fr;
+      }
+      .diff-grid {
+        grid-template-columns: 1fr;
+      }
+      .cert-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px 10px 22px;
+      }
+      .title-hero {
+        padding: 24px 16px 26px;
+      }
+      .room-hud {
+        padding: 10px 12px;
+      }
+      .modal-body {
+        padding: 14px 14px 18px;
+      }
+      .certificate {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== OUTER TOPBAR (Unified Back to Home) ==================== -->
+    <header class="page-topbar">
+      <div class="topbar-left">
+        <a href="../../" class="back-home-btn" id="btn-back-home">← 返回主頁</a>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="util-btn" id="btn-sound" aria-label="Sound Toggle">🔊 <span id="lbl-sound">音效開</span></button>
+        <div class="lang-pill" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-opt active" id="btn-lang-zh">中文</button>
+          <button type="button" class="lang-opt" id="btn-lang-en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN GAME CARD ==================== -->
+    <main class="game-card">
+
+      <!-- ==================== SCREEN 1: MYSTERIOUS TITLE SCREEN ==================== -->
+      <section id="screen-title" class="screen active">
+        <div class="title-hero">
+          <div class="title-header">
+            <div class="crest-emblem" aria-hidden="true">🕯️</div>
+            <div class="emblem-row" id="t-emblem">🕵️ 維多利亞機密檔案 · 密室謎案</div>
+            <h1 id="t-main-title">數學密室逃脫：神探書房</h1>
+            <p class="title-subtitle" id="t-subtitle">
+              傳奇數學家西格瑪博士在午夜悄然失蹤，只留下一座燈火微明、重門深鎖的維多利亞書房宅邸。踏入這片未知空間後，一切全憑你的雙眼、直覺與數理推理——仔細探索房內每一處角落，找出隱藏其中的秘密與逃生之路吧。
+            </p>
+          </div>
+
+          <div class="title-divider"></div>
+          <div class="diff-section-label" id="t-choose-diff">請選擇挑戰程度</div>
+
+          <div class="diff-grid">
+            <button type="button" class="diff-card selected" id="card-junior" data-diff="junior">
+              <div class="diff-card-top">
+                <span class="diff-card-title" id="t-jun-title">🔎 初中程度</span>
+                <span class="diff-badge">S1 – S3</span>
+              </div>
+              <div class="diff-topics" id="t-jun-topics">
+                涵蓋：有向數、一元一次與聯立方程、百分數與比率、平行線與多邊形角和、畢氏定理、坐標與斜率、相似三角形、體積與表面積、基本統計與機率。
+              </div>
+              <div class="diff-check-indicator" id="t-jun-sel">✓ 已選擇此程度</div>
+            </button>
+
+            <button type="button" class="diff-card" id="card-dse" data-diff="dse">
+              <div class="diff-card-top">
+                <span class="diff-card-title" id="t-dse-title">🎓 全中學程度（DSE）</span>
+                <span class="diff-badge">S1 – S6</span>
+              </div>
+              <div class="diff-topics" id="t-dse-topics">
+                涵蓋：二次方程、對數與指數、圓的性質與切線、圓方程、等差／等比數列、排列組合與機率（nCr）、箱形圖四分位數、三角比與餘弦公式、軌跡與立體幾何。
+              </div>
+              <div class="diff-check-indicator" id="t-dse-sel">✓ 已選擇此程度</div>
+            </button>
+          </div>
+
+          <div class="start-cta-wrap">
+            <button type="button" class="primary-btn" id="btn-start-game">
+              <span id="t-start-btn">🕯️ 推開書房大門，展開調查</span>
+            </button>
+            <div class="feature-footnote" id="t-footnote">
+              自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: ACTIVE ESCAPE ROOM ==================== -->
+      <section id="screen-play" class="screen">
+        <!-- Room HUD (NO mechanism count / NO room count spoilers) -->
+        <div class="room-hud">
+          <div class="hud-left">
+            <span class="room-title-text" id="hud-room-name">神秘數學圖書館</span>
+            <span class="hud-tag" id="hud-diff-tag">初中 S1–S3</span>
+          </div>
+          <div class="hud-right">
+            <div class="hud-metric">⏱ <strong id="hud-timer">00:00</strong></div>
+            <button type="button" class="hud-toggle-btn" id="btn-single-hint">🔍 <span id="lbl-single-hint">提示一個線索</span></button>
+            <button type="button" class="hud-toggle-btn" id="btn-notebook">📓 <span id="lbl-notebook">案件筆記</span></button>
+          </div>
+        </div>
+
+        <!-- 16:9 Pure Interactive Room Scene (NO circles!) -->
+        <div class="scene-wrapper">
+          <div class="scene-frame" id="scene-frame">
+            <img class="scene-bg-img" id="scene-img" alt="Escape Room Scene" />
+            <div class="scene-vignette"></div>
+            <div class="light-fx-layer" id="light-fx-layer"></div>
+            <div class="uv-flash-overlay" id="uv-flash-overlay"></div>
+            <div class="equipped-banner" id="equipped-banner">
+              <span id="equipped-text"></span>
+              <button type="button" class="equipped-cancel" id="btn-unequip">✕</button>
+            </div>
+            <!-- Single-target temporary hint beacon -->
+            <div class="single-hint-marker" id="single-hint-marker">
+              <div class="hint-pulse-halo"></div>
+              <div class="hint-float-pill" id="single-hint-pill"></div>
+            </div>
+            <div id="hit-layer"></div>
+          </div>
+        </div>
+
+        <!-- Detective Narration Bar -->
+        <div class="narration-bar">
+          <span class="narration-icon">🕵️</span>
+          <div class="narration-text" id="narration-text"></div>
+        </div>
+
+        <!-- Bottom Workbench: Inventory + Discovered Clues -->
+        <div class="workbench-row">
+          <div class="tray-box">
+            <div class="tray-header">
+              <div class="tray-title">🎒 <span id="lbl-inv-title">偵探道具欄</span></div>
+              <span class="tray-hint" id="lbl-inv-hint">點選道具後點擊畫面物件使用</span>
+            </div>
+            <div class="inventory-slots" id="inventory-slots"></div>
+          </div>
+          <div class="tray-box">
+            <div class="tray-header">
+              <div class="tray-title">📜 <span id="lbl-clue-title">已發現的密碼線索</span></div>
+              <span class="tray-hint" id="lbl-clue-hint">解開謎團後自動抄錄於此</span>
+            </div>
+            <div class="clue-slots" id="clue-slots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: VICTORY CERTIFICATE ==================== -->
+      <section id="screen-victory" class="screen">
+        <div class="victory-wrap">
+          <div class="certificate">
+            <div class="wax-seal">🗝️</div>
+            <div class="cert-kicker" id="v-kicker">VICTORIAN MATHEMATICAL DETECTIVE GUILD</div>
+            <h2 class="cert-title" id="v-title">神探通關證書</h2>
+            <div class="cert-rank" id="v-rank">傳奇數理大偵探</div>
+            <p class="cert-epilogue" id="v-epilogue"></p>
+
+            <div class="cert-stats">
+              <div class="cert-stat-box">
+                <div class="cert-stat-label" id="v-lbl-time">逃脫總耗時</div>
+                <div class="cert-stat-val" id="v-val-time">00:00</div>
+              </div>
+              <div class="cert-stat-box">
+                <div class="cert-stat-label" id="v-lbl-diff">完成程度</div>
+                <div class="cert-stat-val" id="v-val-diff">S1–S3</div>
+              </div>
+              <div class="cert-stat-box">
+                <div class="cert-stat-label" id="v-lbl-mech">破解機關</div>
+                <div class="cert-stat-val">21 / 21</div>
+              </div>
+              <div class="cert-stat-box">
+                <div class="cert-stat-label" id="v-lbl-hints">使用提示</div>
+                <div class="cert-stat-val" id="v-val-hints">0</div>
+              </div>
+            </div>
+
+            <div class="cert-splits" id="v-splits"></div>
+
+            <div class="cert-actions">
+              <button type="button" class="primary-btn" id="btn-switch-diff">🎓 挑戰另一程度</button>
+              <button type="button" class="secondary-btn cert-btn-dark" id="btn-replay">🔄 重新遊玩</button>
+              <a href="../../" class="secondary-btn cert-btn-dark" id="btn-victory-home">← 返回主頁</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== PUZZLE MODAL ==================== -->
+  <div class="modal-backdrop" id="puzzle-modal" role="dialog" aria-modal="true">
+    <div class="modal-frame" id="puzzle-modal-frame">
+      <div class="modal-head">
+        <div class="modal-head-info">
+          <span class="modal-topic-pill" id="pm-topic"></span>
+          <h3 class="modal-title" id="pm-title"></h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="pm-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="pm-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ROOM TRANSITION MODAL ==================== -->
+  <div class="modal-backdrop" id="transition-modal" role="dialog" aria-modal="true">
+    <div class="transition-card">
+      <div class="transition-icon" id="tr-icon">🚪</div>
+      <h2 id="tr-title"></h2>
+      <p id="tr-text"></p>
+      <button type="button" class="primary-btn" id="tr-next-btn"></button>
+    </div>
+  </div>
+
+  <!-- ==================== NOTEBOOK MODAL (Discovered clues only — no spoilers!) ==================== -->
+  <div class="modal-backdrop" id="notebook-modal" role="dialog" aria-modal="true">
+    <div class="modal-frame">
+      <div class="modal-head">
+        <div class="modal-head-info">
+          <span class="modal-topic-pill" id="nb-pill"></span>
+          <h3 class="modal-title" id="nb-title"></h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="nb-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="notebook-list" id="nb-list"></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="secondary-btn cert-btn-dark" id="btn-back-title">📋 <span id="lbl-back-title">返回標題重選程度</span></button>
+          <button type="button" class="submit-btn" id="nb-ok">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         ROOM BACKGROUND ASSETS
+         ======================================================================= */
+      const ROOM_IMAGES = {
+        room1: "./assets/room1-library.jpg",
+        room2: "./assets/room2-lab.jpg",
+        room3: "./assets/room3-clocktower.jpg"
+      };
+
+      /* =======================================================================
+         WEB AUDIO API — PROCEDURAL DETECTIVE SOUND EFFECTS ENGINE
+         ======================================================================= */
+      const SFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensure() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur, type = "sine", gainVal = 0.12, delay = 0, freqEnd = null) {
+          const c = ensure();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainVal, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        function noise(dur, filterFreq = 1600, gainVal = 0.08, delay = 0) {
+          const c = ensure();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const bufferSize = Math.floor(c.sampleRate * dur);
+          const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const src = c.createBufferSource();
+          src.buffer = buffer;
+          const flt = c.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(filterFreq, t);
+          flt.Q.setValueAtTime(1.5, t);
+          const g = c.createGain();
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(c.destination);
+          src.start(t);
+        }
+
+        return {
+          setMuted(m) { muted = m; },
+          isMuted() { return muted; },
+          click() { tone(520, 0.055, "triangle", 0.085, 0, 260); },
+          switchLamp() { tone(920, 0.035, "square", 0.06, 0, 640); tone(1280, 0.04, "triangle", 0.06, 0.04, 880); },
+          tapWood() { tone(190, 0.06, "sine", 0.07, 0, 120); },
+          dial() { tone(780, 0.045, "square", 0.05, 0, 420); },
+          paper() { noise(0.16, 1900, 0.07, 0); noise(0.11, 2600, 0.045, 0.06); },
+          uv() {
+            tone(190, 0.55, "sine", 0.09, 0, 310);
+            tone(570, 0.52, "triangle", 0.05, 0.04, 620);
+          },
+          gear() {
+            for (let i = 0; i < 4; i++) tone(240 + i * 35, 0.06, "sawtooth", 0.06, i * 0.075, 160);
+          },
+          pickup() {
+            tone(523.25, 0.14, "triangle", 0.11, 0);
+            tone(659.25, 0.16, "triangle", 0.11, 0.09);
+            tone(783.99, 0.24, "sine", 0.12, 0.18);
+          },
+          unlock() {
+            tone(320, 0.07, "square", 0.07, 0, 180);
+            tone(523.25, 0.22, "triangle", 0.11, 0.08);
+            tone(659.25, 0.24, "triangle", 0.11, 0.16);
+            tone(783.99, 0.34, "sine", 0.12, 0.24);
+          },
+          wrong() {
+            tone(175, 0.14, "sawtooth", 0.08, 0, 130);
+            tone(140, 0.18, "sawtooth", 0.08, 0.11, 105);
+          },
+          doorOpen() {
+            noise(0.55, 320, 0.11, 0);
+            tone(110, 0.6, "sawtooth", 0.06, 0, 72);
+            tone(392.0, 0.3, "triangle", 0.1, 0.28);
+            tone(493.88, 0.3, "triangle", 0.1, 0.42);
+            tone(587.33, 0.34, "triangle", 0.11, 0.56);
+            tone(783.99, 0.6, "sine", 0.13, 0.72);
+          }
+        };
+      })();
+
+      /* =======================================================================
+         BILINGUAL UI DICTIONARY (MYSTERIOUS & SPOILER-FREE)
+         ======================================================================= */
+      const UI = {
+        zh: {
+          backHome: "← 返回主頁",
+          soundOn: "音效開",
+          soundOff: "靜音",
+          emblem: "🕵️ 維多利亞機密檔案 · 密室謎案",
+          mainTitle: "數學密室逃脫：神探書房",
+          subtitle: "傳奇數學家西格瑪博士在午夜悄然失蹤，只留下一座燈火微明、重門深鎖的維多利亞書房宅邸。踏入這片未知空間後，一切全憑你的雙眼、直覺與數理推理——仔細探索房內每一處角落，找出隱藏其中的秘密與逃生之路吧。",
+          chooseDiff: "請選擇挑戰程度",
+          junTitle: "🔎 初中程度",
+          junTopics: "涵蓋：有向數、一元一次與聯立方程、百分數與比率、平行線與多邊形角和、畢氏定理、坐標與斜率、相似三角形、體積與表面積、基本統計與機率。",
+          dseTitle: "🎓 全中學程度（DSE）",
+          dseTopics: "涵蓋：二次方程、對數與指數、圓的性質與切線、圓方程、等差／等比數列、排列組合與機率（nCr）、箱形圖四分位數、三角比與餘弦公式、軌跡與立體幾何。",
+          selected: "✓ 已選擇此程度",
+          startBtn: "🕯️ 推開書房大門，展開調查",
+          footnote: "自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示",
+          diffShort: { junior: "初中 S1–S3", dse: "全中學 DSE S1–S6" },
+          singleHintLbl: "提示一個線索",
+          notebookLbl: "案件筆記",
+          invTitle: "偵探道具欄",
+          invHint: "點選道具後點擊畫面物件使用",
+          invEmpty: "尚未拾獲任何道具 — 四處點擊房間角落細心搜查吧。",
+          clueTitle: "已發現的密碼線索",
+          clueHint: "破譯謎團後自動抄錄於此",
+          clueEmpty: "尚未發現密碼線索 — 仔細觀察周遭的細節。",
+          equippedPrefix: "已裝備：",
+          equippedTip: " — 點擊畫面中想測試的物件",
+          wrongItemNarration: (item, obj) => `你嘗試將「${item}」用在「${obj}」上，但似乎毫無動靜。再觀察其他地方吧。`,
+          wrongItemWall: (item) => `你拿著「${item}」四處比劃了一下，這裡並沒有可以對應的機關。`,
+          itemUsedNarration: (item, obj) => `你使用了「${item}」，「${obj}」隨即出現了變化！`,
+          singleHintNarration: (name) => `偵探直覺閃過……不妨仔細檢查一下「${name}」附近！`,
+          alreadySolvedTag: "✓ 已破解",
+          enterAnsPlaceholder: "輸入整數答案",
+          submitAns: "驗證機關",
+          unlockVault: "開啟機關鎖",
+          hint1Btn: "💡 提示 1：解題方向（不扣分）",
+          hint2Btn: "🔎 提示 2：完整步驟（不扣分）",
+          hint1Title: "💡 偵探思路方向：",
+          hint2Title: "🔎 完整推算步驟：",
+          wrongFeedback: "喀噠……機關沒有打開！請再核對一次計算，或點擊下方不扣分偵探提示。",
+          solvedHeader: "✅ 機關解鎖成功！",
+          continueBtn: "繼續探索",
+          needItemPrefix: "此處似乎需要某樣道具：",
+          useNowBtn: (icon, name) => `${icon} 立即使用「${name}」`,
+          missingItemMsg: (name) => `你還缺少「${name}」，先在房間裡再仔細找找看吧！`,
+          installedTag: "✓ 已裝配",
+          nbTitle: "已記錄的調查進展",
+          nbPill: "神探隨身筆記",
+          nbSolved: "✓ 已解開",
+          nbEmpty: "筆記本目前還是空白的——自由點擊房間內各種物件展開調查吧！",
+          backTitle: "返回標題重選程度",
+          closeBtn: "繼續探索",
+          certKicker: "VICTORIAN MATHEMATICAL DETECTIVE GUILD",
+          certTitle: "神探通關證書",
+          certLblTime: "逃脫總耗時",
+          certLblDiff: "完成程度",
+          certLblMech: "破解機關",
+          certLblHints: "使用提示",
+          certSwitchJunior: "🔎 挑戰初中程度 (S1–S3)",
+          certSwitchDse: "🎓 挑戰全中學 DSE (S1–S6)",
+          certReplay: "🔄 重新遊玩本程度",
+          certEpilogue: "月光灑落石階，你已徹底解開西格瑪博士留下的全部重重數理謎團！博士在最後的信箋中寫道：「真正的寶藏，正是你冷靜剖析未知的邏輯與勇氣。」",
+          ranks: ["🏆 傳奇數理大偵探", "🎖️ 首席密室解謎神探", "🔍 資深維多利亞偵探"],
+          roomSplitLabel: (i) => `區域 ${i + 1}`,
+          codeRulePrefix: "已記錄線索：",
+          dialTip: "點按 ▲ / ▼ 撥動黃銅轉盤，完成後按下「開啟機關鎖」",
+          clockTip: "請輸入正確的分鐘刻度（00–59），座鐘指針將隨之撥動：",
+          formatInt: "請輸入精確整數（不需單位）",
+          format3Dial: "請撥動 3 位數黃銅轉盤（000–999）",
+          format4Code: "請依線索順序撥動 4 位數密碼鎖",
+          rewardItem: (icon, name) => `獲得關鍵道具：${icon} ${name}（已收入下方道具欄）`,
+          rewardClue: (sym, val) => `記下密碼線索：${sym} = ${val}（已抄錄至線索欄）`,
+          trNextRoom: "🚪 推門進入下一個空間 →",
+          trFinalBtn: "🌕 步出大門，領取神探證書！",
+          ambientEmpty: [
+            "厚實的胡桃木護牆板，敲了幾下聽起來相當實心，沒有暗格。",
+            "牆角靜悄悄的，只有微弱的微塵在光影中飄浮。",
+            "這片地板踩上去相當堅固，看起來沒有隱藏機關。",
+            "你仔細摸索了這一處，但並沒有發現異常的凹凸或縫隙。"
+          ]
+        },
+        en: {
+          backHome: "← Back to Home",
+          soundOn: "Sound On",
+          soundOff: "Muted",
+          emblem: "🕵️ Victorian Classified Case File · Mystery Escape",
+          mainTitle: "Math Escape: The Detective's Study",
+          subtitle: "Renowned mathematician Dr. Sigma vanished at midnight, leaving behind a dimly lit, locked Victorian manor study. Inside, nothing is handed to you—observe every corner, test objects around the room, and use logic and mathematics to uncover the way out.",
+          chooseDiff: "Choose Your Difficulty Track",
+          junTitle: "🔎 Junior Secondary",
+          junTopics: "Covers: Directed numbers, linear & simultaneous equations, percentages & ratios, parallel lines & polygon angles, Pythagoras' theorem, coordinates & slope, similar triangles, volume, basic statistics & probability.",
+          dseTitle: "🎓 Full Secondary (DSE)",
+          dseTopics: "Covers: Quadratic equations, logarithms & indices, circle & tangent properties, equation of a circle, arithmetic & geometric sequences, nCr probability, box-and-whisker IQR, trigonometry & cosine rule, locus & 3D geometry.",
+          selected: "✓ Track Selected",
+          startBtn: "🕯️ Open the Study Door & Investigate",
+          footnote: "Tap freely anywhere in the room to investigate · Instant EN/中文 toggle · Penalty-free detective hints",
+          diffShort: { junior: "Junior S1–S3", dse: "Full DSE S1–S6" },
+          singleHintLbl: "Hint One Clue",
+          notebookLbl: "Case Notes",
+          invTitle: "Detective Inventory",
+          invHint: "Select an item, then tap an object in the room",
+          invEmpty: "No items found yet — tap objects around the room to explore.",
+          clueTitle: "Discovered Clues",
+          clueHint: "Solved clues are recorded here automatically",
+          clueEmpty: "No passcode clues discovered yet — inspect your surroundings.",
+          equippedPrefix: "Equipped: ",
+          equippedTip: " — Tap an object in the room to try using it",
+          wrongItemNarration: (item, obj) => `You try using "${item}" on "${obj}", but nothing happens. Keep exploring!`,
+          wrongItemWall: (item) => `You wave "${item}" around this spot, but there's no mechanism here.`,
+          itemUsedNarration: (item, obj) => `You used "${item}" — something reacts on "${obj}"!`,
+          singleHintNarration: (name) => `A detective hunch strikes... take a closer look at "${name}"!`,
+          alreadySolvedTag: "✓ Solved",
+          enterAnsPlaceholder: "Enter exact integer",
+          submitAns: "Unlock",
+          unlockVault: "Open Lock",
+          hint1Btn: "💡 Hint 1: Strategy (No Penalty)",
+          hint2Btn: "🔎 Hint 2: Full Steps (No Penalty)",
+          hint1Title: "💡 Detective Strategy:",
+          hint2Title: "🔎 Step-by-Step Walkthrough:",
+          wrongFeedback: "Click... the mechanism didn't budge! Double-check your math or open a penalty-free Detective Hint below.",
+          solvedHeader: "✅ Mechanism Unlocked!",
+          continueBtn: "Keep Exploring",
+          needItemPrefix: "Something seems required here: ",
+          useNowBtn: (icon, name) => `${icon} Use "${name}" Now`,
+          missingItemMsg: (name) => `You don't have "${name}" yet. Keep searching the room!`,
+          installedTag: "✓ Installed",
+          nbTitle: "Recorded Findings",
+          nbPill: "Detective Casebook",
+          nbSolved: "✓ Solved",
+          nbEmpty: "Your casebook is blank so far — tap freely around the room to discover clues!",
+          backTitle: "Return to Title / Switch Track",
+          closeBtn: "Keep Exploring",
+          certKicker: "VICTORIAN MATHEMATICAL DETECTIVE GUILD",
+          certTitle: "Master Detective Certificate",
+          certLblTime: "Total Escape Time",
+          certLblDiff: "Difficulty Track",
+          certLblMech: "Mechanisms",
+          certLblHints: "Hints Used",
+          certSwitchJunior: "🔎 Try Junior Track (S1–S3)",
+          certSwitchDse: "🎓 Try Full DSE Track (S1–S6)",
+          certReplay: "🔄 Replay This Track",
+          certEpilogue: "Silver moonlight pours across the stone steps as every single mathematical secret yields to your deduction! Dr. Sigma's final note reads: \"True treasure lies in a calm mind armed with logic and courage.\"",
+          ranks: ["🏆 Grandmaster Math Sleuth", "🎖️ Chief Escape Inspector", "🔍 Senior Victorian Detective"],
+          roomSplitLabel: (i) => `Stage ${i + 1}`,
+          codeRulePrefix: "Recorded Clues:",
+          dialTip: "Tap ▲ / ▼ to turn the brass tumblers, then press Open Lock",
+          clockTip: "Enter the exact minute mark (00–59) to align the antique clock hand:",
+          formatInt: "Enter an exact integer (no units needed)",
+          format3Dial: "Set the 3-digit brass tumbler lock (000–999)",
+          format4Code: "Align the 4-digit passcode using your discovered clues",
+          rewardItem: (icon, name) => `Item Acquired: ${icon} ${name} (Added to Inventory)`,
+          rewardClue: (sym, val) => `Clue Recorded: ${sym} = ${val} (Saved to Clues)`,
+          trNextRoom: "🚪 Step Into the Next Chamber →",
+          trFinalBtn: "🌕 Step Into the Moonlight — Claim Certificate!",
+          ambientEmpty: [
+            "Solid walnut wood paneling—knocking on it produces no hollow echo.",
+            "Quiet shadows and drifting dust motes. Nothing hidden right here.",
+            "The floorboards feel completely solid underfoot.",
+            "You run your hand across this surface, finding no hidden seam or latch."
+          ]
+        }
+      };
+
+      /* =======================================================================
+         ITEMS REGISTRY
+         ======================================================================= */
+      const ITEMS = {
+        brass_key:  { icon: "🔑", zh: "黃銅小鑰匙", en: "Small Brass Key" },
+        uv_torch:   { icon: "🔦", zh: "紫光手電筒", en: "UV Flashlight" },
+        magnifier:  { icon: "🔍", zh: "偵探放大鏡", en: "Detective Magnifier" },
+        brass_card: { icon: "🗝️", zh: "黃銅門卡",   en: "Brass Keycard" },
+        gear_a:     { icon: "⚙️", zh: "齒輪 A",     en: "Brass Gear A" },
+        gear_b:     { icon: "⚙️", zh: "齒輪 B",     en: "Brass Gear B" },
+        master_key: { icon: "🔑", zh: "鐘樓主鑰匙", en: "Clocktower Master Key" }
+      };
+
+      /* =======================================================================
+         MATHEMATICALLY EXACT INLINE SVG DIAGRAM BUILDERS
+         ======================================================================= */
+      function buildDiagram(mechId, diff, lang, liveVal) {
+        const isZh = lang === "zh";
+        switch (mechId) {
+          case "r1_painting":
+            if (diff === "junior") {
+              // Exact 112° (obtuse top co-interior) & 68° (acute bottom co-interior)
+              return `<svg viewBox="0 0 380 156" width="380" height="156">
+                <!-- Shaded exact co-interior sectors -->
+                <path d="M 210.4 42.0 L 234.4 42.0 A 24 24 0 0 1 201.4 64.3 Z" fill="rgba(28,75,59,0.22)"/>
+                <path d="M 234.4 42.0 A 24 24 0 0 1 201.4 64.3" fill="none" stroke="#1C4B3B" stroke-width="2.2"/>
+                <path d="M 179.6 118.0 L 188.6 95.7 A 24 24 0 0 1 203.6 118.0 Z" fill="rgba(200,155,75,0.32)"/>
+                <path d="M 188.6 95.7 A 24 24 0 0 1 203.6 118.0" fill="none" stroke="#8C6627" stroke-width="2.2"/>
+                <!-- Parallel lines AB || CD -->
+                <line x1="36" y1="42" x2="344" y2="42" stroke="#241B13" stroke-width="2.6"/>
+                <line x1="36" y1="118" x2="344" y2="118" stroke="#241B13" stroke-width="2.6"/>
+                <!-- Parallel arrows -->
+                <path d="M98 36 L108 42 L98 48 M98 112 L108 118 L98 124" fill="none" stroke="#1C4B3B" stroke-width="2.2"/>
+                <!-- Exact transversal line -->
+                <line x1="222.5" y1="12" x2="169.1" y2="144" stroke="#8C6627" stroke-width="2.6"/>
+                <!-- Labels -->
+                <text x="20" y="46" font-size="13" font-weight="800" fill="#241B13">A</text>
+                <text x="352" y="46" font-size="13" font-weight="800" fill="#241B13">B</text>
+                <text x="20" y="122" font-size="13" font-weight="800" fill="#241B13">C</text>
+                <text x="352" y="122" font-size="13" font-weight="800" fill="#241B13">D</text>
+                <text x="234" y="69" font-size="13" font-weight="800" fill="#1C4B3B">(12x + 16)°</text>
+                <text x="212" y="109" font-size="13" font-weight="800" fill="#8C4A19">(8x + 4)°</text>
+                <text x="284" y="25" font-size="12" font-weight="700" fill="#5C4B3B">AB ∥ CD</text>
+              </svg>`;
+            }
+            // Exact 6-8-10 right triangle: O=(128,86), r=60, A=(164,38), P=(228,86)
+            return `<svg viewBox="0 0 360 165" width="360" height="165">
+              <circle cx="128" cy="86" r="60" fill="rgba(200,155,75,0.12)" stroke="#241B13" stroke-width="2.5"/>
+              <circle cx="128" cy="86" r="3.5" fill="#241B13"/>
+              <!-- Radius OA -->
+              <line x1="128" y1="86" x2="164" y2="38" stroke="#1C4B3B" stroke-width="2.5"/>
+              <!-- Exact Tangent PA -->
+              <line x1="164" y1="38" x2="228" y2="86" stroke="#8C6627" stroke-width="2.6"/>
+              <!-- Hypotenuse OP -->
+              <line x1="128" y1="86" x2="228" y2="86" stroke="#241B13" stroke-width="2" stroke-dasharray="5 4"/>
+              <!-- Exact orthogonal right-angle symbol at A -->
+              <polyline points="157.4,46.8 166.2,53.4 172.8,44.6" fill="none" stroke="#1C4B3B" stroke-width="2"/>
+              <circle cx="164" cy="38" r="3" fill="#241B13"/>
+              <circle cx="228" cy="86" r="3" fill="#241B13"/>
+              <text x="112" y="91" font-size="13" font-weight="800" fill="#241B13">O</text>
+              <text x="162" y="27" font-size="13" font-weight="800" fill="#241B13">A</text>
+              <text x="236" y="91" font-size="13" font-weight="800" fill="#241B13">P</text>
+              <text x="108" y="61" font-size="13" font-weight="800" fill="#1C4B3B">r = ?</text>
+              <text x="206" y="54" font-size="13" font-weight="800" fill="#8C4A19">PA = 8 cm</text>
+              <text x="164" y="106" font-size="13" font-weight="800" fill="#241B13">OP = 10 cm</text>
+            </svg>`;
+
+          case "r1_bookshelf":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 360 140" width="360" height="140">
+                <polygon points="75,115 265,115 75,28" fill="rgba(200,155,75,0.18)" stroke="#241B13" stroke-width="2.6"/>
+                <polyline points="75,101 89,101 89,115" fill="none" stroke="#1C4B3B" stroke-width="2"/>
+                <text x="32" y="76" font-size="13" font-weight="700" fill="#1C4B3B">5 cm</text>
+                <text x="152" y="133" font-size="13" font-weight="700" fill="#1C4B3B">12 cm</text>
+                <text x="178" y="64" font-size="14" font-weight="800" fill="#8F2D28">c = ? cm</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 360 90" width="360" height="90">
+              <rect x="24" y="14" width="312" height="62" rx="10" fill="#241B13" stroke="#C89B4B" stroke-width="2"/>
+              <text x="180" y="53" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="800" fill="#E7C37A">log₂(x − 3) + log₂(4) = 5</text>
+            </svg>`;
+
+          case "r1_parchment":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 360 135" width="360" height="135">
+                <line x1="30" y1="108" x2="330" y2="108" stroke="rgba(180,155,255,0.45)" stroke-width="1.5"/>
+                <line x1="120" y1="12" x2="120" y2="126" stroke="rgba(180,155,255,0.45)" stroke-width="1.5"/>
+                <line x1="78" y1="98" x2="262" y2="28" stroke="#A685FF" stroke-width="2.8"/>
+                <circle cx="78" cy="98" r="5" fill="#7CF3C9"/>
+                <circle cx="262" cy="28" r="5" fill="#7CF3C9"/>
+                <text x="38" y="90" font-size="13" font-weight="700" fill="#E9DEFF">P(-2, 1)</text>
+                <text x="270" y="34" font-size="13" font-weight="700" fill="#E9DEFF">Q(4, 19)</text>
+                <text x="175" y="84" font-size="13" font-weight="700" fill="#7CF3C9">${isZh ? "斜率 m = ?" : "Slope m = ?"}</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 360 95" width="360" height="95">
+              <rect x="18" y="16" width="324" height="62" rx="10" fill="rgba(124,92,255,0.16)" stroke="#A685FF" stroke-width="1.8"/>
+              <text x="180" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#EFE8FF">T(3) = 14  →  T(4), T(5), T(6)  →  T(7) = 34</text>
+              <text x="180" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#7CF3C9">${isZh ? "等差數列公差 d = ?" : "Arithmetic Common Difference d = ?"}</text>
+            </svg>`;
+
+          case "r1_clock": {
+            const mins = Number.isFinite(liveVal) ? Math.max(0, Math.min(59, liveVal)) : 0;
+            const rad = ((mins / 60) * 360 - 90) * Math.PI / 180;
+            const mx = 80 + 44 * Math.cos(rad);
+            const my = 80 + 44 * Math.sin(rad);
+            let ticks = "";
+            for (let i = 0; i < 12; i++) {
+              const a = (i * 30 - 90) * Math.PI / 180;
+              ticks += `<line x1="${(80 + 50*Math.cos(a)).toFixed(1)}" y1="${(80 + 50*Math.sin(a)).toFixed(1)}" x2="${(80 + 57*Math.cos(a)).toFixed(1)}" y2="${(80 + 57*Math.sin(a)).toFixed(1)}" stroke="#2C2014" stroke-width="2"/>`;
+            }
+            return `<svg viewBox="0 0 360 160" width="360" height="160">
+              <circle cx="80" cy="80" r="62" fill="#FFFDF6" stroke="#8C6627" stroke-width="5"/>
+              ${ticks}
+              <line x1="80" y1="80" x2="80" y2="50" stroke="#2C2014" stroke-width="4" stroke-linecap="round"/>
+              <line x1="80" y1="80" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#8F2D28" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="80" cy="80" r="4.5" fill="#C89B4B"/>
+              <text x="172" y="64" font-size="14" font-weight="700" fill="#241B13">${isZh ? "目前指針刻度：" : "Current Minute Mark:"}</text>
+              <text x="172" y="102" font-family="ui-monospace, monospace" font-size="30" font-weight="800" fill="#1C4B3B">${String(mins).padStart(2, "0")} ${isZh ? "分" : "min"}</text>
+            </svg>`;
+          }
+
+          case "r2_tubes":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 380 120" width="380" height="120">
+                <rect x="42" y="20" width="34" height="74" rx="14" fill="rgba(28,75,59,0.18)" stroke="#1C4B3B" stroke-width="2.4"/>
+                <rect x="45" y="54" width="28" height="37" rx="11" fill="#2B8A68"/>
+                <text x="59" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#241B13">20 mL (10%)</text>
+                <text x="112" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#8C6627">+</text>
+                <rect x="148" y="20" width="34" height="74" rx="14" fill="rgba(200,155,75,0.2)" stroke="#8C6627" stroke-width="2.4"/>
+                <rect x="151" y="44" width="28" height="47" rx="11" fill="#D8A03F"/>
+                <text x="165" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#241B13">30 mL (5%)</text>
+                <text x="220" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#8C6627">=</text>
+                <rect x="258" y="16" width="52" height="78" rx="16" fill="rgba(28,75,59,0.12)" stroke="#241B13" stroke-width="2.5"/>
+                <rect x="262" y="34" width="44" height="56" rx="12" fill="#5D9A54"/>
+                <text x="284" y="69" text-anchor="middle" font-size="15" font-weight="800" fill="#FFF">? %</text>
+                <text x="284" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">50 mL</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 360 90" width="360" height="90">
+              <rect x="34" y="14" width="292" height="62" rx="10" fill="#1C3D31" stroke="#C89B4B" stroke-width="2"/>
+              <text x="180" y="54" text-anchor="middle" font-family="ui-monospace, monospace" font-size="23" font-weight="800" fill="#F2D18B">2^(x + 1) + 2^x = 48</text>
+            </svg>`;
+
+          case "r2_scale":
+            return `<svg viewBox="0 0 380 125" width="380" height="125">
+              <line x1="190" y1="26" x2="190" y2="108" stroke="#8C6627" stroke-width="4"/>
+              <line x1="150" y1="108" x2="230" y2="108" stroke="#8C6627" stroke-width="5" stroke-linecap="round"/>
+              <line x1="78" y1="38" x2="302" y2="38" stroke="#C89B4B" stroke-width="4" stroke-linecap="round"/>
+              <path d="M52 78 Q78 96 104 78 Z" fill="#C89B4B" stroke="#6E4E1B" stroke-width="2"/>
+              <line x1="78" y1="38" x2="56" y2="78" stroke="#8C6627" stroke-width="1.5"/>
+              <line x1="78" y1="38" x2="100" y2="78" stroke="#8C6627" stroke-width="1.5"/>
+              <path d="M276 78 Q302 96 328 78 Z" fill="#C89B4B" stroke="#6E4E1B" stroke-width="2"/>
+              <line x1="302" y1="38" x2="280" y2="78" stroke="#8C6627" stroke-width="1.5"/>
+              <line x1="302" y1="38" x2="324" y2="78" stroke="#8C6627" stroke-width="1.5"/>
+              <text x="190" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">${diff === "junior" ? "2g + 3b = 31  |  4g + b = 37" : "x² − 12x + 35 = 0  (α, β)"}</text>
+            </svg>`;
+
+          case "r2_scroll":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 380 95" width="380" height="95">
+                <rect x="14" y="18" width="352" height="58" rx="10" fill="#FFFBF0" stroke="#8C6627" stroke-width="2"/>
+                <text x="190" y="45" text-anchor="middle" font-family="ui-monospace, monospace" font-size="18" font-weight="800" fill="#241B13">2,  3,  5,  [ x ],  7,  9,  10</text>
+                <text x="190" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">${isZh ? "由小至大排列 · 平均數 = 6" : "Ascending Order · Mean = 6"}</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 380 132" width="380" height="132">
+              <line x1="32" y1="102" x2="348" y2="102" stroke="#5C4B3B" stroke-width="1.8"/>
+              <line x1="55" y1="54" x2="115" y2="54" stroke="#241B13" stroke-width="2.4"/>
+              <line x1="55" y1="40" x2="55" y2="68" stroke="#241B13" stroke-width="2.4"/>
+              <rect x="115" y="34" width="135" height="40" fill="rgba(28,75,59,0.22)" stroke="#1C4B3B" stroke-width="2.6"/>
+              <line x1="175" y1="34" x2="175" y2="74" stroke="#8F2D28" stroke-width="2.8"/>
+              <line x1="250" y1="54" x2="340" y2="54" stroke="#241B13" stroke-width="2.4"/>
+              <line x1="340" y1="40" x2="340" y2="68" stroke="#241B13" stroke-width="2.4"/>
+              <text x="55" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#5C4B3B">11</text>
+              <text x="115" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#1C4B3B">Q₁=15</text>
+              <text x="175" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#8F2D28">19</text>
+              <text x="250" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#1C4B3B">Q₃=24</text>
+              <text x="340" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#5C4B3B">30</text>
+              <text x="190" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#5C4B3B">${isZh ? "箱形圖（求四分位數間距 IQR）" : "Box-and-Whisker Diagram (Find IQR)"}</text>
+            </svg>`;
+
+          case "r2_cabinet":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 380 125" width="380" height="125">
+                <polygon points="45,102 115,102 80,52" fill="rgba(28,75,59,0.18)" stroke="#1C4B3B" stroke-width="2.4"/>
+                <text x="80" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">${isZh ? "周界 48 cm" : "Perim 48 cm"}</text>
+                <text x="148" y="76" font-size="18" font-weight="800" fill="#8C6627">∼</text>
+                <polygon points="188,105 335,105 262,18" fill="rgba(200,155,75,0.22)" stroke="#8C6627" stroke-width="2.6"/>
+                <text x="262" y="120" text-anchor="middle" font-size="12" font-weight="800" fill="#8F2D28">${isZh ? "對應邊比 2 : 5 · 周界 = ?" : "Side Ratio 2 : 5 · Perim = ?"}</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 360 125" width="360" height="125">
+              <polygon points="75,105 215,105 215,0" transform="translate(0,18) scale(1,0.83)" fill="rgba(200,155,75,0.2)" stroke="#241B13" stroke-width="2.4"/>
+              <polyline points="203,105 203,93 215,93" fill="none" stroke="#1C4B3B" stroke-width="2"/>
+              <text x="110" y="99" font-size="14" font-weight="800" fill="#1C4B3B">θ</text>
+              <text x="228" y="70" font-size="13" font-weight="700" fill="#8F2D28">3</text>
+              <text x="145" y="120" font-size="13" font-weight="700" fill="#1C4B3B">4</text>
+              <text x="132" y="54" font-size="13" font-weight="700" fill="#5C4B3B">5</text>
+              <text x="296" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#241B13">tan θ = 3/4</text>
+            </svg>`;
+
+          case "r3_telescope":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 380 132" width="380" height="132">
+                <line x1="25" y1="112" x2="355" y2="112" stroke="#5C4B3B" stroke-width="2"/>
+                <line x1="65" y1="22" x2="65" y2="112" stroke="#241B13" stroke-width="4"/>
+                <line x1="65" y1="22" x2="195" y2="112" stroke="#C89B4B" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="42" y="70" font-size="13" font-weight="800" fill="#8F2D28">h</text>
+                <text x="128" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">18 m</text>
+                <line x1="255" y1="72" x2="255" y2="112" stroke="#1C4B3B" stroke-width="3.5"/>
+                <line x1="255" y1="72" x2="315" y2="112" stroke="#C89B4B" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="234" y="96" font-size="12" font-weight="700" fill="#1C4B3B">2 m</text>
+                <text x="285" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">3 m</text>
+              </svg>`;
+            }
+            // Exact 60° triangle: O=(105,114), A=(153.8,29.6), B=(261,114)
+            return `<svg viewBox="0 0 380 136" width="380" height="136">
+              <path d="M 105 114 L 119.0 89.8 A 28 28 0 0 1 133.0 114 Z" fill="rgba(143,45,40,0.18)"/>
+              <path d="M 119.0 89.8 A 28 28 0 0 1 133.0 114" fill="none" stroke="#8F2D28" stroke-width="2"/>
+              <polygon points="105,114 261,114 153.8,29.6" fill="rgba(28,75,59,0.12)" stroke="#241B13" stroke-width="2.4"/>
+              <text x="88" y="119" font-size="13" font-weight="800" fill="#241B13">O</text>
+              <text x="150" y="21" font-size="13" font-weight="800" fill="#241B13">A</text>
+              <text x="268" y="119" font-size="13" font-weight="800" fill="#241B13">B</text>
+              <text x="136" y="106" font-size="12" font-weight="800" fill="#8F2D28">60°</text>
+              <text x="80" y="66" font-size="12" font-weight="700" fill="#1C4B3B">15 km</text>
+              <text x="184" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">24 km</text>
+              <text x="226" y="64" font-size="13" font-weight="800" fill="#8F2D28">AB = ?</text>
+            </svg>`;
+
+          case "r3_compass":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 360 135" width="360" height="135">
+                <polygon points="180,16 262,56 232,120 128,120 98,56" fill="rgba(200,155,75,0.2)" stroke="#241B13" stroke-width="2.4"/>
+                <text x="180" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">100°</text>
+                <text x="240" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">115°</text>
+                <text x="218" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">95°</text>
+                <text x="142" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">120°</text>
+                <text x="122" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#8F2D28">?°</text>
+              </svg>`;
+            }
+            // Exact 120° true bearing: A=(95,48), B=(233.6,48), C=(233.6,128)
+            return `<svg viewBox="0 0 360 144" width="360" height="144">
+              <path d="M 95 48 L 95 24 A 24 24 0 0 1 115.8 60 Z" fill="rgba(143,45,40,0.18)"/>
+              <path d="M 95 24 A 24 24 0 0 1 115.8 60" fill="none" stroke="#8F2D28" stroke-width="2.2"/>
+              <line x1="95" y1="18" x2="95" y2="112" stroke="#5C4B3B" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <text x="95" y="13" text-anchor="middle" font-size="12" font-weight="800" fill="#1C4B3B">N (000°)</text>
+              <line x1="95" y1="48" x2="233.6" y2="48" stroke="#1C4B3B" stroke-width="2.6"/>
+              <line x1="233.6" y1="48" x2="233.6" y2="128" stroke="#1C4B3B" stroke-width="2.6"/>
+              <line x1="95" y1="48" x2="233.6" y2="128" stroke="#8F2D28" stroke-width="2.4"/>
+              <polyline points="222,48 222,60 233.6,60" fill="none" stroke="#1C4B3B" stroke-width="1.8"/>
+              <text x="80" y="53" font-size="13" font-weight="800" fill="#241B13">A</text>
+              <text x="242" y="52" font-size="13" font-weight="800" fill="#241B13">B</text>
+              <text x="242" y="132" font-size="13" font-weight="800" fill="#241B13">C</text>
+              <text x="166" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">8√3 km (E)</text>
+              <text x="275" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1C4B3B">8 km (S)</text>
+            </svg>`;
+
+          case "r3_gears":
+            if (diff === "junior") {
+              return `<svg viewBox="0 0 360 125" width="360" height="125">
+                <ellipse cx="120" cy="30" rx="46" ry="14" fill="rgba(200,155,75,0.28)" stroke="#241B13" stroke-width="2.2"/>
+                <line x1="74" y1="30" x2="74" y2="96" stroke="#241B13" stroke-width="2.2"/>
+                <line x1="166" y1="30" x2="166" y2="96" stroke="#241B13" stroke-width="2.2"/>
+                <path d="M74 96 A46 14 0 0 0 166 96" fill="rgba(200,155,75,0.18)" stroke="#241B13" stroke-width="2.2"/>
+                <text x="195" y="54" font-size="13" font-weight="700" fill="#1C4B3B">${isZh ? "底面積 = 15 cm²" : "Base Area = 15 cm²"}</text>
+                <text x="195" y="78" font-size="13" font-weight="700" fill="#1C4B3B">${isZh ? "體積 V = 135 cm³" : "Volume V = 135 cm³"}</text>
+                <text x="195" y="102" font-size="13" font-weight="800" fill="#8F2D28">${isZh ? "高 h = ? cm" : "Height h = ? cm"}</text>
+              </svg>`;
+            }
+            return `<svg viewBox="0 0 360 130" width="360" height="130">
+              <polygon points="118,16 58,92 146,108 184,78" fill="rgba(200,155,75,0.2)" stroke="#241B13" stroke-width="2.2"/>
+              <line x1="118" y1="16" x2="146" y2="108" stroke="#241B13" stroke-width="2"/>
+              <line x1="118" y1="16" x2="122" y2="85" stroke="#8F2D28" stroke-width="2" stroke-dasharray="4 3"/>
+              <text x="128" y="64" font-size="12" font-weight="800" fill="#8F2D28">h</text>
+              <text x="200" y="48" font-size="13" font-weight="700" fill="#1C4B3B">${isZh ? "正方形底邊 = 6 cm" : "Square Base = 6 cm"}</text>
+              <text x="200" y="72" font-size="13" font-weight="700" fill="#1C4B3B">${isZh ? "體積 V = 96 cm³" : "Volume V = 96 cm³"}</text>
+              <text x="200" y="96" font-size="13" font-weight="800" fill="#8F2D28">${isZh ? "高 h = ? cm" : "Height h = ? cm"}</text>
+            </svg>`;
+
+          default:
+            return "";
+        }
+      }
+
+      /* =======================================================================
+         ALL 3 ROOMS: INTERACTIVE DECOYS (INCLUDING TOGGLEABLE LIGHTS) + 21 MECHANISMS
+         ======================================================================= */
+      const ROOMS = [
+        /* ================= ROOM 1 ================= */
+        {
+          id: "room1",
+          imgKey: "room1",
+          name: { zh: "神秘數學圖書館", en: "The Enigma Library" },
+          intro: {
+            zh: "沉重的胡桃木門在身後悄然反鎖。燭火搖曳，祖母綠檯燈在寂靜的房間裡泛著微光——自由點擊四周的擺設與角落，探索這間書房隱藏的秘密吧。",
+            en: "The heavy walnut door latches quietly behind you. Candlelight flickers beside the emerald banker's lamp—tap freely around the study to uncover its secrets."
+          },
+          clueSlots: [
+            { id: "A", label: { zh: "線索 A", en: "Clue A" } },
+            { id: "B", label: { zh: "線索 B", en: "Clue B" } },
+            { id: "C", label: { zh: "線索 C", en: "Clue C" } }
+          ],
+          transition: {
+            icon: "🔑",
+            title: { zh: "黃銅保險箱應聲而開！", en: "The Brass Safe Swings Open!" },
+            text: {
+              zh: "保險箱裡靜靜躺著一把刻有 Σ 符號的銅鑰匙與字條：「書房只是序章，沿著暗梯往下走吧。」你打開隱藏的木門，步入下一個空間……",
+              en: "Inside lies a copper key engraved with Σ and a note: \"This study is merely the prologue. Descend the hidden stairs.\" You unlock the secret door and step inside..."
+            }
+          },
+          decoys: [
+            {
+              id: "d1_lamp", x: 51.8, y: 57.5, w: 8.5, h: 17,
+              toggleLight: true, mainLamp: true, spotSize: 28,
+              name: { zh: "祖母綠銀行檯燈", en: "Emerald Banker's Lamp" },
+              onText: { zh: "咔噠！你拉動銅鏈打開了祖母綠銀行檯燈，暖光重新照亮書桌。", en: "Click! You pull the brass chain and turn the emerald banker's lamp back ON." },
+              offText: { zh: "咔噠！你拉動銅鏈關掉了祖母綠銀行檯燈，書房光線瞬間暗了下來。", en: "Click! You pull the brass chain and switch the emerald banker's lamp OFF." }
+            },
+            {
+              id: "d1_candle", x: 22.3, y: 31.5, w: 4.5, h: 13,
+              toggleLight: true, spotSize: 16,
+              name: { zh: "壁掛燭台", en: "Wall Candle Sconce" },
+              onText: { zh: "你重新點燃了壁掛燭台，暖黃的火苗輕輕搖曳。", en: "You relight the wall candle sconce; its warm amber flame flickers softly." },
+              offText: { zh: "呼——你輕輕吹熄了這支壁掛蠟燭，升起一縷細煙。", en: "Whoosh—you snuff out the wall candle, leaving a thin wisp of smoke." }
+            },
+            {
+              id: "d1_books_top", x: 10.5, y: 27.0, w: 16, h: 24, sound: "paper",
+              name: { zh: "上層古書", en: "Upper Shelf Books" },
+              text: { zh: "幾排泛黃的《歐幾里得幾何原本》與普通典籍，翻了翻書頁之間什麼也沒夾著。", en: "Ordinary leather-bound volumes of Euclid's Elements—nothing tucked between the pages." }
+            },
+            {
+              id: "d1_books_bot", x: 10.5, y: 72.0, w: 16, h: 22, sound: "paper",
+              name: { zh: "下層藏書與小地球儀", en: "Lower Books & Small Globe" },
+              text: { zh: "只是幾本厚重的拉丁文辭典和一只舊地球儀擺設，輕推了幾下紋絲不動。", en: "Heavy Latin dictionaries and an ordinary dusty globe—firmly in place with no hidden switch." }
+            },
+            {
+              id: "d1_chair", x: 31.0, y: 60.5, w: 10, h: 14, sound: "tapWood",
+              name: { zh: "深褐皮革扶手椅", en: "Tufted Leather Armchair" },
+              text: { zh: "一張典雅的維多利亞釘扣皮革椅，椅背還留有些許餘溫，西格瑪博士顯然離開不久。", en: "A tufted brown leather armchair. The cushion still feels slightly warm—Dr. Sigma left not long ago." }
+            },
+            {
+              id: "d1_globe", x: 23.2, y: 60.0, w: 6, h: 14, sound: "click",
+              name: { zh: "桌上迷你儀器擺飾", en: "Desk Brass Ornament" },
+              text: { zh: "一座精緻的桌面小渾天儀擺飾，轉了幾圈只發出輕微金屬聲，沒有機關。", en: "A decorative miniature brass sphere on the desk. It spins smoothly, but triggers no mechanism." }
+            },
+            {
+              id: "d1_window_l", x: 46.2, y: 35.0, w: 9, h: 34, sound: "tapWood",
+              name: { zh: "拱形雨窗", en: "Arched Window" },
+              text: { zh: "窗外細雨斜飄，冰冷的鐵框緊緊鎖著，看來無法從這裡離開。", en: "Rain streaks down the locked Gothic windowpanes—there's no way out through here." }
+            },
+            {
+              id: "d1_window_r", x: 96.0, y: 31.0, w: 8, h: 52, sound: "tapWood",
+              name: { zh: "右側高窗", en: "Right Tall Window" },
+              text: { zh: "深沉的夜幕籠罩著窗外，窗台上的幾本舊書也只是普通讀物。", en: "Dark midnight clouds gather outside. The few books on the sill are completely ordinary." }
+            },
+            {
+              id: "d1_floor_books", x: 63.5, y: 74.5, w: 8, h: 15, sound: "paper",
+              name: { zh: "地上舊書堆", en: "Floor Book Stack" },
+              text: { zh: "兩疊隨手堆放的普通數學年鑑與草稿冊，裡頭沒有藏任何線索。", en: "Two dusty stacks of ordinary mathematical journals—nothing hidden inside." }
+            },
+            {
+              id: "d1_rug", x: 44.0, y: 94.5, w: 42, h: 9, sound: "paper",
+              name: { zh: "織花地毯", en: "Victorian Rug" },
+              text: { zh: "你掀起復古織花地毯的一角察看，底下只有整齊拼合的胡桃木地板。", en: "You lift the corner of the woven rug—only solid walnut floorboards underneath." }
+            }
+          ],
+          mechanisms: [
+            {
+              id: "r1_desk", x: 44.5, y: 76.5, w: 16, h: 16,
+              name: { zh: "書桌抽屜密碼鎖", en: "Desk Drawer Lock" },
+              rewardItem: "brass_key",
+              story: {
+                zh: "厚重胡桃木書桌的中央抽屜裝著黃銅密碼鎖，桌面上留著一頁墨跡未乾的算稿。",
+                en: "The central drawer of the walnut desk is sealed by a brass lock, beside a freshly inked calculation sheet."
+              },
+              junior: {
+                topic: { zh: "一元一次方程與有向數", en: "Linear Equations & Directed Numbers" },
+                q: { zh: "解方程以得出抽屜密碼 x：\n3(x − 4) − 2(−5) = 25", en: "Solve for x to unlock the desk drawer:\n3(x − 4) − 2(−5) = 25" },
+                ans: "9",
+                h1: { zh: "先展開括號，並特別注意「負負得正」：−2(−5) = +10。", en: "Expand the brackets carefully, noting that −2(−5) = +10." },
+                h2: { zh: "3x − 12 + 10 = 25 ⇒ 3x − 2 = 25 ⇒ 3x = 27 ⇒ x = 9。", en: "3x − 12 + 10 = 25 ⇒ 3x − 2 = 25 ⇒ 3x = 27 ⇒ x = 9." }
+              },
+              dse: {
+                topic: { zh: "二次方程", en: "Quadratic Equations" },
+                q: { zh: "解二次方程 x² − 11x + 28 = 0，並輸入其中「較大的根」以打開書桌抽屜。", en: "Solve x² − 11x + 28 = 0 and enter the LARGER root to unlock the drawer." },
+                ans: "7",
+                h1: { zh: "嘗試因式分解為 (x − a)(x − b) = 0，找相加為 11、相乘為 28 的兩個整數。", en: "Factorize into (x − a)(x − b) = 0 using two integers that add to 11 and multiply to 28." },
+                h2: { zh: "(x − 4)(x − 7) = 0 ⇒ x = 4 或 x = 7，較大的根為 7。", en: "(x − 4)(x − 7) = 0 ⇒ x = 4 or x = 7. The larger root is 7." }
+              }
+            },
+            {
+              id: "r1_painting", x: 32.5, y: 32.5, w: 14.5, h: 34,
+              name: { zh: "牆上幾何油畫", en: "Geometric Oil Painting" },
+              clueId: "A",
+              story: {
+                zh: "鎏金畫框內繪有神聖幾何圖案，畫布角落以金粉標示著一組角度與線段，解開它即可獲得「密碼線索 A」。",
+                en: "Inside the gilded frame lies a geometric diagram marked in gold leaf. Solve it to uncover Clue A."
+              },
+              junior: {
+                topic: { zh: "平行線與同旁內角", en: "Parallel Lines & Co-interior Angles" },
+                q: { zh: "如圖所示，畫中直線 AB ∥ CD，截線與平行線形成一對同旁內角，分別為 (12x + 16)° 與 (8x + 4)°。求 x 的值（即線索 A）。", en: "In the painting, AB ∥ CD, and a transversal forms co-interior angles (12x + 16)° and (8x + 4)°. Find x (Clue A)." },
+                ans: "8",
+                h1: { zh: "兩條平行線之間的同旁內角互補，其和必等於 180°。", en: "Co-interior angles between parallel lines are supplementary (sum = 180°)." },
+                h2: { zh: "(12x + 16) + (8x + 4) = 180 ⇒ 20x + 20 = 180 ⇒ 20x = 160 ⇒ x = 8。", en: "(12x + 16) + (8x + 4) = 180 ⇒ 20x + 20 = 180 ⇒ 20x = 160 ⇒ x = 8." }
+              },
+              dse: {
+                topic: { zh: "圓的性質與切線", en: "Circle Properties & Tangents" },
+                q: { zh: "如圖，切線 PA 於點 A 與圓心為 O 的圓相切。已知切線長 PA = 8 cm，OP = 10 cm，求此圓的半徑 r（cm）（即線索 A）。", en: "Tangent PA touches the circle (centre O) at A. Given PA = 8 cm and OP = 10 cm, find radius r (cm) for Clue A." },
+                ans: "6",
+                h1: { zh: "利用「切線垂直於半徑」（∠OAP = 90°），對直角三角形 △OAP 應用畢氏定理。", en: "Since tangent ⊥ radius (∠OAP = 90°), apply Pythagoras' theorem to △OAP." },
+                h2: { zh: "r² + 8² = 10² ⇒ r² = 100 − 64 = 36 ⇒ r = 6（cm）。", en: "r² + 8² = 10² ⇒ r² = 36 ⇒ r = 6 cm." }
+              }
+            },
+            {
+              id: "r1_bookshelf", x: 11.5, y: 53.5, w: 14, h: 15,
+              name: { zh: "古籍書架暗格", en: "Secret Bookshelf Compartment" },
+              rewardItem: "uv_torch",
+              story: {
+                zh: "左側書架中層透出微弱光暈，推開書背竟藏著一塊暗格機關，解對謎題即可拉出暗格！",
+                en: "A subtle glow emanates from the middle shelf of the bookcase, concealing a hidden latch!"
+              },
+              junior: {
+                topic: { zh: "畢氏定理", en: "Pythagoras' Theorem" },
+                q: { zh: "書架暗格內有一塊直角三角形黃銅楔子，兩條直角邊分別長 5 cm 及 12 cm。求斜邊長度 c（cm）以彈開暗格。", en: "A right-angled brass wedge inside the shelf has legs of 5 cm and 12 cm. Find its hypotenuse c (cm) to release the latch." },
+                ans: "13",
+                h1: { zh: "應用畢氏定理：c² = a² + b²。", en: "Apply Pythagoras' theorem: c² = a² + b²." },
+                h2: { zh: "c² = 5² + 12² = 25 + 144 = 169 ⇒ c = √169 = 13（cm）。", en: "c² = 5² + 12² = 169 ⇒ c = 13 cm." }
+              },
+              dse: {
+                topic: { zh: "對數方程", en: "Logarithmic Equations" },
+                q: { zh: "解對數方程以彈開古籍暗格：\nlog₂(x − 3) + log₂(4) = 5", en: "Solve the logarithmic equation to release the shelf:\nlog₂(x − 3) + log₂(4) = 5" },
+                ans: "11",
+                h1: { zh: "利用對數性質 logₐM + logₐN = logₐ(MN)，再轉換成指數式 2⁵ = 32。", en: "Combine using logₐM + logₐN = logₐ(MN), then convert to 2⁵ = 32." },
+                h2: { zh: "log₂[4(x − 3)] = 5 ⇒ 4(x − 3) = 32 ⇒ x − 3 = 8 ⇒ x = 11。", en: "4(x − 3) = 32 ⇒ x − 3 = 8 ⇒ x = 11." }
+              }
+            },
+            {
+              id: "r1_parchment", x: 60.5, y: 35.5, w: 10, h: 26,
+              name: { zh: "牆上空白羊皮紙", en: "Blank Wall Parchment" },
+              requiresItem: "uv_torch",
+              uvVisual: true,
+              clueId: "B",
+              story: {
+                zh: "在紫光手電筒的照射下，原本空白的羊皮紙浮現出發出幽藍螢光的隱形墨水題目！",
+                en: "Under the UV flashlight beam, glowing violet ink materializes across the previously blank parchment!"
+              },
+              lockedStory: {
+                zh: "牆上釘著一張看似完全空白的舊羊皮紙，燭光下什麼也看不見……或許需要某種特殊光源才能照出隱藏字跡？",
+                en: "A seemingly blank sheet of parchment hangs on the wall. Candlelight shows nothing... Perhaps a special light could expose invisible ink?"
+              },
+              junior: {
+                topic: { zh: "坐標與直線斜率", en: "Coordinates & Slope" },
+                q: { zh: "紫光顯現出兩顆星點 P(−2, 1) 與 Q(4, 19)。求直線 PQ 的斜率 m（即線索 B）。", en: "UV ink reveals two points P(−2, 1) and Q(4, 19). Find the slope m of line PQ (Clue B)." },
+                ans: "3",
+                h1: { zh: "斜率公式為 m = (y₂ − y₁) / (x₂ − x₁)，注意分母減去負數會變成加法。", en: "Use m = (y₂ − y₁) / (x₂ − x₁), watching the double negative." },
+                h2: { zh: "m = (19 − 1) / (4 − (−2)) = 18 / 6 = 3。", en: "m = (19 − 1) / (4 − (−2)) = 18 / 6 = 3." }
+              },
+              dse: {
+                topic: { zh: "等差數列", en: "Arithmetic Sequences" },
+                q: { zh: "隱形墨水寫著一個等差數列：第 3 項 T(3) = 14，第 7 項 T(7) = 34。求此數列的公差 d（即線索 B）。", en: "In an arithmetic sequence revealed by UV ink, T(3) = 14 and T(7) = 34. Find the common difference d (Clue B)." },
+                ans: "5",
+                h1: { zh: "等差數列中，T(7) − T(3) = (7 − 3)d = 4d。", en: "In an arithmetic sequence, T(7) − T(3) = 4d." },
+                h2: { zh: "4d = 34 − 14 = 20 ⇒ d = 5。", en: "4d = 20 ⇒ d = 5." }
+              }
+            },
+            {
+              id: "r1_clock", x: 75.0, y: 50.0, w: 13.5, h: 68,
+              name: { zh: "古董落地座鐘", en: "Antique Grandfather Clock" },
+              inputType: "clock",
+              clueId: "C",
+              story: {
+                zh: "高聳的胡桃木落地座鐘靜止在整點，鐘擺下方的暗槽刻著一行算式——只要把分針撥到正確分鐘數，暗槽便會彈開並給出「線索 C」！",
+                en: "The tall walnut grandfather clock stands halted. Dialing the minute hand to the exact value pops open the pendulum compartment for Clue C!"
+              },
+              junior: {
+                topic: { zh: "百分數增長", en: "Percentage Increase" },
+                q: { zh: "座鐘發條原本行走 36 分鐘，經過精密校準後行走時間增加了 25%。請問應將分針撥到多少分鐘刻度（即兩位數線索 C）？", en: "A clockwork cycle initially runs 36 minutes and increases by 25% after calibration. To what minute mark should you set the hand (2-digit Clue C)?" },
+                ans: "45",
+                h1: { zh: "增加 25% 等於將原數值乘以 (1 + 25%) = 1.25。", en: "A 25% increase multiplies the original value by 1.25." },
+                h2: { zh: "36 × (1 + 25%) = 36 × 1.25 = 45（分）。", en: "36 × 1.25 = 45 minutes." }
+              },
+              dse: {
+                topic: { zh: "指數方程", en: "Exponential Equations" },
+                q: { zh: "解指數方程以找出正確的分鐘刻度 x（即兩位數線索 C）：\n9^(x − 21) = 27²", en: "Solve the exponential equation to find the minute mark x (2-digit Clue C):\n9^(x − 21) = 27²" },
+                ans: "24",
+                h1: { zh: "把 9 和 27 改寫為以 3 為底的冪：9 = 3²，27 = 3³。", en: "Rewrite 9 = 3² and 27 = 3³." },
+                h2: { zh: "(3²)^(x − 21) = (3³)² ⇒ 3^(2x − 42) = 3⁶ ⇒ 2x − 42 = 6 ⇒ x = 24。", en: "2x − 42 = 6 ⇒ 2x = 48 ⇒ x = 24." }
+              }
+            },
+            {
+              id: "r1_safe", x: 89.5, y: 76.5, w: 16, h: 33,
+              name: { zh: "終極黃銅保險箱", en: "Ultimate Brass Safe" },
+              requiresItem: "brass_key",
+              inputType: "tumbler4",
+              isRoomExit: true,
+              dialLabels: ["A", "B", "C₁", "C₂"],
+              story: {
+                zh: "黃銅小鑰匙已插入保險箱鎖孔！依序撥出四位數密碼 [A][B][C]（線索 A 一位、線索 B 一位、線索 C 兩位）即可打開保險箱！",
+                en: "The Small Brass Key is inserted! Dial the 4-digit combination [A][B][C] (Clue A, Clue B, and 2-digit Clue C)!"
+              },
+              lockedStory: {
+                zh: "這座沉重的黃銅保險箱除了四位數轉盤外，右側還有一個鑰匙孔！請先找到對應的小鑰匙。",
+                en: "Besides the 4-digit dial, this heavy brass safe has a keyhole! Find the matching brass key first."
+              },
+              junior: {
+                topic: { zh: "終極保險箱密碼整合", en: "Final Safe Combination" },
+                q: { zh: "依序結合已破譯的線索 [A][B][C]，撥出 4 位數黃銅保險箱密碼！", en: "Combine your discovered clues in order [A][B][C] to unlock the brass safe!" },
+                ans: "8345",
+                h1: { zh: "核對下方「已發現的密碼線索」中的 A、B、C 三組數字。", en: "Check Clues A, B, and C recorded in your Clue Tray below." },
+                h2: { zh: "線索 A = 8、線索 B = 3、線索 C = 45 ⇒ 組合密碼為 8345。", en: "A = 8, B = 3, C = 45 ⇒ Passcode is 8345." }
+              },
+              dse: {
+                topic: { zh: "終極保險箱密碼整合", en: "Final Safe Combination" },
+                q: { zh: "依序結合已破譯的線索 [A][B][C]，撥出 4 位數黃銅保險箱密碼！", en: "Combine your discovered clues in order [A][B][C] to unlock the brass safe!" },
+                ans: "6524",
+                h1: { zh: "核對下方「已發現的密碼線索」中的 A、B、C 三組數字。", en: "Check Clues A, B, and C recorded in your Clue Tray below." },
+                h2: { zh: "線索 A = 6、線索 B = 5、線索 C = 24 ⇒ 組合密碼為 6524。", en: "A = 6, B = 5, C = 24 ⇒ Passcode is 6524." }
+              }
+            }
+          ]
+        },
+
+        /* ================= ROOM 2 ================= */
+        {
+          id: "room2",
+          imgKey: "room2",
+          name: { zh: "博士書房實驗室", en: "Dr. Sigma's Lab" },
+          intro: {
+            zh: "暗門之後瀰漫著溫熱的蒸氣與草藥氣息。銅管低鳴，玻璃器皿在燭火下閃爍微光——仔細觀察周遭的每一件器物，找出通往下一層的線索吧。",
+            en: "Warm steam and herbal scents fill the room beyond the secret door. Copper pipes hum softly—inspect every apparatus and corner around you."
+          },
+          clueSlots: [
+            { id: "X", label: { zh: "線索 X", en: "Clue X" } },
+            { id: "Y", label: { zh: "線索 Y", en: "Clue Y" } },
+            { id: "Z", label: { zh: "線索 Z", en: "Clue Z" } },
+            { id: "W", label: { zh: "線索 W", en: "Clue W" } }
+          ],
+          transition: {
+            icon: "⚙️",
+            title: { zh: "重型鐵門轟然開啟！", en: "The Heavy Iron Door Unlocks!" },
+            text: {
+              zh: "黃銅門卡與四位密碼同時咬合，厚重鐵門緩緩向內敞開！門後出現一道盤旋向上的古老石階，清冷夜風與隱約鐘聲從上方傳來……",
+              en: "The brass keycard and 4-digit code click together! The riveted iron door swings open, revealing a spiral stone staircase ascending into the night breeze..."
+            }
+          },
+          decoys: [
+            {
+              id: "d2_lamp", x: 45.2, y: 71.5, w: 10, h: 22,
+              toggleLight: true, mainLamp: true, spotSize: 30,
+              name: { zh: "實驗桌祖母綠檯燈", en: "Lab Banker's Lamp" },
+              onText: { zh: "咔噠！你再次點亮了實驗桌上的祖母綠檯燈。", en: "Click! You switch the emerald lab desk lamp back ON." },
+              offText: { zh: "咔噠！你關掉了實驗桌上的祖母綠檯燈，只餘燭火微光。", en: "Click! You switch the emerald lab desk lamp OFF, leaving dim candlelight." }
+            },
+            {
+              id: "d2_candle", x: 95.3, y: 34.0, w: 4, h: 13,
+              toggleLight: true, spotSize: 16,
+              name: { zh: "鐵門旁壁掛燭台", en: "Wall Candle by Door" },
+              onText: { zh: "你重新點亮了鐵門旁的壁掛蠟燭。", en: "You relight the wall candle beside the heavy door." },
+              offText: { zh: "呼——你吹熄了這支壁掛蠟燭。", en: "Whoosh—you blow out the wall candle." }
+            },
+            {
+              id: "d2_distill", x: 20.0, y: 47.0, w: 14, h: 22, sound: "click",
+              name: { zh: "蒸餾燒瓶組", en: "Distillation Apparatus" },
+              text: { zh: "銅管連接的燒瓶正咕嚕冒出溫熱白煙，只是博士平時提煉墨水用的普通蒸餾器。", en: "Amber liquid bubbles softly inside the copper still—just an ordinary ink-distilling setup." }
+            },
+            {
+              id: "d2_books", x: 31.0, y: 33.5, w: 16, h: 14, sound: "paper",
+              name: { zh: "實驗室藏書櫃", en: "Lab Reference Bookshelf" },
+              text: { zh: "一排普通藥典與煉金術筆記，書頁工整但找不到任何秘密機關。", en: "Rows of ordinary alchemy manuals and lab reference books—nothing hidden here." }
+            },
+            {
+              id: "d2_window", x: 3.5, y: 36.0, w: 7, h: 42, sound: "tapWood",
+              name: { zh: "霧氣拱窗", en: "Misty Arched Window" },
+              text: { zh: "水氣在冰冷的窗玻璃上凝成水珠，外頭夜雨依舊。", en: "Condensation beads along the cold glass panes while night rain falls outside." }
+            },
+            {
+              id: "d2_barrel", x: 21.0, y: 66.0, w: 8, h: 14, sound: "tapWood",
+              name: { zh: "舊木桶", en: "Old Wooden Barrel" },
+              text: { zh: "一只裝著乾燥石英砂的舊橡木桶，翻找了一下沒有發現暗物。", en: "An oak barrel filled with dry quartz sand—nothing concealed inside." }
+            },
+            {
+              id: "d2_bottles", x: 6.5, y: 91.0, w: 11, h: 15, sound: "click",
+              name: { zh: "空玻璃瓶木箱", en: "Empty Bottle Crate" },
+              text: { zh: "木箱裡放著幾只洗淨的空藥瓶與軟木塞，裡頭空空如也。", en: "A wooden crate holding a few clean empty glass bottles and corks." }
+            }
+          ],
+          mechanisms: [
+            {
+              id: "r2_tubes", x: 9.0, y: 67.5, w: 15, h: 20,
+              name: { zh: "藥水試管架", en: "Potion Test Tube Rack" },
+              clueId: "X",
+              story: {
+                zh: "木工作台上擺著閃爍翡翠與琥珀光澤的藥水試管，架底銘牌刻著「線索 X」的濃度考驗。",
+                en: "Emerald and amber potions glow on the workbench. A brass plaque underneath challenges you for Clue X."
+              },
+              junior: {
+                topic: { zh: "百分數濃度調配", en: "Percentage Concentration" },
+                q: { zh: "將 20 mL 濃度為 10% 的翡翠藥水，與 30 mL 濃度為 5% 的琥珀藥水混合成 50 mL 溶液。求混合後的濃度百分比（僅輸入數字，即線索 X）。", en: "Mix 20 mL of 10% emerald potion with 30 mL of 5% amber potion to form 50 mL. Find the resulting concentration percentage (number only for Clue X)." },
+                ans: "7",
+                h1: { zh: "先算出兩杯藥水各自的純溶質體積，相加後除以總體積 50 mL 再乘以 100%。", en: "Find the solute in each potion, add them together, divide by 50 mL, and multiply by 100%." },
+                h2: { zh: "溶質總量 = 20×10% + 30×5% = 2 + 1.5 = 3.5 mL；濃度 = (3.5 ÷ 50) × 100% = 7%，故 X = 7。", en: "Solute = 2 + 1.5 = 3.5 mL; Concentration = (3.5 / 50) × 100% = 7% ⇒ X = 7." }
+              },
+              dse: {
+                topic: { zh: "指數方程", en: "Exponential Equations" },
+                q: { zh: "藥水反應速率滿足指數方程：\n2^(x + 1) + 2^x = 48\n求 x 的值（即線索 X）。", en: "The alchemy reaction obeys:\n2^(x + 1) + 2^x = 48\nFind the value of x (Clue X)." },
+                ans: "4",
+                h1: { zh: "把 2^(x + 1) 拆寫成 2 · 2^x，然後抽出公因數 2^x。", en: "Rewrite 2^(x + 1) as 2 · 2^x, then factor out 2^x." },
+                h2: { zh: "3 · 2^x = 48 ⇒ 2^x = 16 = 2⁴ ⇒ x = 4。", en: "3 · 2^x = 48 ⇒ 2^x = 16 = 2⁴ ⇒ x = 4." }
+              }
+            },
+            {
+              id: "r2_scale", x: 35.5, y: 51.5, w: 15, h: 22,
+              name: { zh: "黃銅天平秤重機", en: "Brass Balance Scale" },
+              rewardItem: "magnifier",
+              story: {
+                zh: "古董雙盤黃銅天平底座藏著彈簧暗匣，只要算準砝碼數值令天平平衡，暗匣便會掉出關鍵工具！",
+                en: "A hidden spring drawer lies beneath the antique brass balance scale. Solve the weight puzzle to open it!"
+              },
+              junior: {
+                topic: { zh: "聯立二元一次方程", en: "Simultaneous Linear Equations" },
+                q: { zh: "天平記錄顯示：2 個金砝碼（g）加 3 個銅砝碼（b）共重 31 克；4 個金砝碼加 1 個銅砝碼共重 37 克。求 1 個金砝碼的重量（克）。", en: "2 gold weights (g) + 3 brass weights (b) = 31 g, and 4 gold weights + 1 brass weight = 37 g. Find the mass of 1 gold weight (g)." },
+                ans: "8",
+                h1: { zh: "列方程 2g + 3b = 31 與 4g + b = 37，把第二式乘以 3 再減去第一式以消去 b。", en: "Multiply 4g + b = 37 by 3 and subtract 2g + 3b = 31 to eliminate b." },
+                h2: { zh: "12g + 3b − (2g + 3b) = 111 − 31 ⇒ 10g = 80 ⇒ g = 8（克）。", en: "10g = 80 ⇒ g = 8 g." }
+              },
+              dse: {
+                topic: { zh: "二次方程根與係數關係", en: "Sum & Product of Roots" },
+                q: { zh: "天平兩側砝碼重量 α、β（克）為方程 x² − 12x + 35 = 0 的兩個實根。求 α² + β² 的值以觸發平衡機關。", en: "The two balance weights α and β are the roots of x² − 12x + 35 = 0. Find α² + β²." },
+                ans: "74",
+                h1: { zh: "利用 α + β = 12、αβ = 35 與恆等式 α² + β² = (α + β)² − 2αβ（或直接解根 5 與 7）。", en: "Use α + β = 12, αβ = 35 and α² + β² = (α + β)² − 2αβ." },
+                h2: { zh: "α² + β² = 12² − 2(35) = 144 − 70 = 74。", en: "144 − 70 = 74." }
+              }
+            },
+            {
+              id: "r2_scroll", x: 55.2, y: 82.0, w: 15, h: 14,
+              name: { zh: "微縮統計捲軸", en: "Miniature Statistics Scroll" },
+              requiresItem: "magnifier",
+              clueId: "Y",
+              story: {
+                zh: "透過「偵探放大鏡」的鏡片，捲軸上密密麻麻的微縮實驗數據變得清晰無比！解開它即可記下「線索 Y」。",
+                en: "Through the Detective Magnifier lens, the microscopic lab statistics come into crisp focus! Solve for Clue Y."
+              },
+              lockedStory: {
+                zh: "攤開在桌面的捲軸寫滿了細如塵埃的微縮字跡，肉眼根本無法辨認……或許需要一支放大鏡？",
+                en: "The unrolled scroll is covered in microscopic text far too tiny for the naked eye... You need a magnifying glass!"
+              },
+              junior: {
+                topic: { zh: "統計：平均數與中位數", en: "Statistics: Mean & Median" },
+                q: { zh: "捲軸上記錄了 7 個由小至大排列的數據：2, 3, 5, x, 7, 9, 10。若這組數據的平均數為 6，求中位數（即 x，亦為線索 Y）。", en: "Seven ordered data values are listed: 2, 3, 5, x, 7, 9, 10. If their mean is 6, find the median x (Clue Y)." },
+                ans: "6",
+                h1: { zh: "7 個數據的平均數是 6，代表 7 個數的總和為 7 × 6 = 42。", en: "Mean of 7 numbers is 6 ⇒ their sum is 7 × 6 = 42." },
+                h2: { zh: "2 + 3 + 5 + x + 7 + 9 + 10 = 42 ⇒ 36 + x = 42 ⇒ x = 6。", en: "36 + x = 42 ⇒ x = 6." }
+              },
+              dse: {
+                topic: { zh: "箱形圖與四分位數間距", en: "Box-and-Whisker & IQR" },
+                q: { zh: "放大後的箱形圖顯示：最小值 = 11、下四分位數 Q₁ = 15、中位數 = 19、上四分位數 Q₃ = 24、最大值 = 30。求四分位數間距（IQR，即線索 Y）。", en: "The magnified box-and-whisker diagram shows Min = 11, Q₁ = 15, Median = 19, Q₃ = 24, Max = 30. Find the IQR (Clue Y)." },
+                ans: "9",
+                h1: { zh: "四分位數間距定義為 IQR = Q₃ − Q₁。", en: "Interquartile Range: IQR = Q₃ − Q₁." },
+                h2: { zh: "IQR = 24 − 15 = 9。", en: "IQR = 24 − 15 = 9." }
+              }
+            },
+            {
+              id: "r2_gauge", x: 53.6, y: 34.0, w: 10, h: 18,
+              name: { zh: "牆上蒸氣壓力表", en: "Steam Pressure Gauge" },
+              clueId: "Z",
+              story: {
+                zh: "紅磚牆上的黃銅壓力表連接著銅管，算出正確數值即可穩定氣壓並顯露「線索 Z」。",
+                en: "The antique brass steam gauge regulates the copper piping. Calculate the exact value to reveal Clue Z."
+              },
+              junior: {
+                topic: { zh: "基本機率", en: "Basic Probability" },
+                q: { zh: "壓力閥備品袋中有 3 個紅墊圈、5 個綠墊圈和 4 個黃銅墊圈（共 12 個）。隨機抽出 1 個，若抽中黃銅墊圈的機率為 1/k，求 k（即線索 Z）。", en: "A pouch holds 3 red, 5 green, and 4 brass seals (12 total). If the probability of drawing a brass seal at random is 1/k, find k (Clue Z)." },
+                ans: "3",
+                h1: { zh: "機率 = 黃銅墊圈數量 ÷ 總數量，然後約簡為 1/k。", en: "Probability = 4 / 12, then simplify to 1/k." },
+                h2: { zh: "P(黃銅) = 4 / 12 = 1 / 3 ⇒ k = 3。", en: "4 / 12 = 1 / 3 ⇒ k = 3." }
+              },
+              dse: {
+                topic: { zh: "排列組合與機率（nCr）", en: "Combinations & Probability (nCr)" },
+                q: { zh: "蒸氣面板共有 6 個氣閥，其中 2 個故障、4 個正常。現隨機選出 2 個氣閥，兩者皆正常的機率為 k/5。求 k 的值（即線索 Z）。", en: "A steam panel has 6 valves (2 faulty, 4 working). Two are chosen at random. If the probability that BOTH work is k/5, find k (Clue Z)." },
+                ans: "2",
+                h1: { zh: "利用組合公式：P = C(4, 2) / C(6, 2)。", en: "Use combinations: P = C(4, 2) / C(6, 2)." },
+                h2: { zh: "C(4, 2) = 6，C(6, 2) = 15 ⇒ P = 6 / 15 = 2 / 5 ⇒ k = 2。", en: "6 / 15 = 2 / 5 ⇒ k = 2." }
+              }
+            },
+            {
+              id: "r2_telegraph", x: 66.5, y: 73.5, w: 12, h: 15,
+              name: { zh: "古董電報密碼機", en: "Antique Telegraph Cipher Machine" },
+              clueId: "W",
+              story: {
+                zh: "書桌右側的古董黃銅電報機不斷發出節奏脈衝，破譯其中的數字規律即可獲得「線索 W」！",
+                en: "The brass telegraph machine taps out a repeating numeric cipher. Decode its pattern for Clue W!"
+              },
+              junior: {
+                topic: { zh: "連比與比例", en: "Ratios & Proportions" },
+                q: { zh: "電報訊號的脈衝次數滿足比率 a : b = 2 : 5 及 b : c = 5 : 9。若 a + b + c = 32，求 a 的值（即線索 W）。", en: "Telegraph pulses follow a : b = 2 : 5 and b : c = 5 : 9. If a + b + c = 32, find a (Clue W)." },
+                ans: "4",
+                h1: { zh: "連比直接為 a : b : c = 2 : 5 : 9，設 a = 2k、b = 5k、c = 9k。", en: "Combine to a : b : c = 2 : 5 : 9 and let a = 2k, b = 5k, c = 9k." },
+                h2: { zh: "16k = 32 ⇒ k = 2 ⇒ a = 2(2) = 4。", en: "16k = 32 ⇒ k = 2 ⇒ a = 4." }
+              },
+              dse: {
+                topic: { zh: "等比數列", en: "Geometric Sequences" },
+                q: { zh: "電報機傳出一組正數等比數列：第 2 項 T(2) = 6，第 5 項 T(5) = 162。求此數列的公比 r（即線索 W）。", en: "The telegraph transmits a positive geometric sequence with T(2) = 6 and T(5) = 162. Find the common ratio r (Clue W)." },
+                ans: "3",
+                h1: { zh: "等比數列中，T(5) ÷ T(2) = r³。", en: "T(5) / T(2) = r³." },
+                h2: { zh: "r³ = 162 ÷ 6 = 27 ⇒ r = 3。", en: "r³ = 27 ⇒ r = 3." }
+              }
+            },
+            {
+              id: "r2_cabinet", x: 72.8, y: 37.5, w: 11.5, h: 30,
+              name: { zh: "標本櫃三色轉盤", en: "Specimen Cabinet 3-Dial Lock" },
+              inputType: "tumbler3",
+              rewardItem: "brass_card",
+              story: {
+                zh: "玻璃標本櫃下方有三個黃銅轉盤，櫃內靜靜放著一張閃亮的「黃銅門卡」。算出三位數密碼即可撥開櫃鎖！",
+                en: "Three brass dials lock the specimen cabinet housing a Brass Keycard. Calculate the 3-digit code to open it!"
+              },
+              junior: {
+                topic: { zh: "相似三角形", en: "Similar Triangles" },
+                q: { zh: "標本櫃內有兩個相似三角形金屬框，對應邊長度之比為 2 : 5。已知較小三角形的周界為 48 cm，求較大三角形的周界（cm）以撥動三位轉盤。", en: "Two similar triangular frames have corresponding sides in ratio 2 : 5. If the smaller perimeter is 48 cm, find the larger perimeter (cm) for the 3-digit dial." },
+                ans: "120",
+                h1: { zh: "相似圖形的周界比等於對應邊長比：P大 / 48 = 5 / 2。", en: "Perimeter ratio equals side ratio: P_large / 48 = 5 / 2." },
+                h2: { zh: "較大周界 = 48 × (5 ÷ 2) = 120（cm），撥出 1-2-0！", en: "48 × (5 / 2) = 120 cm → Dial 1-2-0!" }
+              },
+              dse: {
+                topic: { zh: "三角比與畢氏恆等式", en: "Trigonometric Ratios" },
+                q: { zh: "已知銳角 θ 滿足 tan θ = 3/4（0° < θ < 90°）。求 200 × (sin θ + cos θ) 的精確值以撥動三位轉盤。", en: "Given acute angle θ with tan θ = 3/4 (0° < θ < 90°), find 200 × (sin θ + cos θ) for the 3-digit dial." },
+                ans: "280",
+                h1: { zh: "由 3-4-5 直角三角形得 sin θ = 3/5、cos θ = 4/5。", en: "From a 3-4-5 right triangle, sin θ = 3/5 and cos θ = 4/5." },
+                h2: { zh: "200 × (3/5 + 4/5) = 200 × (7/5) = 280，撥出 2-8-0！", en: "200 × (7/5) = 280 → Dial 2-8-0!" }
+              }
+            },
+            {
+              id: "r2_door", x: 88.5, y: 53.0, w: 13.5, h: 56,
+              name: { zh: "實驗室重型鐵門鎖", en: "Heavy Iron Vault Door Lock" },
+              requiresItem: "brass_card",
+              inputType: "tumbler4",
+              isRoomExit: true,
+              dialLabels: ["X", "Y", "Z", "W"],
+              story: {
+                zh: "「黃銅門卡」已順利插入鐵門插槽！現在依序撥出四位數安全密碼 [X][Y][Z][W]，即可推開厚重鐵門！",
+                en: "The Brass Keycard clicks into the vault slot! Align the 4-digit security code [X][Y][Z][W] to open the door!"
+              },
+              lockedStory: {
+                zh: "厚重的鉚釘鐵門旁有一個狹長黃銅卡槽，必須先取得並插入對應的門卡才能啟動密碼轉盤。",
+                en: "A narrow brass card-slot guards the riveted iron door. Find and insert the matching keycard first."
+              },
+              junior: {
+                topic: { zh: "鐵門終極密碼整合", en: "Vault Door Combination" },
+                q: { zh: "依序組合已記錄的四位線索 [X][Y][Z][W]，撥出 4 位數鐵門密碼！", en: "Combine your recorded clues in order [X][Y][Z][W]!" },
+                ans: "7634",
+                h1: { zh: "核對下方線索板上的 X、Y、Z、W 四個數字。", en: "Check X, Y, Z, and W in your Clue Tray below." },
+                h2: { zh: "X = 7、Y = 6、Z = 3、W = 4 ⇒ 密碼為 7634。", en: "X = 7, Y = 6, Z = 3, W = 4 ⇒ Code is 7634." }
+              },
+              dse: {
+                topic: { zh: "鐵門終極密碼整合", en: "Vault Door Combination" },
+                q: { zh: "依序組合已記錄的四位線索 [X][Y][Z][W]，撥出 4 位數鐵門密碼！", en: "Combine your recorded clues in order [X][Y][Z][W]!" },
+                ans: "4923",
+                h1: { zh: "核對下方線索板上的 X、Y、Z、W 四個數字。", en: "Check X, Y, Z, and W in your Clue Tray below." },
+                h2: { zh: "X = 4、Y = 9、Z = 2、W = 3 ⇒ 密碼為 4923。", en: "X = 4, Y = 9, Z = 2, W = 3 ⇒ Code is 4923." }
+              }
+            }
+          ]
+        },
+
+        /* ================= ROOM 3 ================= */
+        {
+          id: "room3",
+          imgKey: "room3",
+          name: { zh: "頂樓天文鐘樓", en: "The Clocktower Observatory" },
+          intro: {
+            zh: "清冷的銀白月光透過哥德式拱窗灑落木地板。遠方夜空繁星點點，巨大的機械聲在屋樑間低迴——細心探索周遭的一切，迎向最後的出口吧。",
+            en: "Silver moonlight streams across the wooden floor through Gothic arches. Night stars gleam outside—inspect everything around you to find the final way out."
+          },
+          clueSlots: [
+            { id: "α", label: { zh: "線索 α", en: "Clue α" } },
+            { id: "β", label: { zh: "線索 β", en: "Clue β" } },
+            { id: "γ", label: { zh: "線索 γ", en: "Clue γ" } },
+            { id: "δ", label: { zh: "線索 δ", en: "Clue δ" } }
+          ],
+          transition: {
+            icon: "🌕",
+            title: { zh: "鐘樓大門在月光中豁然開啟！", en: "The Grand Clocktower Doors Swing Wide!" },
+            text: {
+              zh: "伴隨悠揚的午夜鐘聲，所有數理謎團全數臣服於你的推理之下！銀白月光與自由的夜空正迎接你的歸來！",
+              en: "Midnight chimes echo across the rooftops as every mathematical riddle yields to your mind! Moonlight and freedom await!"
+            }
+          },
+          decoys: [
+            {
+              id: "d3_lantern_l", x: 11.2, y: 29.5, w: 5, h: 12,
+              toggleLight: true, mainLamp: true, spotSize: 22,
+              name: { zh: "左側壁掛提燈", en: "Left Brass Lantern" },
+              onText: { zh: "咔噠！你撥開燈罩重新點亮了黃銅提燈，暖光照映拱窗。", en: "Click! You open the shutter and brighten the left brass lantern." },
+              offText: { zh: "咔噠！你合上了黃銅提燈的遮光片，窗外月光顯得更清亮了。", en: "Click! You close the left lantern shutter, letting the moonlight stand out." }
+            },
+            {
+              id: "d3_lantern_r", x: 64.2, y: 29.5, w: 4.5, h: 11,
+              toggleLight: true, spotSize: 20,
+              name: { zh: "齒輪牆旁提燈", en: "Gear Wall Lantern" },
+              onText: { zh: "黃銅提燈再度亮起，映出齒輪表面的金屬光澤。", en: "The lantern brightens again, catching the gleam of brass gears." },
+              offText: { zh: "你調暗了齒輪牆旁的提燈。", en: "You dim the lantern beside the giant gear wall." }
+            },
+            {
+              id: "d3_moon", x: 19.0, y: 29.0, w: 9, h: 18, sound: "tapWood",
+              name: { zh: "弦月拱窗", en: "Moonlit Arched Window" },
+              text: { zh: "一彎清冷新月高懸在維多利亞屋頂之上，高塔距離地面極高，無法從窗戶爬下去。", en: "A crisp crescent moon hangs over the Victorian rooftops far below—far too high to climb out." }
+            },
+            {
+              id: "d3_mid_win", x: 43.2, y: 42.0, w: 7, h: 26, sound: "tapWood",
+              name: { zh: "中央細拱窗", en: "Narrow Gothic Window" },
+              text: { zh: "狹長的哥德式花窗只透進陣陣涼風，並沒有任何機關。", en: "A cool breeze slips through the narrow Gothic window, with no mechanism nearby." }
+            },
+            {
+              id: "d3_railing", x: 55.5, y: 64.0, w: 12, h: 14, sound: "click",
+              name: { zh: "樓梯鑄鐵欄杆", en: "Wrought-Iron Stair Railing" },
+              text: { zh: "雕花鑄鐵欄杆下方正是剛剛走上來的旋轉梯，欄杆本身很牢固。", en: "Below the iron balustrade lies the spiral stair you just climbed." }
+            },
+            {
+              id: "d3_rug", x: 78.5, y: 90.0, w: 22, h: 15, sound: "paper",
+              name: { zh: "門前織花長毯", en: "Observatory Carpet" },
+              text: { zh: "你掀開大門前的酒紅色織花地毯看了一眼，底下空無一物。", en: "You peek beneath the crimson runner rug—nothing hidden under it." }
+            },
+            {
+              id: "d3_floor", x: 42.0, y: 89.0, w: 26, h: 12, sound: "tapWood",
+              name: { zh: "黃銅地板星環", en: "Brass Floor Inlay Ring" },
+              text: { zh: "地板上鑲嵌著一圈光滑的黃銅裝飾圓環，牢牢固定在橡木地板中。", en: "A decorative brass ring inlaid flush into the oak floorboards." }
+            }
+          ],
+          mechanisms: [
+            {
+              id: "r3_armillary", x: 10.2, y: 57.0, w: 13, h: 28,
+              name: { zh: "天文星圖儀", en: "Celestial Armillary Sphere" },
+              clueId: "α",
+              story: {
+                zh: "雕花底座上的黃銅星圖儀刻有星辰軌道，找出關鍵數值即可解鎖「線索 α」。",
+                en: "The brass armillary sphere traces celestial paths. Solve the star coordinate to reveal Clue α."
+              },
+              junior: {
+                topic: { zh: "直線坐標交點", en: "Intersection of Straight Lines" },
+                q: { zh: "星圖儀上兩條星軌 y = 2x − 1 與 y = −x + 14 相交於星點 P(x, y)。求點 P 的 x 坐標（即線索 α）。", en: "Two star paths y = 2x − 1 and y = −x + 14 intersect at P(x, y). Find the x-coordinate of P (Clue α)." },
+                ans: "5",
+                h1: { zh: "在交點處兩條直線的 y 值相等，令 2x − 1 = −x + 14 解出 x。", en: "Set 2x − 1 = −x + 14 and solve for x." },
+                h2: { zh: "3x = 15 ⇒ x = 5。", en: "3x = 15 ⇒ x = 5." }
+              },
+              dse: {
+                topic: { zh: "圓方程（半徑）", en: "Equation of a Circle" },
+                q: { zh: "天體軌道圓的方程為 x² + y² − 6x + 8y − 24 = 0。求此圓的半徑 r（即線索 α）。", en: "A celestial orbit has equation x² + y² − 6x + 8y − 24 = 0. Find its radius r (Clue α)." },
+                ans: "7",
+                h1: { zh: "半徑公式 r = √[(D/2)² + (E/2)² − F]（或配成 (x − 3)² + (y + 4)² = r²）。", en: "Complete the square: (x − 3)² + (y + 4)² = r²." },
+                h2: { zh: "r = √(9 + 16 + 24) = √49 = 7。", en: "r = √(9 + 16 + 24) = √49 = 7." }
+              }
+            },
+            {
+              id: "r3_telescope", x: 22.8, y: 46.5, w: 12, h: 28,
+              name: { zh: "黃銅望遠鏡", en: "Brass Telescope" },
+              rewardItem: "gear_a",
+              story: {
+                zh: "對準弦月窗外的黃銅望遠鏡三腳架藏著一枚齒輪暗扣，算準遠方距離即可取出「齒輪 A」！",
+                en: "A hidden latch on the brass telescope tripod holds Brass Gear A. Calculate the exact distance to release it!"
+              },
+              junior: {
+                topic: { zh: "相似三角形測距", en: "Similar Triangles Measurement" },
+                q: { zh: "透過望遠鏡觀測：同一時刻下，遠處鐘塔的影長為 18 m，旁邊一根高 2 m 的路燈影長為 3 m。求鐘塔的高度 h（m）。", en: "At the same instant, a tower casts an 18 m shadow while a 2 m lamppost casts a 3 m shadow. Find the tower height h (m)." },
+                ans: "12",
+                h1: { zh: "由相似三角形得比例式：h / 18 = 2 / 3。", en: "By similar triangles, h / 18 = 2 / 3." },
+                h2: { zh: "h = 18 × (2 ÷ 3) = 12（m）。", en: "h = 12 m." }
+              },
+              dse: {
+                topic: { zh: "餘弦公式", en: "Cosine Rule" },
+                q: { zh: "從天文台 O 測得兩座燈塔 A、B 的距離分別為 OA = 15 km、OB = 24 km，且夾角 ∠AOB = 60°。利用餘弦公式求 AB 之間的距離（km）。", en: "From O, beacons A and B are at OA = 15 km and OB = 24 km with ∠AOB = 60°. Use the Cosine Rule to find AB (km)." },
+                ans: "21",
+                h1: { zh: "餘弦公式：AB² = OA² + OB² − 2(OA)(OB)cos 60°，其中 cos 60° = 0.5。", en: "AB² = OA² + OB² − 2(OA)(OB)cos 60° with cos 60° = 0.5." },
+                h2: { zh: "AB² = 225 + 576 − 360 = 441 ⇒ AB = √441 = 21（km）。", en: "AB² = 441 ⇒ AB = 21 km." }
+              }
+            },
+            {
+              id: "r3_prism", x: 34.6, y: 34.5, w: 8.5, h: 20,
+              name: { zh: "稜鏡光束機關", en: "Crystal Prism Light Mechanism" },
+              clueId: "β",
+              story: {
+                zh: "架上的水晶稜鏡將月光折射成金銀光束，調準光線斜率即可投射出「線索 β」！",
+                en: "The crystal prism splits the moonlight into a shimmering beam. Align its slope to project Clue β!"
+              },
+              junior: {
+                topic: { zh: "直線斜率", en: "Slope of a Line" },
+                q: { zh: "一條經稜鏡折射的光束通過坐標點 A(1, −2) 與 B(3, 6)。求此光束的斜率 m（即線索 β）。", en: "A refracted moonbeam passes through A(1, −2) and B(3, 6). Find its slope m (Clue β)." },
+                ans: "4",
+                h1: { zh: "使用斜率公式 m = (y₂ − y₁) / (x₂ − x₁)。", en: "Use m = (y₂ − y₁) / (x₂ − x₁)." },
+                h2: { zh: "m = (6 − (−2)) / (3 − 1) = 8 / 2 = 4。", en: "m = 8 / 2 = 4." }
+              },
+              dse: {
+                topic: { zh: "直線方程與垂直斜率", en: "Perpendicular Straight Lines" },
+                q: { zh: "折射光束 L₁：2x + ky − 7 = 0 垂直於基準光束 L₂：3x − 2y + 5 = 0。求常數 k 的值（即線索 β）。", en: "Refracted ray L₁: 2x + ky − 7 = 0 is perpendicular to L₂: 3x − 2y + 5 = 0. Find k (Clue β)." },
+                ans: "3",
+                h1: { zh: "垂直兩直線的斜率積為 −1（m₁ · m₂ = −1），其中 m₁ = −2/k，m₂ = 3/2。", en: "m₁ · m₂ = −1 with m₁ = −2/k and m₂ = 3/2." },
+                h2: { zh: "(−2/k) × (3/2) = −1 ⇒ −3/k = −1 ⇒ k = 3。", en: "−3/k = −1 ⇒ k = 3." }
+              }
+            },
+            {
+              id: "r3_compass", x: 37.0, y: 71.0, w: 18.5, h: 24,
+              name: { zh: "古老羅盤桌", en: "Antique Compass Table" },
+              rewardItem: "gear_b",
+              story: {
+                zh: "八角形羅盤桌面鑲嵌著精緻黃銅羅盤玫瑰，撥對角度即可從桌心暗盒取得「齒輪 B」！",
+                en: "An ornate brass compass rose is inlaid into the octagonal table. Dial the exact angle to retrieve Brass Gear B!"
+              },
+              junior: {
+                topic: { zh: "多邊形內角和", en: "Interior Angle Sum of Polygons" },
+                q: { zh: "羅盤刻盤繪有一個五邊形，其中四個內角分別為 100°、115°、95° 及 120°。求第 5 個內角的度數（僅輸入數字）。", en: "A pentagon on the compass dial has four interior angles of 100°, 115°, 95°, and 120°. Find the 5th interior angle (degrees)." },
+                ans: "110",
+                h1: { zh: "五邊形內角和為 (5 − 2) × 180° = 540°。", en: "Interior angle sum of a pentagon = (5 − 2) × 180° = 540°." },
+                h2: { zh: "540° − (100° + 115° + 95° + 120°) = 540° − 430° = 110°。", en: "540° − 430° = 110°." }
+              },
+              dse: {
+                topic: { zh: "方位角與三角比", en: "True Bearings & Trigonometry" },
+                q: { zh: "一艘船由 A 點向正東航行 8√3 km 至 B 點，再向正南航行 8 km 至 C 點。求 C 點由 A 點測得的真方位角（以度數表示，如 120）。", en: "A ship sails 8√3 km due East from A to B, then 8 km due South from B to C. Find the true bearing of C from A (in degrees)." },
+                ans: "120",
+                h1: { zh: "在直角 △ABC 中，tan(∠BAC) = 8 / (8√3) = 1/√3 ⇒ ∠BAC = 30°。正東為 090°，再往南偏 30°。", en: "tan(∠BAC) = 1/√3 ⇒ ∠BAC = 30°. True bearing = 90° + 30°." },
+                h2: { zh: "真方位角 = 90° + 30° = 120°。", en: "True bearing = 120°." }
+              }
+            },
+            {
+              id: "r3_gears", x: 55.8, y: 38.0, w: 16, h: 35,
+              name: { zh: "巨型齒輪牆", en: "Giant Clockwork Gear Wall" },
+              requiresItems: ["gear_a", "gear_b"],
+              clueId: "γ",
+              story: {
+                zh: "「齒輪 A」與「齒輪 B」已精準咬合！最後只需算準主軸幾何尺寸，整面巨型齒輪牆就會轟鳴運轉並顯現「線索 γ」！",
+                en: "Gear A and Gear B lock cleanly into the wall spindles! Solve the solid geometry dimension to reveal Clue γ!"
+              },
+              lockedStory: {
+                zh: "巨型黃銅齒輪牆缺少兩枚關鍵齒輪才能連動運轉！請先在房間內找出兩枚齒輪並逐一裝配。",
+                en: "The massive brass clockwork wall is missing two gears! Find both Gear A and Gear B and install them here."
+              },
+              junior: {
+                topic: { zh: "立體體積（圓柱體）", en: "Volume of Solids (Cylinder)" },
+                q: { zh: "推動齒輪牆的實心黃銅圓柱軸底面積為 15 cm²，體積為 135 cm³。求圓柱軸的高度 h（cm）（即線索 γ）。", en: "A solid cylindrical brass shaft has base area 15 cm² and volume 135 cm³. Find its height h (cm) for Clue γ." },
+                ans: "9",
+                h1: { zh: "柱體體積公式：V = 底面積 × 高。", en: "Cylinder volume: V = Base Area × Height." },
+                h2: { zh: "15 × h = 135 ⇒ h = 9（cm）。", en: "h = 135 ÷ 15 = 9 cm." }
+              },
+              dse: {
+                topic: { zh: "立體幾何（角錐體積）", en: "3D Geometry (Pyramid Volume)" },
+                q: { zh: "齒輪牆核心配重為一個直立正四角錐，其正方形底邊長為 6 cm，體積為 96 cm³。求此角錐的高 h（cm）（即線索 γ）。", en: "A counterweight is a right square pyramid of base side 6 cm and volume 96 cm³. Find its height h (cm) for Clue γ." },
+                ans: "8",
+                h1: { zh: "角錐體積公式：V = (1/3) × 底面積 × 高。", en: "Pyramid volume: V = (1/3) × Base Area × Height." },
+                h2: { zh: "(1/3) × 6² × h = 96 ⇒ 12h = 96 ⇒ h = 8（cm）。", en: "12h = 96 ⇒ h = 8 cm." }
+              }
+            },
+            {
+              id: "r3_astrolabe", x: 70.6, y: 41.0, w: 12, h: 28,
+              name: { zh: "軌跡星盤刻盤", en: "Astrolabe Star Dial" },
+              clueId: "δ",
+              story: {
+                zh: "牆上懸掛著精密的古董黃銅星盤，算出對稱與軌跡交點即可刻出「線索 δ」！",
+                en: "An engraved brass astrolabe hangs beside the exit door. Solve the symmetry / locus problem to uncover Clue δ!"
+              },
+              junior: {
+                topic: { zh: "坐標反射與對稱", en: "Coordinate Reflection & Symmetry" },
+                q: { zh: "星盤上的星點 S(−2, 5) 沿 y 軸反射後到達新位置 S'(a, b)。求 a + b 的值（即線索 δ）。", en: "Star S(−2, 5) is reflected across the y-axis to S'(a, b). Find a + b (Clue δ)." },
+                ans: "7",
+                h1: { zh: "沿 y 軸反射時，x 坐標變號、y 坐標不變：(x, y) → (−x, y)。", en: "Reflecting across the y-axis maps (x, y) → (−x, y)." },
+                h2: { zh: "S'(2, 5)，因此 a + b = 2 + 5 = 7。", en: "S' = (2, 5) ⇒ a + b = 7." }
+              },
+              dse: {
+                topic: { zh: "軌跡與直線交點", en: "Locus & Intersection" },
+                q: { zh: "動點 P(x, y) 與兩定點 A(1, 2) 及 B(5, 2) 保持等距離。求點 P 的軌跡與直線 y = 2x − 1 交點的 y 坐標（即線索 δ）。", en: "A moving point P(x, y) is equidistant from A(1, 2) and B(5, 2). Find the y-coordinate where its locus intersects y = 2x − 1 (Clue δ)." },
+                ans: "5",
+                h1: { zh: "與 A(1, 2)、B(5, 2) 等距的軌跡是線段 AB 的垂直平分線 x = (1 + 5)/2 = 3。", en: "The perpendicular bisector of A(1, 2) and B(5, 2) is x = 3." },
+                h2: { zh: "代入 y = 2(3) − 1 = 5。", en: "y = 2(3) − 1 = 5." }
+              }
+            },
+            {
+              id: "r3_chest", x: 67.5, y: 74.0, w: 12.5, h: 18,
+              name: { zh: "秘銀小寶箱", en: "Mithril Silver Treasure Chest" },
+              rewardItem: "master_key",
+              story: {
+                zh: "地板角落的秘銀雕花小寶箱鎖著一把最終鑰匙——解開箱蓋上的代數謎題吧！",
+                en: "The ornate silver mithril chest holds the Master Key! Crack the algebraic riddle engraved on its lid!"
+              },
+              junior: {
+                topic: { zh: "綜合代數與有向數求值", en: "Algebraic Substitution" },
+                q: { zh: "已知 a = −3、b = 4，求代數式 2a² − 3ab + b 的精確值以彈開秘銀寶箱。", en: "Given a = −3 and b = 4, evaluate 2a² − 3ab + b to unlock the mithril chest." },
+                ans: "58",
+                h1: { zh: "注意 (−3)² = +9，以及 −3 × (−3) × 4 = +36。", en: "Watch signs: (−3)² = 9 and −3(−3)(4) = +36." },
+                h2: { zh: "2(9) + 36 + 4 = 18 + 36 + 4 = 58。", en: "18 + 36 + 4 = 58." }
+              },
+              dse: {
+                topic: { zh: "對數與二次方程綜合", en: "Logarithmic & Quadratic Synthesis" },
+                q: { zh: "求方程 log₃(x² − 11x + 33) = 2 的「所有實根之和」以打開秘銀小寶箱。", en: "Find the SUM of all real roots of log₃(x² − 11x + 33) = 2 to unlock the chest." },
+                ans: "11",
+                h1: { zh: "化為 x² − 11x + 33 = 3² = 9，整理後求解並檢查真數為正。", en: "Convert to x² − 11x + 33 = 9 and solve the quadratic." },
+                h2: { zh: "x² − 11x + 24 = 0 ⇒ (x − 3)(x − 8) = 0 ⇒ x = 3 或 8，和 = 11。", en: "(x − 3)(x − 8) = 0 ⇒ 3 + 8 = 11." }
+              }
+            },
+            {
+              id: "r3_door", x: 89.2, y: 55.0, w: 16, h: 58,
+              name: { zh: "終極鐘樓大門", en: "Grand Clocktower Exit Door" },
+              requiresItem: "master_key",
+              inputType: "tumbler4",
+              isRoomExit: true,
+              dialLabels: ["α", "β", "γ", "δ"],
+              story: {
+                zh: "「鐘樓主鑰匙」已轉動大門主鎖！輸入最後的 4 位數星辰密碼 [α][β][γ][δ]，迎向灑落鐘樓的銀白月光！",
+                en: "The Clocktower Master Key turns the main bolt! Enter the final 4-digit code [α][β][γ][δ] to escape!"
+              },
+              lockedStory: {
+                zh: "巍峨的拱形大門由主鑰匙鎖與四位數刻盤共同封鎖。請先找到大門的主鑰匙！",
+                en: "The grand arched doors are sealed by both a master keyhole and a 4-digit dial. Find the Master Key first!"
+              },
+              junior: {
+                topic: { zh: "終極大門密碼整合", en: "Final Grand Door Combination" },
+                q: { zh: "依序輸入已破譯的四位線索 [α][β][γ][δ]！", en: "Enter the final 4-digit combination [α][β][γ][δ]!" },
+                ans: "5497",
+                h1: { zh: "核對下方線索板上的 α、β、γ、δ 四個數字。", en: "Check α, β, γ, and δ in your Clue Tray below." },
+                h2: { zh: "α = 5、β = 4、γ = 9、δ = 7 ⇒ 最終大門密碼為 5497。", en: "α = 5, β = 4, γ = 9, δ = 7 ⇒ Final code is 5497." }
+              },
+              dse: {
+                topic: { zh: "終極大門密碼整合", en: "Final Grand Door Combination" },
+                q: { zh: "依序輸入已破譯的四位線索 [α][β][γ][δ]！", en: "Enter the final 4-digit combination [α][β][γ][δ]!" },
+                ans: "7385",
+                h1: { zh: "核對下方線索板上的 α、β、γ、δ 四個數字。", en: "Check α, β, γ, and δ in your Clue Tray below." },
+                h2: { zh: "α = 7、β = 3、γ = 8、δ = 5 ⇒ 最終大門密碼為 7385。", en: "α = 7, β = 3, γ = 8, δ = 5 ⇒ Final code is 7385." }
+              }
+            }
+          ]
+        }
+      ];
+
+      /* =======================================================================
+         APPLICATION STATE
+         ======================================================================= */
+      const state = {
+        lang: "zh",
+        diff: "junior",
+        screen: "title",
+        roomIdx: 0,
+        solved: new Set(),
+        inventory: [],
+        usedItems: new Set(),
+        equippedItem: null,
+        activatedGates: new Set(),
+        clues: {},
+        lightsOff: new Set(), // interactive toggleable lamps/candles/lanterns!
+        singleHintMechId: null,
+        singleHintTimer: null,
+        hintsUsed: 0,
+        hintRevealed: {},
+        startTime: 0,
+        roomStartTime: 0,
+        roomSplits: [0, 0, 0],
+        elapsedSec: 0,
+        timerHandle: null,
+        narration: { zh: "", en: "" },
+        activeModalMechId: null,
+        activeDialVals: [0, 0, 0, 0],
+        activeClockVal: 0,
+        pendingTransition: null,
+        ambientIdx: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      function currentRoom() { return ROOMS[state.roomIdx]; }
+
+      function findMech(mechId) {
+        for (const r of ROOMS) {
+          const m = r.mechanisms.find((x) => x.id === mechId);
+          if (m) return m;
+        }
+        return null;
+      }
+
+      function isGateOpen(mech) {
+        if (mech.requiresItem) return state.activatedGates.has(mech.id);
+        if (mech.requiresItems) return mech.requiresItems.every((it) => state.activatedGates.has(`${mech.id}:${it}`));
+        return true;
+      }
+
+      function setNarration(zh, en) {
+        state.narration = { zh, en };
+        $("narration-text").textContent = state.lang === "zh" ? zh : en;
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerHandle = setInterval(() => {
+          state.elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+          $("hud-timer").textContent = formatTime(state.elapsedSec);
+        }, 500);
+      }
+
+      function stopTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function clearSingleHint() {
+        state.singleHintMechId = null;
+        if (state.singleHintTimer) {
+          clearTimeout(state.singleHintTimer);
+          state.singleHintTimer = null;
+        }
+        $("single-hint-marker").classList.remove("show");
+        $("btn-single-hint").classList.remove("hint-glow");
+      }
+
+      function spawnTapRipple(clientX, clientY) {
+        const frame = $("scene-frame");
+        const rect = frame.getBoundingClientRect();
+        const xPct = ((clientX - rect.left) / rect.width) * 100;
+        const yPct = ((clientY - rect.top) / rect.height) * 100;
+        const el = document.createElement("div");
+        el.className = "tap-ripple";
+        el.style.left = `${xPct}%`;
+        el.style.top = `${yPct}%`;
+        frame.appendChild(el);
+        setTimeout(() => el.remove(), 580);
+      }
+
+      /* =======================================================================
+         SMART SINGLE-TARGET HINT (REVEALS ONLY ONE ACTIONABLE UNSOLVED MECHANISM)
+         ======================================================================= */
+      function triggerSingleHint() {
+        const r = currentRoom();
+        const unsolved = r.mechanisms.filter((m) => !state.solved.has(m.id));
+        if (unsolved.length === 0) return;
+
+        // Prioritize currently actionable mechanisms (non-exit first, where required items are owned or not needed)
+        const canActNow = (m) => {
+          if (m.requiresItem) return state.activatedGates.has(m.id) || state.inventory.includes(m.requiresItem);
+          if (m.requiresItems) {
+            return m.requiresItems.some((it) => !state.activatedGates.has(`${m.id}:${it}`) && state.inventory.includes(it)) || isGateOpen(m);
+          }
+          return true;
+        };
+
+        const nonExitActionable = unsolved.filter((m) => !m.isRoomExit && canActNow(m));
+        const exitActionable = unsolved.filter((m) => m.isRoomExit && canActNow(m));
+        const target = nonExitActionable[0] || exitActionable[0] || unsolved[0];
+
+        SFX.click();
+        state.hintsUsed += 1;
+        state.singleHintMechId = target.id;
+        renderSingleHintMarker();
+
+        setNarration(
+          UI.zh.singleHintNarration(target.name.zh),
+          UI.en.singleHintNarration(target.name.en)
+        );
+
+        if (state.singleHintTimer) clearTimeout(state.singleHintTimer);
+        state.singleHintTimer = setTimeout(() => {
+          clearSingleHint();
+        }, 7000);
+      }
+
+      function renderSingleHintMarker() {
+        const marker = $("single-hint-marker");
+        if (!state.singleHintMechId) {
+          marker.classList.remove("show");
+          $("btn-single-hint").classList.remove("hint-glow");
+          return;
+        }
+        const m = findMech(state.singleHintMechId);
+        if (!m || state.solved.has(m.id)) {
+          clearSingleHint();
+          return;
+        }
+        marker.style.left = `${m.x}%`;
+        marker.style.top = `${m.y}%`;
+        $("single-hint-pill").textContent = m.name[state.lang];
+        marker.classList.add("show");
+        $("btn-single-hint").classList.add("hint-glow");
+      }
+
+      /* =======================================================================
+         START / ENTER ROOM
+         ======================================================================= */
+      function startGame(diff) {
+        state.diff = diff || state.diff;
+        state.screen = "play";
+        state.roomIdx = 0;
+        state.solved = new Set();
+        state.inventory = [];
+        state.usedItems = new Set();
+        state.equippedItem = null;
+        state.activatedGates = new Set();
+        state.clues = {};
+        state.lightsOff = new Set();
+        state.hintsUsed = 0;
+        state.hintRevealed = {};
+        state.roomSplits = [0, 0, 0];
+        state.startTime = Date.now();
+        state.roomStartTime = Date.now();
+        state.elapsedSec = 0;
+        state.activeModalMechId = null;
+        state.pendingTransition = null;
+        clearSingleHint();
+
+        SFX.paper();
+        showScreen("play");
+        enterRoom(0);
+        startTimer();
+      }
+
+      function enterRoom(idx) {
+        state.roomIdx = idx;
+        state.equippedItem = null;
+        state.roomStartTime = Date.now();
+        clearSingleHint();
+        const r = currentRoom();
+        setNarration(r.intro.zh, r.intro.en);
+        renderAll();
+      }
+
+      function showScreen(name) {
+        state.screen = name;
+        $("screen-title").classList.toggle("active", name === "title");
+        $("screen-play").classList.toggle("active", name === "play");
+        $("screen-victory").classList.toggle("active", name === "victory");
+        renderStaticTexts();
+      }
+
+      /* =======================================================================
+         RENDERING ENGINE
+         ======================================================================= */
+      function renderStaticTexts() {
+        const t = UI[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        $("btn-back-home").textContent = t.backHome;
+        $("btn-victory-home").textContent = t.backHome;
+        $("btn-sound").innerHTML = `${SFX.isMuted() ? "🔇" : "🔊"} <span id="lbl-sound">${SFX.isMuted() ? t.soundOff : t.soundOn}</span>`;
+        $("btn-lang-zh").classList.toggle("active", state.lang === "zh");
+        $("btn-lang-en").classList.toggle("active", state.lang === "en");
+
+        // Title screen (mysterious, spoiler-free)
+        $("t-emblem").textContent = t.emblem;
+        $("t-main-title").textContent = t.mainTitle;
+        $("t-subtitle").textContent = t.subtitle;
+        $("t-choose-diff").textContent = t.chooseDiff;
+        $("t-jun-title").textContent = t.junTitle;
+        $("t-jun-topics").textContent = t.junTopics;
+        $("t-jun-sel").textContent = t.selected;
+        $("t-dse-title").textContent = t.dseTitle;
+        $("t-dse-topics").textContent = t.dseTopics;
+        $("t-dse-sel").textContent = t.selected;
+        $("t-start-btn").textContent = t.startBtn;
+        $("t-footnote").textContent = t.footnote;
+
+        // Play HUD labels
+        $("lbl-single-hint").textContent = t.singleHintLbl;
+        $("lbl-notebook").textContent = t.notebookLbl;
+        $("lbl-inv-title").textContent = t.invTitle;
+        $("lbl-inv-hint").textContent = t.invHint;
+        $("lbl-clue-title").textContent = t.clueTitle;
+        $("lbl-clue-hint").textContent = t.clueHint;
+        $("lbl-back-title").textContent = t.backTitle;
+        $("nb-ok").textContent = t.closeBtn;
+      }
+
+      function renderRoom() {
+        const r = currentRoom();
+        const t = UI[state.lang];
+
+        $("hud-room-name").textContent = r.name[state.lang];
+        $("hud-diff-tag").textContent = t.diffShort[state.diff];
+        $("hud-timer").textContent = formatTime(state.elapsedSec);
+
+        // Background image
+        const imgEl = $("scene-img");
+        if (imgEl.dataset.key !== r.imgKey) {
+          imgEl.src = ROOM_IMAGES[r.imgKey];
+          imgEl.dataset.key = r.imgKey;
+        }
+
+        // Dynamic light effects for toggled desk lamps / candles / lanterns
+        const mainLampOff = r.decoys.some((d) => d.mainLamp && state.lightsOff.has(d.id));
+        $("scene-frame").classList.toggle("lamp-off", mainLampOff);
+        const lightLayer = $("light-fx-layer");
+        lightLayer.innerHTML = "";
+        r.decoys.filter((d) => d.toggleLight).forEach((d) => {
+          const spot = document.createElement("div");
+          spot.className = `lamp-shadow-spot${state.lightsOff.has(d.id) ? " off" : ""}`;
+          spot.style.left = `${d.x}%`;
+          spot.style.top = `${d.y}%`;
+          spot.style.width = `${d.spotSize || 20}%`;
+          spot.style.height = `${(d.spotSize || 20) * 1.4}%`;
+          lightLayer.appendChild(spot);
+        });
+
+        // Equipped banner
+        const banner = $("equipped-banner");
+        if (state.equippedItem) {
+          const it = ITEMS[state.equippedItem];
+          $("equipped-text").textContent = `${t.equippedPrefix}${it.icon} ${it[state.lang]}${t.equippedTip}`;
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+
+        // Render INVISIBLE hit regions (Decoys + Real Mechanisms — ZERO circles!)
+        const layer = $("hit-layer");
+        layer.innerHTML = "";
+
+        // 1. Decoy environmental hit regions
+        r.decoys.forEach((d) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hit-zone decoy";
+          btn.style.left = `${d.x}%`;
+          btn.style.top = `${d.y}%`;
+          btn.style.width = `${d.w}%`;
+          btn.style.height = `${d.h}%`;
+          btn.dataset.decoyId = d.id;
+          btn.setAttribute("aria-label", d.name[state.lang]);
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            spawnTapRipple(e.clientX, e.clientY);
+            handleDecoyClick(d);
+          });
+          layer.appendChild(btn);
+        });
+
+        // 2. Real mechanism hit regions (completely invisible on scene!)
+        r.mechanisms.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hit-zone mech";
+          btn.style.left = `${m.x}%`;
+          btn.style.top = `${m.y}%`;
+          btn.style.width = `${m.w}%`;
+          btn.style.height = `${m.h}%`;
+          btn.dataset.mechId = m.id;
+          btn.setAttribute("aria-label", m.name[state.lang]);
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            spawnTapRipple(e.clientX, e.clientY);
+            handleMechClick(m);
+          });
+          layer.appendChild(btn);
+        });
+
+        renderSingleHintMarker();
+
+        // Narration
+        $("narration-text").textContent = state.narration[state.lang] || r.intro[state.lang];
+
+        // Inventory
+        const invBox = $("inventory-slots");
+        invBox.innerHTML = "";
+        if (state.inventory.length === 0) {
+          invBox.innerHTML = `<div class="inv-empty">${t.invEmpty}</div>`;
+        } else {
+          state.inventory.forEach((itemId) => {
+            const it = ITEMS[itemId];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isEquipped = state.equippedItem === itemId;
+            const isUsed = state.usedItems.has(itemId);
+            btn.className = `inv-item${isEquipped ? " equipped" : ""}${isUsed ? " used" : ""}`;
+            btn.innerHTML = `<span class="inv-emoji">${it.icon}</span><span>${it[state.lang]}</span>`;
+            btn.addEventListener("click", () => {
+              SFX.click();
+              state.equippedItem = state.equippedItem === itemId ? null : itemId;
+              renderRoom();
+            });
+            invBox.appendChild(btn);
+          });
+        }
+
+        // Dynamic Discovered Clues (ONLY show clues already discovered — no spoiling total!)
+        const clueBox = $("clue-slots");
+        clueBox.innerHTML = "";
+        const discoveredSlots = r.clueSlots.filter((s) => state.clues[s.id] !== undefined);
+        if (discoveredSlots.length === 0) {
+          clueBox.innerHTML = `<div class="inv-empty">${t.clueEmpty}</div>`;
+        } else {
+          discoveredSlots.forEach((slot) => {
+            const div = document.createElement("div");
+            div.className = "clue-chip";
+            div.innerHTML = `
+              <span class="clue-chip-label">${slot.label[state.lang]}</span>
+              <span class="clue-chip-val">${state.clues[slot.id]}</span>
+            `;
+            clueBox.appendChild(div);
+          });
+        }
+      }
+
+      function renderVictory() {
+        const t = UI[state.lang];
+        $("v-kicker").textContent = t.certKicker;
+        $("v-title").textContent = t.certTitle;
+        $("v-epilogue").textContent = t.certEpilogue;
+        $("v-lbl-time").textContent = t.certLblTime;
+        $("v-lbl-diff").textContent = t.certLblDiff;
+        $("v-lbl-mech").textContent = t.certLblMech;
+        $("v-lbl-hints").textContent = t.certLblHints;
+        $("v-val-time").textContent = formatTime(state.elapsedSec);
+        $("v-val-diff").textContent = state.diff === "junior" ? "S1–S3" : "DSE S1–S6";
+        $("v-val-hints").textContent = String(state.hintsUsed);
+
+        const rankIdx = state.elapsedSec <= 600 && state.hintsUsed <= 4 ? 0 : state.elapsedSec <= 1200 ? 1 : 2;
+        $("v-rank").textContent = t.ranks[rankIdx];
+
+        const splitsEl = $("v-splits");
+        splitsEl.innerHTML = "";
+        state.roomSplits.forEach((sec, idx) => {
+          const sp = document.createElement("span");
+          sp.className = "cert-split-pill";
+          sp.textContent = `${t.roomSplitLabel(idx)}: ${formatTime(sec)}`;
+          splitsEl.appendChild(sp);
+        });
+
+        $("btn-switch-diff").textContent = state.diff === "junior" ? t.certSwitchDse : t.certSwitchJunior;
+        $("btn-replay").textContent = t.certReplay;
+        $("btn-victory-home").textContent = t.backHome;
+      }
+
+      function renderAll() {
+        renderStaticTexts();
+        if (state.screen === "play") renderRoom();
+        if (state.screen === "victory") renderVictory();
+        if (state.activeModalMechId) renderPuzzleModal(state.activeModalMechId, true);
+        if (state.pendingTransition !== null) renderTransitionModal(state.pendingTransition);
+        if ($("notebook-modal").classList.contains("open")) renderNotebookModal();
+      }
+
+      /* =======================================================================
+         DECOY, EMPTY BACKGROUND & MECHANISM INTERACTION
+         ======================================================================= */
+      function handleDecoyClick(decoy) {
+        if (state.equippedItem) {
+          const it = ITEMS[state.equippedItem];
+          SFX.wrong();
+          setNarration(
+            UI.zh.wrongItemNarration(it.zh, decoy.name.zh),
+            UI.en.wrongItemNarration(it.en, decoy.name.en)
+          );
+          state.equippedItem = null;
+          renderRoom();
+          return;
+        }
+
+        if (decoy.toggleLight) {
+          SFX.switchLamp();
+          if (state.lightsOff.has(decoy.id)) {
+            state.lightsOff.delete(decoy.id);
+            setNarration(decoy.onText.zh, decoy.onText.en);
+          } else {
+            state.lightsOff.add(decoy.id);
+            setNarration(decoy.offText.zh, decoy.offText.en);
+          }
+          renderRoom();
+          return;
+        }
+
+        if (decoy.sound === "paper") SFX.paper();
+        else if (decoy.sound === "click") SFX.click();
+        else SFX.tapWood();
+
+        setNarration(decoy.text.zh, decoy.text.en);
+      }
+
+      function handleEmptySceneClick(e) {
+        spawnTapRipple(e.clientX, e.clientY);
+        if (state.equippedItem) {
+          const it = ITEMS[state.equippedItem];
+          SFX.wrong();
+          setNarration(UI.zh.wrongItemWall(it.zh), UI.en.wrongItemWall(it.en));
+          state.equippedItem = null;
+          renderRoom();
+          return;
+        }
+        SFX.tapWood();
+        const idx = state.ambientIdx % UI.zh.ambientEmpty.length;
+        state.ambientIdx += 1;
+        setNarration(UI.zh.ambientEmpty[idx], UI.en.ambientEmpty[idx]);
+      }
+
+      function handleMechClick(mech) {
+        if (state.singleHintMechId === mech.id) clearSingleHint();
+
+        if (state.equippedItem) {
+          const itemId = state.equippedItem;
+          const it = ITEMS[itemId];
+          if (mech.requiresItem === itemId && !state.activatedGates.has(mech.id)) {
+            activateGateItem(mech, itemId);
+            openPuzzleModal(mech.id);
+            return;
+          }
+          if (mech.requiresItems && mech.requiresItems.includes(itemId) && !state.activatedGates.has(`${mech.id}:${itemId}`)) {
+            activateGateItem(mech, itemId);
+            openPuzzleModal(mech.id);
+            return;
+          }
+          SFX.wrong();
+          setNarration(
+            UI.zh.wrongItemNarration(it.zh, mech.name.zh),
+            UI.en.wrongItemNarration(it.en, mech.name.en)
+          );
+          state.equippedItem = null;
+          renderRoom();
+          return;
+        }
+
+        SFX.paper();
+        openPuzzleModal(mech.id);
+      }
+
+      function activateGateItem(mech, itemId) {
+        const it = ITEMS[itemId];
+        if (mech.requiresItem === itemId) state.activatedGates.add(mech.id);
+        else if (mech.requiresItems) state.activatedGates.add(`${mech.id}:${itemId}`);
+        state.usedItems.add(itemId);
+        state.equippedItem = null;
+
+        if (itemId === "uv_torch") {
+          SFX.uv();
+          const flash = $("uv-flash-overlay");
+          flash.classList.add("show");
+          setTimeout(() => flash.classList.remove("show"), 900);
+        } else if (itemId === "gear_a" || itemId === "gear_b") {
+          SFX.gear();
+        } else {
+          SFX.unlock();
+        }
+
+        setNarration(
+          UI.zh.itemUsedNarration(it.zh, mech.name.zh),
+          UI.en.itemUsedNarration(it.en, mech.name.en)
+        );
+        renderRoom();
+      }
+
+      /* =======================================================================
+         PUZZLE MODAL LOGIC
+         ======================================================================= */
+      function openPuzzleModal(mechId) {
+        const mech = findMech(mechId);
+        if (!mech) return;
+        state.activeModalMechId = mechId;
+        state.activeDialVals = mech.inputType === "tumbler3" ? [0, 0, 0] : [0, 0, 0, 0];
+        state.activeClockVal = 0;
+
+        if (state.solved.has(mechId)) {
+          const ansStr = mech[state.diff].ans;
+          if (mech.inputType === "tumbler3" || mech.inputType === "tumbler4") {
+            state.activeDialVals = ansStr.split("").map(Number);
+          } else if (mech.inputType === "clock") {
+            state.activeClockVal = Number(ansStr);
+          }
+        }
+
+        renderPuzzleModal(mechId, false);
+        $("puzzle-modal").classList.add("open");
+      }
+
+      function closePuzzleModal() {
+        state.activeModalMechId = null;
+        $("puzzle-modal").classList.remove("open");
+      }
+
+      function renderPuzzleModal(mechId, preserveInput) {
+        const mech = findMech(mechId);
+        if (!mech) return;
+        const lang = state.lang;
+        const t = UI[lang];
+        const puz = mech[state.diff];
+        const gateOpen = isGateOpen(mech);
+        const solved = state.solved.has(mechId);
+
+        const prevInputEl = $("pm-answer-input");
+        const savedTyped = preserveInput && prevInputEl ? prevInputEl.value : "";
+
+        const frame = $("puzzle-modal-frame");
+        frame.classList.toggle("uv-mode", Boolean(mech.uvVisual && gateOpen));
+
+        $("pm-topic").textContent = solved ? `${puz.topic[lang]} · ${t.alreadySolvedTag}` : puz.topic[lang];
+        $("pm-title").textContent = mech.name[lang];
+
+        const body = $("pm-body");
+        body.innerHTML = "";
+
+        // 1. Story
+        const storyDiv = document.createElement("div");
+        storyDiv.className = "modal-story";
+        storyDiv.textContent = (!gateOpen && mech.lockedStory) ? mech.lockedStory[lang] : mech.story[lang];
+        body.appendChild(storyDiv);
+
+        // 2. Item Gate
+        if (!gateOpen) {
+          const gateBox = document.createElement("div");
+          gateBox.className = "gate-box";
+          const neededList = mech.requiresItems ? mech.requiresItems : [mech.requiresItem];
+          neededList.forEach((reqId) => {
+            const it = ITEMS[reqId];
+            const isInstalled = mech.requiresItems
+              ? state.activatedGates.has(`${mech.id}:${reqId}`)
+              : state.activatedGates.has(mech.id);
+            const hasInInv = state.inventory.includes(reqId);
+
+            const row = document.createElement("div");
+            row.className = "gate-status-row";
+            if (isInstalled) {
+              row.innerHTML = `<span>${it.icon} ${it[lang]}</span><span style="color:var(--emerald);">${t.installedTag}</span>`;
+            } else if (hasInInv) {
+              row.innerHTML = `<span>${t.needItemPrefix}<strong>${it.icon} ${it[lang]}</strong></span>`;
+              const useBtn = document.createElement("button");
+              useBtn.type = "button";
+              useBtn.className = "gate-action-btn";
+              useBtn.textContent = t.useNowBtn(it.icon, it[lang]);
+              useBtn.addEventListener("click", () => {
+                activateGateItem(mech, reqId);
+                renderPuzzleModal(mechId, false);
+              });
+              row.appendChild(useBtn);
+            } else {
+              row.innerHTML = `<span class="gate-missing-msg">🔒 ${t.missingItemMsg(it[lang])}</span>`;
+            }
+            gateBox.appendChild(row);
+          });
+          body.appendChild(gateBox);
+          return;
+        }
+
+        // 3. Diagram
+        const svgMarkup = buildDiagram(mechId, state.diff, lang, state.activeClockVal);
+        if (svgMarkup) {
+          const diag = document.createElement("div");
+          diag.className = "modal-diagram";
+          diag.id = "pm-diagram";
+          diag.innerHTML = svgMarkup;
+          body.appendChild(diag);
+        }
+
+        // 4. Question
+        const qBox = document.createElement("div");
+        qBox.className = "question-box";
+        const formatNote = mech.inputType === "tumbler4" ? t.format4Code
+          : mech.inputType === "tumbler3" ? t.format3Dial
+          : mech.inputType === "clock" ? t.clockTip
+          : t.formatInt;
+        qBox.innerHTML = `
+          <div style="white-space: pre-line;">${puz.q[lang]}</div>
+          <div class="question-format-note">${formatNote}</div>
+        `;
+        body.appendChild(qBox);
+
+        // 5. Input Widget
+        if (!solved) {
+          if (mech.inputType === "tumbler3" || mech.inputType === "tumbler4") {
+            const count = mech.inputType === "tumbler3" ? 3 : 4;
+            const wrap = document.createElement("div");
+            wrap.className = "tumbler-wrap";
+
+            if (mech.isRoomExit) {
+              const r = currentRoom();
+              const refRow = document.createElement("div");
+              refRow.className = "tumbler-clue-ref";
+              refRow.innerHTML = `<span>${t.codeRulePrefix}</span>` + r.clueSlots.map((cs) => {
+                const v = state.clues[cs.id];
+                return `<span class="tumbler-ref-pill">${cs.id} = ${v !== undefined ? v : "?"}</span>`;
+              }).join("");
+              wrap.appendChild(refRow);
+            }
+
+            const dialsRow = document.createElement("div");
+            dialsRow.className = "tumbler-dials";
+            for (let i = 0; i < count; i++) {
+              const col = document.createElement("div");
+              col.className = "dial-col";
+              const subLbl = mech.dialLabels ? mech.dialLabels[i] : `#${i + 1}`;
+              col.innerHTML = `
+                <span class="dial-sub">${subLbl}</span>
+                <button type="button" class="dial-step-btn" data-idx="${i}" data-delta="1">▲</button>
+                <div class="dial-num" id="dial-val-${i}">${state.activeDialVals[i]}</div>
+                <button type="button" class="dial-step-btn" data-idx="${i}" data-delta="-1">▼</button>
+              `;
+              dialsRow.appendChild(col);
+            }
+            wrap.appendChild(dialsRow);
+
+            const tip = document.createElement("div");
+            tip.style.cssText = "font-size:0.78rem; color:var(--ink-muted);";
+            tip.textContent = t.dialTip;
+            wrap.appendChild(tip);
+
+            const unlockBtn = document.createElement("button");
+            unlockBtn.type = "button";
+            unlockBtn.className = "primary-btn";
+            unlockBtn.style.cssText = "padding:10px 26px; min-height:44px; font-size:0.95rem;";
+            unlockBtn.textContent = `🔓 ${t.unlockVault}`;
+            unlockBtn.addEventListener("click", () => {
+              const entered = state.activeDialVals.slice(0, count).join("");
+              verifyAnswer(mech, entered);
+            });
+            wrap.appendChild(unlockBtn);
+
+            wrap.querySelectorAll(".dial-step-btn").forEach((b) => {
+              b.addEventListener("click", () => {
+                const idx = Number(b.dataset.idx);
+                const delta = Number(b.dataset.delta);
+                state.activeDialVals[idx] = (state.activeDialVals[idx] + delta + 10) % 10;
+                $(`dial-val-${idx}`).textContent = String(state.activeDialVals[idx]);
+                SFX.dial();
+              });
+            });
+
+            body.appendChild(wrap);
+          } else {
+            const form = document.createElement("form");
+            form.className = "answer-row";
+            form.addEventListener("submit", (e) => {
+              e.preventDefault();
+              verifyAnswer(mech, $("pm-answer-input").value.trim());
+            });
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.inputMode = "numeric";
+            inp.autocomplete = "off";
+            inp.className = "answer-input";
+            inp.id = "pm-answer-input";
+            inp.placeholder = t.enterAnsPlaceholder;
+            inp.value = savedTyped;
+
+            if (mech.inputType === "clock") {
+              inp.addEventListener("input", () => {
+                const n = parseInt(inp.value, 10);
+                state.activeClockVal = Number.isFinite(n) ? n : 0;
+                const d = $("pm-diagram");
+                if (d) d.innerHTML = buildDiagram("r1_clock", state.diff, state.lang, state.activeClockVal);
+              });
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "submit";
+            btn.className = "submit-btn";
+            btn.textContent = `🔓 ${t.submitAns}`;
+
+            form.appendChild(inp);
+            form.appendChild(btn);
+            body.appendChild(form);
+            if (!preserveInput) setTimeout(() => inp.focus(), 60);
+          }
+        }
+
+        // 6. Feedback / Solved Box
+        const fb = document.createElement("div");
+        fb.id = "pm-feedback";
+        fb.className = "feedback-banner";
+        if (solved) {
+          fb.classList.add("show", "success");
+          let rewardLine = "";
+          if (mech.rewardItem) {
+            const it = ITEMS[mech.rewardItem];
+            rewardLine = `<div style="margin-top:4px;">🎒 ${t.rewardItem(it.icon, it[lang])}</div>`;
+          } else if (mech.clueId) {
+            rewardLine = `<div style="margin-top:4px;">📜 ${t.rewardClue(mech.clueId, puz.ans)}</div>`;
+          }
+          fb.innerHTML = `
+            <div><strong>${t.solvedHeader}</strong> (${puz.ans})</div>
+            ${rewardLine}
+            <div class="solution-box"><strong>${t.hint2Title}</strong> ${puz.h2[lang]}</div>
+          `;
+        }
+        body.appendChild(fb);
+
+        if (solved) {
+          const contBtn = document.createElement("button");
+          contBtn.type = "button";
+          contBtn.className = "primary-btn";
+          contBtn.style.cssText = "align-self:flex-end; padding:10px 22px; min-height:42px; font-size:0.92rem;";
+          contBtn.textContent = t.continueBtn;
+          contBtn.addEventListener("click", closePuzzleModal);
+          body.appendChild(contBtn);
+          return;
+        }
+
+        // 7. Two-Tier Penalty-Free Hints
+        const hintLevel = state.hintRevealed[mechId] || 0;
+        const hintsPanel = document.createElement("div");
+        hintsPanel.className = "hints-panel";
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "hint-btn-row";
+
+        const h1Btn = document.createElement("button");
+        h1Btn.type = "button";
+        h1Btn.className = "hint-btn";
+        h1Btn.textContent = t.hint1Btn;
+        h1Btn.disabled = hintLevel >= 1;
+        h1Btn.addEventListener("click", () => {
+          SFX.paper();
+          if ((state.hintRevealed[mechId] || 0) < 1) {
+            state.hintRevealed[mechId] = 1;
+            state.hintsUsed += 1;
+          }
+          renderPuzzleModal(mechId, true);
+        });
+
+        const h2Btn = document.createElement("button");
+        h2Btn.type = "button";
+        h2Btn.className = "hint-btn";
+        h2Btn.textContent = t.hint2Btn;
+        h2Btn.disabled = hintLevel < 1 || hintLevel >= 2;
+        h2Btn.addEventListener("click", () => {
+          SFX.paper();
+          if ((state.hintRevealed[mechId] || 0) < 2) {
+            state.hintRevealed[mechId] = 2;
+            state.hintsUsed += 1;
+          }
+          renderPuzzleModal(mechId, true);
+        });
+
+        btnRow.appendChild(h1Btn);
+        btnRow.appendChild(h2Btn);
+        hintsPanel.appendChild(btnRow);
+
+        if (hintLevel >= 1) {
+          const c1 = document.createElement("div");
+          c1.className = "hint-card";
+          c1.innerHTML = `<strong>${t.hint1Title}</strong> ${puz.h1[lang]}`;
+          hintsPanel.appendChild(c1);
+        }
+        if (hintLevel >= 2) {
+          const c2 = document.createElement("div");
+          c2.className = "hint-card";
+          c2.innerHTML = `<strong>${t.hint2Title}</strong> ${puz.h2[lang]}`;
+          hintsPanel.appendChild(c2);
+        }
+
+        body.appendChild(hintsPanel);
+      }
+
+      function normalizeAnswer(raw) {
+        return String(raw || "").trim().replace(/[°%cmkm\s]/gi, "");
+      }
+
+      function verifyAnswer(mech, rawInput) {
+        const puz = mech[state.diff];
+        const clean = normalizeAnswer(rawInput);
+        const expected = puz.ans;
+
+        if (clean === expected) {
+          state.solved.add(mech.id);
+          if (state.singleHintMechId === mech.id) clearSingleHint();
+
+          if (mech.rewardItem && !state.inventory.includes(mech.rewardItem)) {
+            state.inventory.push(mech.rewardItem);
+            SFX.pickup();
+            const it = ITEMS[mech.rewardItem];
+            setNarration(
+              `成功破解「${mech.name.zh}」！獲得關鍵道具：${it.icon} ${it.zh}。`,
+              `Unlocked "${mech.name.en}"! Acquired key item: ${it.icon} ${it.en}.`
+            );
+          } else if (mech.clueId) {
+            state.clues[mech.clueId] = expected;
+            if (mech.id === "r3_gears") SFX.gear();
+            else SFX.unlock();
+            setNarration(
+              `成功破解「${mech.name.zh}」！已將密碼線索 ${mech.clueId} = ${expected} 抄錄至線索欄。`,
+              `Unlocked "${mech.name.en}"! Recorded Clue ${mech.clueId} = ${expected}.`
+            );
+          } else if (mech.isRoomExit) {
+            SFX.doorOpen();
+          } else {
+            SFX.unlock();
+          }
+
+          renderRoom();
+
+          if (mech.isRoomExit) {
+            const roomElapsed = Math.max(1, Math.floor((Date.now() - state.roomStartTime) / 1000));
+            state.roomSplits[state.roomIdx] = roomElapsed;
+            closePuzzleModal();
+            openTransitionModal(state.roomIdx);
+          } else {
+            renderPuzzleModal(mech.id, false);
+          }
+        } else {
+          SFX.wrong();
+          const fb = $("pm-feedback");
+          if (fb) {
+            fb.className = "feedback-banner show error";
+            fb.textContent = UI[state.lang].wrongFeedback;
+          }
+        }
+      }
+
+      /* =======================================================================
+         TRANSITION & NOTEBOOK (NO SPOILERS!)
+         ======================================================================= */
+      function openTransitionModal(clearedRoomIdx) {
+        state.pendingTransition = clearedRoomIdx;
+        renderTransitionModal(clearedRoomIdx);
+        $("transition-modal").classList.add("open");
+      }
+
+      function renderTransitionModal(clearedRoomIdx) {
+        const r = ROOMS[clearedRoomIdx];
+        const t = UI[state.lang];
+        const lang = state.lang;
+        $("tr-icon").textContent = r.transition.icon;
+        $("tr-title").textContent = r.transition.title[lang];
+        $("tr-text").textContent = r.transition.text[lang];
+        $("tr-next-btn").textContent = clearedRoomIdx < 2 ? t.trNextRoom : t.trFinalBtn;
+      }
+
+      function handleTransitionContinue() {
+        const cleared = state.pendingTransition;
+        state.pendingTransition = null;
+        $("transition-modal").classList.remove("open");
+
+        if (cleared < 2) {
+          SFX.paper();
+          enterRoom(cleared + 1);
+        } else {
+          stopTimer();
+          state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
+          SFX.doorOpen();
+          showScreen("victory");
+          renderVictory();
+        }
+      }
+
+      function renderNotebookModal() {
+        const t = UI[state.lang];
+        const lang = state.lang;
+        const r = currentRoom();
+        $("nb-pill").textContent = `${t.nbPill} · ${r.name[lang]}`;
+        $("nb-title").textContent = t.nbTitle;
+        const list = $("nb-list");
+        list.innerHTML = "";
+
+        const solvedMechs = r.mechanisms.filter((m) => state.solved.has(m.id));
+        if (solvedMechs.length === 0) {
+          list.innerHTML = `<div class="nb-empty">${t.nbEmpty}</div>`;
+          return;
+        }
+        solvedMechs.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "nb-row";
+          let extra = "";
+          if (m.clueId) extra = ` — ${m.clueId} = ${m[state.diff].ans}`;
+          else if (m.rewardItem) extra = ` — ${ITEMS[m.rewardItem].icon} ${ITEMS[m.rewardItem][lang]}`;
+          row.innerHTML = `
+            <span class="nb-name">${m.name[lang]}${extra}</span>
+            <span class="nb-status">${t.nbSolved}</span>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      /* =======================================================================
+         EVENT WIRING
+         ======================================================================= */
+      function init() {
+        $("btn-lang-zh").addEventListener("click", () => {
+          if (state.lang !== "zh") { state.lang = "zh"; SFX.click(); renderAll(); }
+        });
+        $("btn-lang-en").addEventListener("click", () => {
+          if (state.lang !== "en") { state.lang = "en"; SFX.click(); renderAll(); }
+        });
+
+        $("btn-sound").addEventListener("click", () => {
+          SFX.setMuted(!SFX.isMuted());
+          if (!SFX.isMuted()) SFX.click();
+          renderStaticTexts();
+        });
+
+        document.querySelectorAll(".diff-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            SFX.click();
+            state.diff = card.dataset.diff;
+            $("card-junior").classList.toggle("selected", state.diff === "junior");
+            $("card-dse").classList.toggle("selected", state.diff === "dse");
+          });
+        });
+
+        $("btn-start-game").addEventListener("click", () => startGame(state.diff));
+        $("btn-single-hint").addEventListener("click", triggerSingleHint);
+        $("scene-frame").addEventListener("click", handleEmptySceneClick);
+
+        $("btn-unequip").addEventListener("click", (e) => {
+          e.stopPropagation();
+          SFX.click();
+          state.equippedItem = null;
+          renderRoom();
+        });
+
+        $("btn-notebook").addEventListener("click", () => {
+          SFX.paper();
+          renderNotebookModal();
+          $("notebook-modal").classList.add("open");
+        });
+        $("nb-close").addEventListener("click", () => $("notebook-modal").classList.remove("open"));
+        $("nb-ok").addEventListener("click", () => $("notebook-modal").classList.remove("open"));
+        $("btn-back-title").addEventListener("click", () => {
+          $("notebook-modal").classList.remove("open");
+          stopTimer();
+          clearSingleHint();
+          showScreen("title");
+        });
+
+        $("pm-close").addEventListener("click", closePuzzleModal);
+        $("puzzle-modal").addEventListener("click", (e) => {
+          if (e.target === $("puzzle-modal")) closePuzzleModal();
+        });
+        $("notebook-modal").addEventListener("click", (e) => {
+          if (e.target === $("notebook-modal")) $("notebook-modal").classList.remove("open");
+        });
+
+        $("tr-next-btn").addEventListener("click", handleTransitionContinue);
+
+        $("btn-switch-diff").addEventListener("click", () => {
+          const nextDiff = state.diff === "junior" ? "dse" : "junior";
+          $("card-junior").classList.toggle("selected", nextDiff === "junior");
+          $("card-dse").classList.toggle("selected", nextDiff === "dse");
+          startGame(nextDiff);
+        });
+        $("btn-replay").addEventListener("click", () => startGame(state.diff));
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (state.activeModalMechId) closePuzzleModal();
+            if ($("notebook-modal").classList.contains("open")) $("notebook-modal").classList.remove("open");
+          }
+        });
+
+        renderStaticTexts();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

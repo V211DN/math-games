@@ -488,6 +488,7 @@
     }
     .card-ribbon.stage-primary { background: var(--amber); }
     .card-ribbon.stage-secondary { background: var(--board); }
+    .card-ribbon.stage-cross { background: var(--coral); }
     .card-ribbon.stage-sen { background: var(--cobalt); }
 
     .grade-pill {
@@ -517,6 +518,7 @@
     }
     .grade-pill-inline.stage-primary { background: var(--amber-soft); color: #7C4F08; }
     .grade-pill-inline.stage-secondary { background: var(--teal-soft); color: #12564E; }
+    .grade-pill-inline.stage-cross { background: var(--coral-soft); color: #8A3219; }
     .grade-pill-inline.stage-sen { background: var(--cobalt-soft); color: #1D3E87; }
 
     .card-body {
@@ -643,7 +645,7 @@
       </div>
       <div class="hero-content">
         <h1>數學小遊戲合集</h1>
-        <p class="hero-subtitle">按年級分類（P1 小一至 S6 中六・SEN），點選卡片即可直接開始互動練習。</p>
+        <p class="hero-subtitle">按年級分類（P1 小一至 S6 中六・跨年級・SEN），點選卡片即可直接開始互動練習。</p>
       </div>
     </header>
 
@@ -653,6 +655,7 @@
           <button type="button" id="tab-all" class="stage-btn is-active" data-stage="all" role="tab" aria-selected="true">全部</button>
           <button type="button" id="tab-primary" class="stage-btn" data-stage="primary" role="tab" aria-selected="false">小學 P1–P6</button>
           <button type="button" id="tab-secondary" class="stage-btn" data-stage="secondary" role="tab" aria-selected="false">中學 S1–S6</button>
+          <button type="button" id="tab-cross" class="stage-btn" data-stage="cross" role="tab" aria-selected="false">跨年級</button>
           <button type="button" id="tab-sen" class="stage-btn" data-stage="sen" role="tab" aria-selected="false">SEN</button>
         </div>
 
@@ -699,7 +702,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>Math Games Collection — P1–P6 / S1–S6 / SEN</span>
+      <span>Math Games Collection — P1–P6 / S1–S6 / Cross-Grade / SEN</span>
     </footer>
   </div>
 
@@ -717,12 +720,14 @@
       { id: "S4", label: "中四", stage: "secondary", order: 10 },
       { id: "S5", label: "中五", stage: "secondary", order: 11 },
       { id: "S6", label: "中六", stage: "secondary", order: 12 },
-      { id: "SEN", label: "特殊教育需要", stage: "sen", order: 13 }
+      { id: "CROSS", label: "跨年級", badge: "跨年級", stage: "cross", order: 13 },
+      { id: "SEN", label: "特殊教育需要", stage: "sen", order: 14 }
     ];
 
     const STAGE_LABELS = {
       primary: "小學（P1 – P6）",
       secondary: "中學（S1 – S6）",
+      cross: "跨年級",
       sen: "SEN（特殊教育需要）"
     };
 
@@ -781,6 +786,15 @@
         cover: "covers/directed-numbers.jpg",
         addedAt: "2026-12-08T02:13:00Z",
         description: "有向數加減、乘除與四則運算互動練習：支援簡單（1:30）、正常（2:00）與困難（2:30）三種難度與即時回饋。"
+      },
+      {
+        title: "數學密室逃脫：神探書房",
+        grade: "CROSS",
+        topic: "密室逃脫 S1–S6",
+        path: "Cross-Grade/math-escape-room/",
+        cover: "covers/math-escape-room.jpg",
+        addedAt: "2026-12-15T02:28:00Z",
+        description: "神秘復古偵探書房風連環密室逃脫！支援初中（S1–S3）與全中學 DSE（S1–S6）雙程度及中英文即時切換，自由點擊探索場景器物、運用道具與數理推理逃出生天。"
       }
     ];
 
@@ -898,11 +912,13 @@
 
       if (activeGrade) {
         const g = gradeMap[activeGrade];
-        gamesHeading.textContent = `${g.id}（${g.label}）遊戲`;
+        gamesHeading.textContent = g.badge ? `${g.badge}遊戲` : `${g.id}（${g.label}）遊戲`;
       } else if (activeStage === "primary") {
         gamesHeading.textContent = "小學（P1–P6）遊戲";
       } else if (activeStage === "secondary") {
         gamesHeading.textContent = "中學（S1–S6）遊戲";
+      } else if (activeStage === "cross") {
+        gamesHeading.textContent = "跨年級遊戲";
       } else if (activeStage === "sen") {
         gamesHeading.textContent = "SEN 遊戲";
       } else {
@@ -937,16 +953,17 @@
         card.href = "./" + game.path;
 
         const hasCover = Boolean(game.cover);
+        const pillText = g.badge || `${g.id}・${g.label}`;
         const topMarkup = hasCover
           ? `<div class="card-cover">
                <img src="./${game.cover}" alt="${game.title}" loading="lazy" />
-               <span class="grade-pill">${g.id}・${g.label}</span>
+               <span class="grade-pill">${pillText}</span>
              </div>`
           : `<div class="card-ribbon stage-${g.stage}"></div>`;
 
         const inlineGrade = hasCover
           ? ""
-          : `<span class="grade-pill-inline stage-${g.stage}">${g.id}・${g.label}</span>`;
+          : `<span class="grade-pill-inline stage-${g.stage}">${pillText}</span>`;
 
         card.innerHTML = `
           ${topMarkup}
