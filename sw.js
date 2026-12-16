@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v15";
+const CACHE_NAME = "math-games-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./covers/multiplication-bingo.jpg",
   "./covers/vehicle-math.jpg",
   "./covers/directed-numbers.jpg",
+  "./covers/equation-tower-defense.jpg",
   "./covers/locus-dalgona.jpg",
   "./covers/math-escape-room.jpg",
   "./P1/ten-frame-math/",
@@ -73,6 +74,8 @@ const CORE_ASSETS = [
   "./P2/vehicle-math/assets/race-trophy.png",
   "./S1/directed-numbers/",
   "./S1/directed-numbers/index.html",
+  "./S2/equation-tower-defense/",
+  "./S2/equation-tower-defense/index.html",
   "./S5/locus-dalgona/",
   "./S5/locus-dalgona/index.html",
   "./Cross-Grade/math-escape-room/",
