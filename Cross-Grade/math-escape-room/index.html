@@ -1558,6 +1558,264 @@
       white-space: nowrap;
     }
 
+    /* =========================================================================
+       STORYTELLING: PROLOGUE TELEGRAM, DIARY SLIPS & CASEBOOK TABS
+       ========================================================================= */
+    .unread-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F4C056;
+      box-shadow: 0 0 8px rgba(244, 192, 86, 0.95);
+      margin-left: 2px;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    .unread-dot[hidden] { display: none; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .prologue-frame {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #F8F0DC 0%, #EBDAC0 100%);
+      color: var(--ink-sepia);
+      border: 3px solid var(--brass);
+      border-radius: 18px;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(140, 102, 39, 0.35);
+      overflow-x: hidden;
+    }
+
+    .prologue-top {
+      background: linear-gradient(180deg, #271D16 0%, #1B130F 100%);
+      color: var(--ink-light);
+      padding: 18px 22px 16px;
+      border-bottom: 2px solid var(--brass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prologue-date {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      margin-bottom: 4px;
+    }
+
+    .prologue-heading {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #FBF4E4;
+    }
+
+    .prologue-seal {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, #BD403A 0%, #8F2D28 65%, #5C1915 100%);
+      border: 2px solid #DC8680;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .prologue-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .telegram-strip {
+      background: #231A13;
+      color: #F3D999;
+      border: 1.5px dashed var(--brass);
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .telegram-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: #B9AA92;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .telegram-quote {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brass-bright);
+    }
+
+    .prologue-para {
+      font-size: 0.94rem;
+      line-height: 1.75;
+      color: #36281C;
+    }
+
+    .prologue-note-box {
+      background: rgba(255, 253, 247, 0.75);
+      border-left: 4px solid var(--crimson);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 14px;
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      line-height: 1.68;
+      color: #4A1F1C;
+      font-style: italic;
+    }
+
+    .prologue-actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    /* Story Discovery Slip inside Solved Puzzle Modal */
+    .story-discovery {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255, 251, 240, 0.92) 0%, rgba(244, 232, 205, 0.92) 100%);
+      border: 1.5px solid #C89B4B;
+      border-left: 4px solid var(--crimson);
+      color: #2E2116;
+      text-align: left;
+    }
+
+    .modal-frame.uv-mode .story-discovery {
+      background: rgba(28, 20, 54, 0.9);
+      border-color: #9C7CF6;
+      border-left-color: #D2B8FF;
+      color: #F0E8FF;
+    }
+
+    .story-disc-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+
+    .modal-frame.uv-mode .story-disc-stamp {
+      color: #C7B2FF;
+    }
+
+    .story-disc-text {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    /* Casebook Two-Tab Bar & Diary Cards */
+    .nb-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1.5px solid rgba(140, 102, 39, 0.3);
+      padding-bottom: 10px;
+    }
+
+    .nb-tab-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #C8AE80;
+      background: rgba(255, 252, 244, 0.65);
+      color: var(--ink-sepia-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nb-tab-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #F6FBF9;
+      box-shadow: 0 3px 10px rgba(28, 75, 59, 0.3);
+    }
+
+    .diary-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 253, 248, 0.88);
+      border: 1px solid #D2BE98;
+      border-left: 4px solid var(--brass-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diary-card.is-diary {
+      border-left-color: var(--crimson);
+      background: rgba(255, 250, 242, 0.96);
+    }
+
+    .diary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diary-stamp {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--crimson);
+      letter-spacing: 0.04em;
+    }
+
+    .diary-source {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .diary-text {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--ink-sepia);
+    }
+
+    .tr-diary-excerpt {
+      background: rgba(246, 238, 219, 0.1);
+      border-left: 3px solid var(--brass-bright);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #F4E6C8;
+      text-align: left;
+      width: 100%;
+    }
+
     @media (max-width: 820px) {
       .workbench-row {
         grid-template-columns: 1fr;
@@ -1580,7 +1838,7 @@
       .room-hud {
         padding: 10px 12px;
       }
-      .modal-body {
+      .modal-body, .prologue-body {
         padding: 14px 14px 18px;
       }
       .certificate {
@@ -1613,10 +1871,10 @@
         <div class="title-hero">
           <div class="title-header">
             <div class="crest-emblem" aria-hidden="true">🕯️</div>
-            <div class="emblem-row" id="t-emblem">🕵️ 維多利亞機密檔案 · 密室謎案</div>
+            <div class="emblem-row" id="t-emblem">🕵️ 1894 倫敦機密檔案 · 數理失蹤事件</div>
             <h1 id="t-main-title">數學密室逃脫：神探書房</h1>
             <p class="title-subtitle" id="t-subtitle">
-              傳奇數學家西格瑪博士在午夜悄然失蹤，只留下一座燈火微明、重門深鎖的維多利亞書房宅邸。踏入這片未知空間後，一切全憑你的雙眼、直覺與數理推理——仔細探索房內每一處角落，找出隱藏其中的秘密與逃生之路吧。
+              1894 年冬夜，皇家數理學會首席學者艾倫・西格瑪博士寄出一封僅有七字「別相信學會，找我」的緊急電報後離奇失蹤。身為博士唯一信任的年輕偵探，你在午夜前夕獨自來到重門深鎖的西格瑪宅邸——一切全憑你的雙眼、直覺與數理推理，揭開藏在書房深處的陰謀與真相！
             </p>
           </div>
 
@@ -1649,10 +1907,10 @@
 
           <div class="start-cta-wrap">
             <button type="button" class="primary-btn" id="btn-start-game">
-              <span id="t-start-btn">🕯️ 推開書房大門，展開調查</span>
+              <span id="t-start-btn">🕯️ 拆開火漆電報，展開調查</span>
             </button>
             <div class="feature-footnote" id="t-footnote">
-              自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示
+              自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示與劇情檔案
             </div>
           </div>
         </div>
@@ -1669,7 +1927,7 @@
           <div class="hud-right">
             <div class="hud-metric">⏱ <strong id="hud-timer">00:00</strong></div>
             <button type="button" class="hud-toggle-btn" id="btn-single-hint">🔍 <span id="lbl-single-hint">提示一個線索</span></button>
-            <button type="button" class="hud-toggle-btn" id="btn-notebook">📓 <span id="lbl-notebook">案件筆記</span></button>
+            <button type="button" class="hud-toggle-btn" id="btn-notebook">📓 <span id="lbl-notebook">案件筆記</span><span class="unread-dot" id="nb-unread-dot" hidden></span></button>
           </div>
         </div>
 
@@ -1760,6 +2018,32 @@
     </main>
   </div>
 
+  <!-- ==================== PROLOGUE TELEGRAM & LETTER MODAL ==================== -->
+  <div class="modal-backdrop" id="prologue-modal" role="dialog" aria-modal="true">
+    <div class="prologue-frame">
+      <div class="prologue-top">
+        <div>
+          <div class="prologue-date" id="pr-date"></div>
+          <h2 class="prologue-heading" id="pr-heading"></h2>
+        </div>
+        <div class="prologue-seal" aria-hidden="true">✉️</div>
+      </div>
+      <div class="prologue-body">
+        <div class="telegram-strip">
+          <div class="telegram-meta" id="pr-tg-meta"></div>
+          <div class="telegram-quote" id="pr-tg-quote"></div>
+        </div>
+        <p class="prologue-para" id="pr-p1"></p>
+        <p class="prologue-para" id="pr-p2"></p>
+        <div class="prologue-note-box" id="pr-letter"></div>
+        <div class="prologue-actions" style="justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="hint-btn" id="pr-lang-toggle" style="min-height:38px;">🌐 中文 / EN</button>
+          <button type="button" class="primary-btn" id="pr-enter-btn"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== PUZZLE MODAL ==================== -->
   <div class="modal-backdrop" id="puzzle-modal" role="dialog" aria-modal="true">
     <div class="modal-frame" id="puzzle-modal-frame">
@@ -1780,11 +2064,12 @@
       <div class="transition-icon" id="tr-icon">🚪</div>
       <h2 id="tr-title"></h2>
       <p id="tr-text"></p>
+      <div class="tr-diary-excerpt" id="tr-excerpt" hidden></div>
       <button type="button" class="primary-btn" id="tr-next-btn"></button>
     </div>
   </div>
 
-  <!-- ==================== NOTEBOOK MODAL (Discovered clues only — no spoilers!) ==================== -->
+  <!-- ==================== NOTEBOOK MODAL (Story Diary Log + Solved Clues) ==================== -->
   <div class="modal-backdrop" id="notebook-modal" role="dialog" aria-modal="true">
     <div class="modal-frame">
       <div class="modal-head">
@@ -1795,6 +2080,10 @@
         <button type="button" class="modal-close-btn" id="nb-close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
+        <div class="nb-tabs" role="tablist">
+          <button type="button" class="nb-tab-btn active" id="nb-tab-story" role="tab"></button>
+          <button type="button" class="nb-tab-btn" id="nb-tab-clues" role="tab"></button>
+        </div>
         <div class="notebook-list" id="nb-list"></div>
         <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:6px;">
           <button type="button" class="secondary-btn cert-btn-dark" id="btn-back-title">📋 <span id="lbl-back-title">返回標題重選程度</span></button>
@@ -1925,17 +2214,17 @@
           backHome: "← 返回主頁",
           soundOn: "音效開",
           soundOff: "靜音",
-          emblem: "🕵️ 維多利亞機密檔案 · 密室謎案",
+          emblem: "🕵️ 1894 倫敦機密檔案 · 數理失蹤事件",
           mainTitle: "數學密室逃脫：神探書房",
-          subtitle: "傳奇數學家西格瑪博士在午夜悄然失蹤，只留下一座燈火微明、重門深鎖的維多利亞書房宅邸。踏入這片未知空間後，一切全憑你的雙眼、直覺與數理推理——仔細探索房內每一處角落，找出隱藏其中的秘密與逃生之路吧。",
+          subtitle: "1894 年冬夜，皇家數理學會首席學者艾倫・西格瑪博士寄出一封僅有七字「別相信學會，找我」的緊急電報後離奇失蹤。身為博士唯一信任的年輕偵探，你在午夜前夕獨自來到重門深鎖的西格瑪宅邸——一切全憑你的雙眼、直覺與數理推理，揭開藏在書房深處的陰謀與真相！",
           chooseDiff: "請選擇挑戰程度",
           junTitle: "🔎 初中程度",
           junTopics: "涵蓋：有向數、一元一次與聯立方程、百分數與比率、平行線與多邊形角和、畢氏定理、坐標與斜率、相似三角形、體積與表面積、基本統計與機率。",
           dseTitle: "🎓 全中學程度（DSE）",
           dseTopics: "涵蓋：二次方程、對數與指數、圓的性質與切線、圓方程、等差／等比數列、排列組合與機率（nCr）、箱形圖四分位數、三角比與餘弦公式、軌跡與立體幾何。",
           selected: "✓ 已選擇此程度",
-          startBtn: "🕯️ 推開書房大門，展開調查",
-          footnote: "自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示",
+          startBtn: "🕯️ 拆開火漆電報，展開調查",
+          footnote: "自由點擊畫面上任何角落與器物進行探索 · 隨時切換中英文 · 內建不扣分偵探提示與劇情檔案",
           diffShort: { junior: "初中 S1–S3", dse: "全中學 DSE S1–S6" },
           singleHintLbl: "提示一個線索",
           notebookLbl: "案件筆記",
@@ -1966,24 +2255,27 @@
           useNowBtn: (icon, name) => `${icon} 立即使用「${name}」`,
           missingItemMsg: (name) => `你還缺少「${name}」，先在房間裡再仔細找找看吧！`,
           installedTag: "✓ 已裝配",
-          nbTitle: "已記錄的調查進展",
+          nbTitle: "西格瑪失蹤案 · 偵探檔案",
           nbPill: "神探隨身筆記",
+          nbTabStory: "📖 劇情與日記檔案",
+          nbTabClues: "🔍 本室已破譯線索",
           nbSolved: "✓ 已解開",
-          nbEmpty: "筆記本目前還是空白的——自由點擊房間內各種物件展開調查吧！",
+          nbEmpty: "本室尚未破譯任何線索——自由點擊房間內各種物件展開調查吧！",
+          nbStoryNoteLabel: "📜 調查紀錄",
           backTitle: "返回標題重選程度",
           closeBtn: "繼續探索",
-          certKicker: "VICTORIAN MATHEMATICAL DETECTIVE GUILD",
-          certTitle: "神探通關證書",
-          certLblTime: "逃脫總耗時",
+          certKicker: "1894 SCOTLAND YARD & VICTORIAN DETECTIVE GUILD",
+          certTitle: "神探結案證書",
+          certLblTime: "破案總耗時",
           certLblDiff: "完成程度",
           certLblMech: "破解機關",
           certLblHints: "使用提示",
           certSwitchJunior: "🔎 挑戰初中程度 (S1–S3)",
           certSwitchDse: "🎓 挑戰全中學 DSE (S1–S6)",
           certReplay: "🔄 重新遊玩本程度",
-          certEpilogue: "月光灑落石階，你已徹底解開西格瑪博士留下的全部重重數理謎團！博士在最後的信箋中寫道：「真正的寶藏，正是你冷靜剖析未知的邏輯與勇氣。」",
+          certEpilogue: "銀白月光灑落鐘樓石階，蘇格蘭場警艇依你的稜鏡信標及時趕抵，當場逮捕了企圖篡改航道數據的莫里亞蒂爵士！安全現身的艾倫・西格瑪博士微笑著緊握你的雙手：「謝謝你守住了《星象潮汐定理》真跡——唯有冷靜的數理邏輯，能刺破一切迷霧與謊言。」",
           ranks: ["🏆 傳奇數理大偵探", "🎖️ 首席密室解謎神探", "🔍 資深維多利亞偵探"],
-          roomSplitLabel: (i) => `區域 ${i + 1}`,
+          roomSplitLabel: (i) => `第 ${i + 1} 幕`,
           codeRulePrefix: "已記錄線索：",
           dialTip: "點按 ▲ / ▼ 撥動黃銅轉盤，完成後按下「開啟機關鎖」",
           clockTip: "請輸入正確的分鐘刻度（00–59），座鐘指針將隨之撥動：",
@@ -1992,30 +2284,30 @@
           format4Code: "請依線索順序撥動 4 位數密碼鎖",
           rewardItem: (icon, name) => `獲得關鍵道具：${icon} ${name}（已收入下方道具欄）`,
           rewardClue: (sym, val) => `記下密碼線索：${sym} = ${val}（已抄錄至線索欄）`,
-          trNextRoom: "🚪 推門進入下一個空間 →",
-          trFinalBtn: "🌕 步出大門，領取神探證書！",
+          trNextRoom: "🚪 推開暗門，繼續追查 →",
+          trFinalBtn: "🌕 步入月光，見證案件真相！",
           ambientEmpty: [
             "厚實的胡桃木護牆板，敲了幾下聽起來相當實心，沒有暗格。",
-            "牆角靜悄悄的，只有微弱的微塵在光影中飄浮。",
-            "這片地板踩上去相當堅固，看起來沒有隱藏機關。",
-            "你仔細摸索了這一處，但並沒有發現異常的凹凸或縫隙。"
+            "牆角靜悄悄的，只有微塵與雪松墨水的餘香在光影中飄浮。",
+            "這片地板踩上去相當堅固，隱約能聽見遠方夜雨敲打屋簷的聲音。",
+            "你仔細摸索了這一處，沒有發現異常的凹凸或縫隙。"
           ]
         },
         en: {
           backHome: "← Back to Home",
           soundOn: "Sound On",
           soundOff: "Muted",
-          emblem: "🕵️ Victorian Classified Case File · Mystery Escape",
+          emblem: "🕵️ London 1894 · Classified Disappearance Dossier",
           mainTitle: "Math Escape: The Detective's Study",
-          subtitle: "Renowned mathematician Dr. Sigma vanished at midnight, leaving behind a dimly lit, locked Victorian manor study. Inside, nothing is handed to you—observe every corner, test objects around the room, and use logic and mathematics to uncover the way out.",
+          subtitle: "On a foggy winter night in 1894, Royal Mathematical Society chief scholar Dr. Alan Sigma vanished after wiring an urgent telegram: \"Trust no one at the Society. Find me.\" As the sole young detective he trusted, you arrive at Sigma Manor before midnight—observe every corner and use mathematics to uncover the conspiracy!",
           chooseDiff: "Choose Your Difficulty Track",
           junTitle: "🔎 Junior Secondary",
           junTopics: "Covers: Directed numbers, linear & simultaneous equations, percentages & ratios, parallel lines & polygon angles, Pythagoras' theorem, coordinates & slope, similar triangles, volume, basic statistics & probability.",
           dseTitle: "🎓 Full Secondary (DSE)",
           dseTopics: "Covers: Quadratic equations, logarithms & indices, circle & tangent properties, equation of a circle, arithmetic & geometric sequences, nCr probability, box-and-whisker IQR, trigonometry & cosine rule, locus & 3D geometry.",
           selected: "✓ Track Selected",
-          startBtn: "🕯️ Open the Study Door & Investigate",
-          footnote: "Tap freely anywhere in the room to investigate · Instant EN/中文 toggle · Penalty-free detective hints",
+          startBtn: "🕯️ Break the Wax Seal & Investigate",
+          footnote: "Tap freely anywhere in the room · Instant EN/中文 toggle · Penalty-free hints & Story Diary Log",
           diffShort: { junior: "Junior S1–S3", dse: "Full DSE S1–S6" },
           singleHintLbl: "Hint One Clue",
           notebookLbl: "Case Notes",
@@ -2046,24 +2338,27 @@
           useNowBtn: (icon, name) => `${icon} Use "${name}" Now`,
           missingItemMsg: (name) => `You don't have "${name}" yet. Keep searching the room!`,
           installedTag: "✓ Installed",
-          nbTitle: "Recorded Findings",
+          nbTitle: "The Sigma Case · Detective Dossier",
           nbPill: "Detective Casebook",
+          nbTabStory: "📖 Story & Diary Log",
+          nbTabClues: "🔍 Solved Clues Here",
           nbSolved: "✓ Solved",
-          nbEmpty: "Your casebook is blank so far — tap freely around the room to discover clues!",
+          nbEmpty: "No clues solved in this chamber yet — tap freely around the room to investigate!",
+          nbStoryNoteLabel: "📜 Field Note",
           backTitle: "Return to Title / Switch Track",
           closeBtn: "Keep Exploring",
-          certKicker: "VICTORIAN MATHEMATICAL DETECTIVE GUILD",
-          certTitle: "Master Detective Certificate",
-          certLblTime: "Total Escape Time",
+          certKicker: "1894 SCOTLAND YARD & VICTORIAN DETECTIVE GUILD",
+          certTitle: "Case Closed — Master Detective",
+          certLblTime: "Case Time",
           certLblDiff: "Difficulty Track",
           certLblMech: "Mechanisms",
           certLblHints: "Hints Used",
           certSwitchJunior: "🔎 Try Junior Track (S1–S3)",
           certSwitchDse: "🎓 Try Full DSE Track (S1–S6)",
           certReplay: "🔄 Replay This Track",
-          certEpilogue: "Silver moonlight pours across the stone steps as every single mathematical secret yields to your deduction! Dr. Sigma's final note reads: \"True treasure lies in a calm mind armed with logic and courage.\"",
+          certEpilogue: "Silver moonlight floods the stone steps as Scotland Yard's river launch arrives via your prism beacon, arresting Lord Moriarty red-handed! Emerging safely from the shadows, Dr. Alan Sigma clasps your hand: \"You protected the Celestial Tides manuscript—calm mathematical logic always pierces deceit.\"",
           ranks: ["🏆 Grandmaster Math Sleuth", "🎖️ Chief Escape Inspector", "🔍 Senior Victorian Detective"],
-          roomSplitLabel: (i) => `Stage ${i + 1}`,
+          roomSplitLabel: (i) => `Act ${i + 1}`,
           codeRulePrefix: "Recorded Clues:",
           dialTip: "Tap ▲ / ▼ to turn the brass tumblers, then press Open Lock",
           clockTip: "Enter the exact minute mark (00–59) to align the antique clock hand:",
@@ -2072,14 +2367,169 @@
           format4Code: "Align the 4-digit passcode using your discovered clues",
           rewardItem: (icon, name) => `Item Acquired: ${icon} ${name} (Added to Inventory)`,
           rewardClue: (sym, val) => `Clue Recorded: ${sym} = ${val} (Saved to Clues)`,
-          trNextRoom: "🚪 Step Into the Next Chamber →",
-          trFinalBtn: "🌕 Step Into the Moonlight — Claim Certificate!",
+          trNextRoom: "🚪 Step Through the Hidden Door →",
+          trFinalBtn: "🌕 Step Into the Moonlight — Reveal the Finale!",
           ambientEmpty: [
-            "Solid walnut wood paneling—knocking on it produces no hollow echo.",
-            "Quiet shadows and drifting dust motes. Nothing hidden right here.",
-            "The floorboards feel completely solid underfoot.",
+            "Solid walnut paneling—knocking on it yields no hollow echo.",
+            "Quiet shadows and a faint scent of cedar ink linger in the air.",
+            "The oak floorboards feel solid beneath your boots while winter rain taps outside.",
             "You run your hand across this surface, finding no hidden seam or latch."
           ]
+        }
+      };
+
+      /* =======================================================================
+         PROLOGUE DOSSIER & STORY LORE (DR. SIGMA'S TORN DIARY PAGES)
+         ======================================================================= */
+      const PROLOGUE = {
+        zh: {
+          date: "1894 年 12 月 14 日 · 倫敦郊外 · 23:45",
+          heading: "機密委託：西格瑪博士失蹤之謎",
+          tgMeta: "緊急加急電報 · 發報局：倫敦西區",
+          tgQuote: "「別相信皇家學會。找我。—— A. Σ.」",
+          p1: "三天前，皇家數理學會首席學者艾倫・西格瑪博士（Dr. Alan Sigma）在發出這封僅有數語的急電後人間蒸發。蘇格蘭場搜遍了宅邸外圍，卻找不到任何破門痕跡，只能以「學者自行遠行」草草結案。",
+          p2: "但你一眼看出電報末尾「Σ」記號的求救暗語。今晚午夜將至，你趁著細雨推開了西格瑪宅邸的大門——就在踏入書房的瞬間，身後的厚重門栓竟「喀嚓」一聲自行反鎖！門內壁爐餘燼猶溫，桌上壓著一封火漆未乾的信箋：",
+          letter: "「若推門而入的是我信任的偵探，別驚慌——反鎖大門是我為了擋住『他們』的最後保險。我把十年心血與真相藏在這座宅邸的機關與日記殘頁裡。讀懂它們，在我被學會的人找到之前，替我揭開真相。」",
+          enterBtn: "🕯️ 收起信箋，開始搜查書房"
+        },
+        en: {
+          date: "December 14, 1894 · Outskirts of London · 23:45",
+          heading: "Confidential Dossier: The Vanishing of Dr. Sigma",
+          tgMeta: "URGENT CABLEGRAM · WEST LONDON DISPATCH",
+          tgQuote: "\"TRUST NO ONE AT THE SOCIETY. FIND ME. — A. Σ.\"",
+          p1: "Three days ago, Royal Mathematical Society chief scholar Dr. Alan Sigma vanished after wiring this cryptic telegram. Scotland Yard found no forced entry and closed the case as a voluntary departure.",
+          p2: "Yet you recognized his hidden distress cipher in the Σ signature. Tonight, just before midnight, you slip into Sigma Manor through the rain—only for the heavy walnut bolt to lock behind you with a sharp CLICK! A warm wax-sealed note rests inside:",
+          letter: "\"If you are the young detective I summoned, do not panic—the self-locking door is my final safeguard against THEM. I have hidden ten years of research and the truth across torn diary pages and mathematical locks throughout this manor. Uncover them before the Society's agents reach me.\"",
+          enterBtn: "🕯️ Pocket the Letter & Inspect the Study"
+        }
+      };
+
+      const STORY_LORE = {
+        r1_desk: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #1 · 12月11日", en: "📖 Torn Diary Page #1 · Dec 11" },
+          zh: "抽屜夾層除了黃銅小鑰匙，還藏著一張撕下的日記：「學會副會長莫里亞蒂爵士今天來訪，他威脅我交出耗時十年完成的《星象潮汐定理》手稿，企圖利用它操縱海上商船航道……我絕不能讓數學淪為貪婪的工具。」",
+          en: "Beneath the Small Brass Key lies a torn diary leaf: \"Society Vice-President Lord Moriarty visited today, demanding my decade-long Celestial Tides manuscript to manipulate shipping lanes... I will never let mathematics serve greed.\""
+        },
+        r1_painting: {
+          isDiary: false,
+          stamp: { zh: "📜 畫框背面的鉛筆字", en: "📜 Pencil Note Behind Frame" },
+          zh: "油畫鎏金邊框內側用極細的鉛筆寫著一行警語：「莫里亞蒂只懂得權謀，卻不懂幾何之美。唯有真正細心的人，才能讀出我留給你的第一組暗號。」",
+          en: "Fine pencil script lines the gilded frame: \"Moriarty understands schemes, never geometry. Only a true observer will read the first cipher I left for you.\""
+        },
+        r1_bookshelf: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #2 · 12月12日", en: "📖 Torn Diary Page #2 · Dec 12" },
+          zh: "暗格中隨紫光手電筒一同滑出的日記寫道：「書房外已經出現穿黑大衣的監視者。普通墨水不再安全，我連夜用奎寧調配了隱形螢光墨水——唯有紫光能讓真相在黑暗中顯影。」",
+          en: "Tucked beside the UV Flashlight is Diary Page #2: \"Men in black coats now watch the manor gates. Ordinary ink is no longer safe—I brewed quinine invisible ink that only ultraviolet light can expose.\""
+        },
+        r1_parchment: {
+          isDiary: false,
+          stamp: { zh: "🔦 紫光顯影的邊緣密語", en: "🔦 UV-Revealed Margin Warning" },
+          zh: "螢光算式下方浮現博士急促的筆跡：「很好，你找到了紫光燈！記住：無論誰自稱學會特使敲門，都絕不要把鑰匙交出去！」",
+          en: "Beneath the glowing equation appears hurried handwriting: \"Well done finding the UV torch! Remember: whoever knocks claiming to represent the Society, never surrender the keys!\""
+        },
+        r1_clock: {
+          isDiary: false,
+          stamp: { zh: "🕰️ 鐘擺暗槽的泛黃合照", en: "🕰️ Faded Photo in the Clock" },
+          zh: "暗槽彈開時滑出一張褪色照片——十年前年輕的西格瑪博士與莫里亞蒂曾並肩站在學會階梯前。照片背面只剩一句嘆息：「願午夜鐘聲敲響前，真理仍能勝過背叛。」",
+          en: "A faded photograph drops from the pendulum compartment—young Dr. Sigma and Moriarty once stood side by side as friends. On the back: \"Before midnight strikes, may truth outlast betrayal.\""
+        },
+        r1_safe: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #3 · 12月13日", en: "📖 Torn Diary Page #3 · Dec 13" },
+          zh: "保險箱底壓著一張火漆字條：「他們今晚就會破門！我已把核心證據與原稿轉移至地下深處，這把暗門銅鑰匙是唯一的通道。快下來——時間不多了。」",
+          en: "Inside the brass safe lies a wax-sealed note: \"They will force entry tonight! I moved the core evidence underground. This copper key opens the concealed descent—hurry, time is running out.\""
+        },
+        r2_tubes: {
+          isDiary: false,
+          stamp: { zh: "🧪 試管架底的焦邊便條", en: "🧪 Scorched Note Beneath the Rack" },
+          zh: "試管架下藏著半張微焦的紙條：「莫里亞蒂若闖進來，只會看見壁爐裡被燒毀的假草稿——真正的計算全藏在我設下的化學與數理比例裡。」",
+          en: "A singed slip beneath the rack reads: \"If Moriarty breaks in, he'll only find decoy ashes in the hearth—the true work is locked behind exact mathematical ratios.\""
+        },
+        r2_scale: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #4 · 12月14日 黃昏", en: "📖 Torn Diary Page #4 · Dec 14, Dusk" },
+          zh: "隨放大鏡掉出的日記寫道：「為了避免學會爪牙搜走證據，我用顯微鋼筆把關鍵的統計原檔縮寫在一張看似發霉的舊捲軸上，沒有這支高倍鏡片根本看不出端倪。」",
+          en: "Sliding out with the Magnifier is Diary Page #4: \"To keep Society agents from seizing proof, I inscribed the raw statistical evidence in microscopic script on an old scroll—unreadable without this lens.\""
+        },
+        r2_scroll: {
+          isDiary: false,
+          stamp: { zh: "🔍 微縮捲軸的驚人罪證", en: "🔍 Shocking Proof on the Micro-Scroll" },
+          zh: "放大鏡下不僅顯現數據，角落還記錄著鐵證：「莫里亞蒂蓄意竄改了皇家學會的潮汐統計，想讓三艘商船在迷霧暗礁擱淺以牟取保險暴利！這份原始統計足以將他繩之以法。」",
+          en: "Beside the numbers, tiny script reveals the conspiracy: \"Moriarty falsified the Society's tidal data to wreck three merchant ships on hidden reefs for insurance profit! These raw figures are undeniable proof.\""
+        },
+        r2_gauge: {
+          isDiary: false,
+          stamp: { zh: "💨 銅管傳來的神秘回音", en: "💨 Mysterious Echo in the Copper Pipes" },
+          zh: "蒸氣壓力平穩的瞬間，頭頂的銅管忽然傳來三短一長的敲擊回聲——那不是風聲！高處還有人在等待你的信號！",
+          en: "As steam pressure steadies, three short taps and one long tap echo down the copper pipe from above—that wasn't the wind! Someone upstairs is waiting for your signal!"
+        },
+        r2_telegraph: {
+          isDiary: false,
+          stamp: { zh: "📟 電報紙帶的隱藏回訊", en: "📟 Decoded Telegraph Reply" },
+          zh: "隨著數字破譯完成，電報機吐出一小段先前截獲的回訊紙帶：「……蘇格蘭場雷斯垂德警長已確認暗號……午夜過後派警艇沿泰晤士河包抄莊園……務必守住原稿……」",
+          en: "The ticker tape prints an intercepted reply: \"...Inspector Lestrade of Scotland Yard confirms cipher... River police launch approaching manor past midnight... Protect the manuscript...\""
+        },
+        r2_cabinet: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #5 · 12月14日 23:10", en: "📖 Torn Diary Page #5 · Dec 14, 23:10" },
+          zh: "黃銅門卡下方夾著日記殘頁：「宅邸鐵門外傳來黑色馬車與皮靴聲，他們比預期更早到了！我已帶著真跡手稿登上最高處，只要點亮那裡的月光信標，警艇就能鎖定方向！」",
+          en: "Pinned under the Brass Keycard is Diary Page #5: \"Black carriages and boots outside the gate—they arrived early! I took the original manuscript to the highest tower to signal the police launch!\""
+        },
+        r2_door: {
+          isDiary: false,
+          stamp: { zh: "🚪 暗梯上的微弱星光", en: "🚪 Starlight Above the Iron Door" },
+          zh: "重型鐵門敞開之際，寒風捲著遠方的河霧與微弱警笛聲湧入——最後的真相與西格瑪博士的去向，就在這道旋轉石階的盡頭！",
+          en: "Cold river mist and the faint whistle of a police launch drift down the spiral stairs—the final truth awaits at the top of the tower!"
+        },
+        r3_armillary: {
+          isDiary: false,
+          stamp: { zh: "✨ 星圖儀底座的刻銘", en: "✨ Armillary Base Inscription" },
+          zh: "黃銅底座刻著西格瑪博士常對學生說的話：「迷霧再濃，星辰的坐標從不說謊；只要算準方向，黑夜終將過去。」",
+          en: "Engraved on the brass pedestal are Dr. Sigma's favorite words: \"No matter how thick the fog, celestial coordinates never lie.\""
+        },
+        r3_telescope: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #6 · 12月15日 00:05", en: "📖 Torn Diary Page #6 · Dec 15, 00:05" },
+          zh: "從望遠鏡一瞥窗外：遠方泰晤士河正駛來蘇格蘭場警艇，而莊園門前停著莫里亞蒂的黑馬車！暗扣裡的日記寫道：「我刻意拆下齒輪拖延午夜鐘響，只為爭取讓警艇靠岸的寶貴幾分鐘！」",
+          en: "Through the eyepiece you spot Scotland Yard's launch on the Thames—and Moriarty's black carriage at the gate! Diary Page #6 reads: \"I removed the clockwork gears to delay the midnight chime just long enough for the police boat to dock!\""
+        },
+        r3_prism: {
+          isDiary: false,
+          stamp: { zh: "🔦 劃破夜空的月光信標", en: "🔦 Moonbeam Distress Beacon" },
+          zh: "水晶稜鏡校準的剎那，一道銳利的銀金光束筆直射出拱窗、點亮了河岸方向——遠處的警艇隨即閃爍兩下探照燈作為回應！救援正在趕來！",
+          en: "The aligned crystal prism shoots a razor-sharp silver-gold beam across the river—seconds later, the police launch flashes its searchlight twice in reply! Help is almost here!"
+        },
+        r3_compass: {
+          isDiary: false,
+          stamp: { zh: "🧭 夾藏的真實航道圖", en: "🧭 True Maritime Chart" },
+          zh: "羅盤桌暗盒彈開時露出捲好的真跡海圖，上面以紅筆標出莫里亞蒂意圖隱瞞的致命暗礁：「這每一個角度，守護的都是數百條船員的性命。」",
+          en: "Inside the compass table rests a real maritime chart marking the deadly reefs Moriarty tried to hide: \"Every angle here guards hundreds of sailors' lives.\""
+        },
+        r3_gears: {
+          isDiary: true,
+          stamp: { zh: "📖 博士日記殘頁 #7 · 12月15日 00:20", en: "📖 Torn Diary Page #7 · Dec 15, 00:20" },
+          zh: "兩枚齒輪咬合，莊嚴雄渾的午夜鐘聲響徹雲霄！齒輪暗槽彈出最後一張日記：「當大鐘重新鳴響，代表警艇已抵岸，且我託付的年輕神探已抵達塔頂。莫里亞蒂的陰謀到此為止了。」",
+          en: "Both gears engage and a resonant midnight chime rings over London! Diary Page #7 pops free: \"When the great bell tolls again, the police launch has landed and my chosen detective stands atop the tower. Moriarty's scheme ends tonight.\""
+        },
+        r3_astrolabe: {
+          isDiary: false,
+          stamp: { zh: "⭐ 星盤上的拉丁箴言", en: "⭐ Latin Motto on the Astrolabe" },
+          zh: "星盤與月影重合的瞬間，古董黃銅盤面浮現一行微光拉丁銘文：\"Veritas in Numeris\"——「真理藏於數理之中」。",
+          en: "As the astrolabe aligns with moonlight, ancient brass script gleams: \"Veritas in Numeris\" — Truth lies within mathematics."
+        },
+        r3_chest: {
+          isDiary: true,
+          stamp: { zh: "✉️ 西格瑪博士的親筆尾聲信", en: "✉️ Dr. Sigma's Final Letter" },
+          zh: "秘銀寶箱內靜靜躺著鐘樓主鑰匙與完好無損的《星象潮汐定理》真跡手稿！附信寫道：「親愛的偵探，我已由塔外密道下樓與雷斯垂德警長會合。莫里亞蒂已被堵在正門——請帶著手稿，親手推開最後的大門吧！」",
+          en: "Inside the mithril chest lie the Master Key and the intact Celestial Tides manuscript! A letter reads: \"My dear detective, I slipped down the outer passage to meet Inspector Lestrade. Moriarty is cornered at the gate—bring the manuscript and open the grand doors!\""
+        },
+        r3_door: {
+          isDiary: false,
+          stamp: { zh: "🌕 案件完美告破", en: "🌕 Case Solved" },
+          zh: "鐘樓雙門在月光中敞開，樓下傳來警笛與逮捕莫里亞蒂黨羽的喝采聲，艾倫・西格瑪博士正站在月色下的石階向你微笑揮手！",
+          en: "The grand doors open into the silver night as police whistles signal Moriarty's arrest below—and Dr. Alan Sigma smiles up at you from the moonlit steps!"
         }
       };
 
@@ -2390,8 +2840,12 @@
             icon: "🔑",
             title: { zh: "黃銅保險箱應聲而開！", en: "The Brass Safe Swings Open!" },
             text: {
-              zh: "保險箱裡靜靜躺著一把刻有 Σ 符號的銅鑰匙與字條：「書房只是序章，沿著暗梯往下走吧。」你打開隱藏的木門，步入下一個空間……",
-              en: "Inside lies a copper key engraved with Σ and a note: \"This study is merely the prologue. Descend the hidden stairs.\" You unlock the secret door and step inside..."
+              zh: "保險箱底彈出一把刻有 Σ 符號的銅鑰匙，同時身側木牆發出低沉滑動聲——一道隱蔽的向下暗梯出現在你眼前！箱內壓著博士匆忙寫下的日記殘頁：",
+              en: "A copper key engraved with Σ springs from the safe as the walnut paneling slides open to reveal a hidden staircase downward! Inside rests a hurried diary page:"
+            },
+            excerpt: {
+              zh: "「12月13日：莫里亞蒂的人今晚就會破門！我已把核心證據轉移到地下深處。快下來——時間不多了。」",
+              en: "\"Dec 13: Moriarty's men will break in tonight! I moved the core proof underground. Hurry down—time is running out.\""
             }
           },
           decoys: [
@@ -2422,7 +2876,7 @@
             {
               id: "d1_chair", x: 31.0, y: 60.5, w: 10, h: 14, sound: "tapWood",
               name: { zh: "深褐皮革扶手椅", en: "Tufted Leather Armchair" },
-              text: { zh: "一張典雅的維多利亞釘扣皮革椅，椅背還留有些許餘溫，西格瑪博士顯然離開不久。", en: "A tufted brown leather armchair. The cushion still feels slightly warm—Dr. Sigma left not long ago." }
+              text: { zh: "深褐皮革椅墊還留有微溫，扶手邊竟沾著一點淡淡的藍色奎寧墨水漬……西格瑪博士剛才還坐在這裡！", en: "The leather cushion is still slightly warm, and a faint smudge of pale-blue quinine ink stains the armrest... Dr. Sigma sat here not long ago!" }
             },
             {
               id: "d1_globe", x: 23.2, y: 60.0, w: 6, h: 14, sound: "click",
@@ -2432,7 +2886,7 @@
             {
               id: "d1_window_l", x: 46.2, y: 35.0, w: 9, h: 34, sound: "tapWood",
               name: { zh: "拱形雨窗", en: "Arched Window" },
-              text: { zh: "窗外細雨斜飄，冰冷的鐵框緊緊鎖著，看來無法從這裡離開。", en: "Rain streaks down the locked Gothic windowpanes—there's no way out through here." }
+              text: { zh: "窗外細雨斜飄——你瞇起眼望向宅邸鐵門外，霧氣裡似乎停著一輛熄滅車燈的漆黑馬車……必須抓緊時間！", en: "Through the rain-streaked glass, an unlit black carriage looms outside the manor gates... You must hurry!" }
             },
             {
               id: "d1_window_r", x: 96.0, y: 31.0, w: 8, h: 52, sound: "tapWood",
@@ -2625,8 +3079,12 @@
             icon: "⚙️",
             title: { zh: "重型鐵門轟然開啟！", en: "The Heavy Iron Door Unlocks!" },
             text: {
-              zh: "黃銅門卡與四位密碼同時咬合，厚重鐵門緩緩向內敞開！門後出現一道盤旋向上的古老石階，清冷夜風與隱約鐘聲從上方傳來……",
-              en: "The brass keycard and 4-digit code click together! The riveted iron door swings open, revealing a spiral stone staircase ascending into the night breeze..."
+              zh: "黃銅門卡與四位密碼同時咬合，厚重鐵門緩緩向內敞開！寒霧與遠方隱約的泰晤士河警笛聲順著盤旋向上的古老石階湧入——博士的背影彷彿就在高塔之上！",
+              en: "The brass keycard and 4-digit code click together! Cold river mist and a distant police whistle drift down the spiral stone stairs—Dr. Sigma's trail leads straight to the tower above!"
+            },
+            excerpt: {
+              zh: "「12月14日 23:10：他們提前抵達正門了！我已帶著真跡登上最高處，只要點亮月光信標，蘇格蘭場的警艇就能準時包抄！」",
+              en: "\"Dec 14, 23:10: They reached the gate early! I carried the manuscript to the highest tower—once the moonlight beacon shines, Scotland Yard's launch will close in!\""
             }
           },
           decoys: [
@@ -2647,7 +3105,7 @@
             {
               id: "d2_distill", x: 20.0, y: 47.0, w: 14, h: 22, sound: "click",
               name: { zh: "蒸餾燒瓶組", en: "Distillation Apparatus" },
-              text: { zh: "銅管連接的燒瓶正咕嚕冒出溫熱白煙，只是博士平時提煉墨水用的普通蒸餾器。", en: "Amber liquid bubbles softly inside the copper still—just an ordinary ink-distilling setup." }
+              text: { zh: "沸騰的燒瓶裡殘留著微弱的淡藍螢光——原來西格瑪博士就是在這裡連夜提煉奎寧隱形墨水的！", en: "Faint blue luminescence shimmers inside the boiling flask—this is where Dr. Sigma distilled his quinine invisible ink!" }
             },
             {
               id: "d2_books", x: 31.0, y: 33.5, w: 16, h: 14, sound: "paper",
@@ -2867,8 +3325,12 @@
             icon: "🌕",
             title: { zh: "鐘樓大門在月光中豁然開啟！", en: "The Grand Clocktower Doors Swing Wide!" },
             text: {
-              zh: "伴隨悠揚的午夜鐘聲，所有數理謎團全數臣服於你的推理之下！銀白月光與自由的夜空正迎接你的歸來！",
-              en: "Midnight chimes echo across the rooftops as every mathematical riddle yields to your mind! Moonlight and freedom await!"
+              zh: "午夜鐘聲迴盪倫敦夜空！隨著厚重拱門敞開，樓下傳來蘇格蘭場警笛與逮捕莫里亞蒂爵士黨羽的喝采聲——艾倫・西格瑪博士正站在銀白月光下的石階，微笑向你張開雙臂！",
+              en: "Midnight bells chime over London as the grand doors swing open! Below, Scotland Yard's police whistles signal the arrest of Lord Moriarty's agents—and Dr. Alan Sigma stands safely on the moonlit steps smiling up at you!"
+            },
+            excerpt: {
+              zh: "「你不只逃出了書房，更替數百艘夜航船隻守住了《星象潮汐定理》真跡。今夜，倫敦記住了你的名字。」",
+              en: "\"You didn't merely escape the study—you saved the Celestial Tides manuscript and hundreds of ships at sea. Tonight, London remembers your name.\""
             }
           },
           decoys: [
@@ -2889,7 +3351,7 @@
             {
               id: "d3_moon", x: 19.0, y: 29.0, w: 9, h: 18, sound: "tapWood",
               name: { zh: "弦月拱窗", en: "Moonlit Arched Window" },
-              text: { zh: "一彎清冷新月高懸在維多利亞屋頂之上，高塔距離地面極高，無法從窗戶爬下去。", en: "A crisp crescent moon hangs over the Victorian rooftops far below—far too high to climb out." }
+              text: { zh: "一彎清冷新月高懸在維多利亞屋頂之上，遠方泰晤士河霧中正隱約閃爍著蘇格蘭場警艇的探照燈光！", en: "A crisp crescent moon hangs over London's rooftops—and out on the foggy Thames, the searchlight of Scotland Yard's river launch glimmers!" }
             },
             {
               id: "d3_mid_win", x: 43.2, y: 42.0, w: 7, h: 26, sound: "tapWood",
@@ -3128,6 +3590,10 @@
         activatedGates: new Set(),
         clues: {},
         lightsOff: new Set(), // interactive toggleable lamps/candles/lanterns!
+        storyLog: [],         // chronological discovered diary pages & story beats
+        hasUnreadStory: false,
+        nbTab: "story",       // "story" | "clues"
+        prologueOpen: false,
         singleHintMechId: null,
         singleHintTimer: null,
         hintsUsed: 0,
@@ -3270,8 +3736,29 @@
       }
 
       /* =======================================================================
-         START / ENTER ROOM
+         PROLOGUE & START / ENTER ROOM
          ======================================================================= */
+      function renderPrologueModal() {
+        const p = PROLOGUE[state.lang];
+        $("pr-date").textContent = p.date;
+        $("pr-heading").textContent = p.heading;
+        $("pr-tg-meta").textContent = p.tgMeta;
+        $("pr-tg-quote").textContent = p.tgQuote;
+        $("pr-p1").textContent = p.p1;
+        $("pr-p2").textContent = p.p2;
+        $("pr-letter").textContent = p.letter;
+        $("pr-enter-btn").textContent = p.enterBtn;
+      }
+
+      function closePrologueAndBegin() {
+        state.prologueOpen = false;
+        $("prologue-modal").classList.remove("open");
+        SFX.doorOpen();
+        state.startTime = Date.now();
+        state.roomStartTime = Date.now();
+        startTimer();
+      }
+
       function startGame(diff) {
         state.diff = diff || state.diff;
         state.screen = "play";
@@ -3283,6 +3770,17 @@
         state.activatedGates = new Set();
         state.clues = {};
         state.lightsOff = new Set();
+        state.storyLog = [
+          {
+            isDiary: true,
+            stamp: { zh: "✉️ 序幕電報 · 1894.12.14", en: "✉️ Prologue Telegram · Dec 14, 1894" },
+            source: { zh: "西格瑪博士的急電", en: "Dr. Sigma's Cablegram" },
+            zh: `${PROLOGUE.zh.tgQuote} ${PROLOGUE.zh.letter}`,
+            en: `${PROLOGUE.en.tgQuote} ${PROLOGUE.en.letter}`
+          }
+        ];
+        state.hasUnreadStory = false;
+        state.nbTab = "story";
         state.hintsUsed = 0;
         state.hintRevealed = {};
         state.roomSplits = [0, 0, 0];
@@ -3292,11 +3790,16 @@
         state.activeModalMechId = null;
         state.pendingTransition = null;
         clearSingleHint();
+        stopTimer();
 
         SFX.paper();
         showScreen("play");
         enterRoom(0);
-        startTimer();
+
+        // Open atmospheric Victorian Prologue Telegram & Wax-Sealed Letter
+        state.prologueOpen = true;
+        renderPrologueModal();
+        $("prologue-modal").classList.add("open");
       }
 
       function enterRoom(idx) {
@@ -3361,6 +3864,7 @@
         $("hud-room-name").textContent = r.name[state.lang];
         $("hud-diff-tag").textContent = t.diffShort[state.diff];
         $("hud-timer").textContent = formatTime(state.elapsedSec);
+        $("nb-unread-dot").hidden = !state.hasUnreadStory;
 
         // Background image
         const imgEl = $("scene-img");
@@ -3517,6 +4021,7 @@
         renderStaticTexts();
         if (state.screen === "play") renderRoom();
         if (state.screen === "victory") renderVictory();
+        if (state.prologueOpen) renderPrologueModal();
         if (state.activeModalMechId) renderPuzzleModal(state.activeModalMechId, true);
         if (state.pendingTransition !== null) renderTransitionModal(state.pendingTransition);
         if ($("notebook-modal").classList.contains("open")) renderNotebookModal();
@@ -3842,7 +4347,7 @@
           }
         }
 
-        // 6. Feedback / Solved Box
+        // 6. Feedback / Solved Box (with Story & Diary Page Discovery!)
         const fb = document.createElement("div");
         fb.id = "pm-feedback";
         fb.className = "feedback-banner";
@@ -3855,9 +4360,17 @@
           } else if (mech.clueId) {
             rewardLine = `<div style="margin-top:4px;">📜 ${t.rewardClue(mech.clueId, puz.ans)}</div>`;
           }
+          const lore = STORY_LORE[mech.id];
+          const loreBlock = lore
+            ? `<div class="story-discovery">
+                 <div class="story-disc-stamp">${lore.stamp[lang]}</div>
+                 <div class="story-disc-text">${lore[lang]}</div>
+               </div>`
+            : "";
           fb.innerHTML = `
             <div><strong>${t.solvedHeader}</strong> (${puz.ans})</div>
             ${rewardLine}
+            ${loreBlock}
             <div class="solution-box"><strong>${t.hint2Title}</strong> ${puz.h2[lang]}</div>
           `;
         }
@@ -3943,21 +4456,38 @@
           state.solved.add(mech.id);
           if (state.singleHintMechId === mech.id) clearSingleHint();
 
+          // Archive story lore / torn diary page into chronological Detective Casebook
+          const lore = STORY_LORE[mech.id];
+          if (lore && !state.storyLog.some((e) => e.mechId === mech.id)) {
+            state.storyLog.push({
+              mechId: mech.id,
+              isDiary: Boolean(lore.isDiary),
+              stamp: lore.stamp,
+              source: mech.name,
+              zh: lore.zh,
+              en: lore.en
+            });
+            state.hasUnreadStory = true;
+          }
+
+          const loreNudgeZh = lore ? `（已收錄「${lore.stamp.zh}」至案件筆記）` : "";
+          const loreNudgeEn = lore ? ` (Saved "${lore.stamp.en}" to Case Notes)` : "";
+
           if (mech.rewardItem && !state.inventory.includes(mech.rewardItem)) {
             state.inventory.push(mech.rewardItem);
             SFX.pickup();
             const it = ITEMS[mech.rewardItem];
             setNarration(
-              `成功破解「${mech.name.zh}」！獲得關鍵道具：${it.icon} ${it.zh}。`,
-              `Unlocked "${mech.name.en}"! Acquired key item: ${it.icon} ${it.en}.`
+              `成功破解「${mech.name.zh}」！獲得關鍵道具：${it.icon} ${it.zh}${loreNudgeZh}`,
+              `Unlocked "${mech.name.en}"! Acquired key item: ${it.icon} ${it.en}${loreNudgeEn}`
             );
           } else if (mech.clueId) {
             state.clues[mech.clueId] = expected;
             if (mech.id === "r3_gears") SFX.gear();
             else SFX.unlock();
             setNarration(
-              `成功破解「${mech.name.zh}」！已將密碼線索 ${mech.clueId} = ${expected} 抄錄至線索欄。`,
-              `Unlocked "${mech.name.en}"! Recorded Clue ${mech.clueId} = ${expected}.`
+              `成功破解「${mech.name.zh}」！記下線索 ${mech.clueId} = ${expected}${loreNudgeZh}`,
+              `Unlocked "${mech.name.en}"! Recorded Clue ${mech.clueId} = ${expected}${loreNudgeEn}`
             );
           } else if (mech.isRoomExit) {
             SFX.doorOpen();
@@ -3986,7 +4516,7 @@
       }
 
       /* =======================================================================
-         TRANSITION & NOTEBOOK (NO SPOILERS!)
+         TRANSITION & TWO-TAB DETECTIVE CASEBOOK (STORY DIARY + SOLVED CLUES)
          ======================================================================= */
       function openTransitionModal(clearedRoomIdx) {
         state.pendingTransition = clearedRoomIdx;
@@ -4001,6 +4531,13 @@
         $("tr-icon").textContent = r.transition.icon;
         $("tr-title").textContent = r.transition.title[lang];
         $("tr-text").textContent = r.transition.text[lang];
+        const ex = $("tr-excerpt");
+        if (r.transition.excerpt) {
+          ex.textContent = r.transition.excerpt[lang];
+          ex.hidden = false;
+        } else {
+          ex.hidden = true;
+        }
         $("tr-next-btn").textContent = clearedRoomIdx < 2 ? t.trNextRoom : t.trFinalBtn;
       }
 
@@ -4027,8 +4564,29 @@
         const r = currentRoom();
         $("nb-pill").textContent = `${t.nbPill} · ${r.name[lang]}`;
         $("nb-title").textContent = t.nbTitle;
+        $("nb-tab-story").textContent = `${t.nbTabStory} (${state.storyLog.length})`;
+        $("nb-tab-clues").textContent = t.nbTabClues;
+        $("nb-tab-story").classList.toggle("active", state.nbTab === "story");
+        $("nb-tab-clues").classList.toggle("active", state.nbTab === "clues");
+
         const list = $("nb-list");
         list.innerHTML = "";
+
+        if (state.nbTab === "story") {
+          state.storyLog.slice().reverse().forEach((entry) => {
+            const card = document.createElement("div");
+            card.className = `diary-card${entry.isDiary ? " is-diary" : ""}`;
+            card.innerHTML = `
+              <div class="diary-head">
+                <span class="diary-stamp">${entry.stamp[lang]}</span>
+                <span class="diary-source">${entry.source[lang]}</span>
+              </div>
+              <div class="diary-text">${entry[lang]}</div>
+            `;
+            list.appendChild(card);
+          });
+          return;
+        }
 
         const solvedMechs = r.mechanisms.filter((m) => state.solved.has(m.id));
         if (solvedMechs.length === 0) {
@@ -4076,6 +4634,12 @@
         });
 
         $("btn-start-game").addEventListener("click", () => startGame(state.diff));
+        $("pr-enter-btn").addEventListener("click", closePrologueAndBegin);
+        $("pr-lang-toggle").addEventListener("click", () => {
+          state.lang = state.lang === "zh" ? "en" : "zh";
+          SFX.click();
+          renderAll();
+        });
         $("btn-single-hint").addEventListener("click", triggerSingleHint);
         $("scene-frame").addEventListener("click", handleEmptySceneClick);
 
@@ -4088,8 +4652,20 @@
 
         $("btn-notebook").addEventListener("click", () => {
           SFX.paper();
+          state.hasUnreadStory = false;
+          $("nb-unread-dot").hidden = true;
           renderNotebookModal();
           $("notebook-modal").classList.add("open");
+        });
+        $("nb-tab-story").addEventListener("click", () => {
+          SFX.click();
+          state.nbTab = "story";
+          renderNotebookModal();
+        });
+        $("nb-tab-clues").addEventListener("click", () => {
+          SFX.click();
+          state.nbTab = "clues";
+          renderNotebookModal();
         });
         $("nb-close").addEventListener("click", () => $("notebook-modal").classList.remove("open"));
         $("nb-ok").addEventListener("click", () => $("notebook-modal").classList.remove("open"));
