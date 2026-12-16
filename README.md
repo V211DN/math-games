@@ -24,7 +24,7 @@
 2. **引入 PWA Meta 標籤**：在 `<head>` 加入 `manifest`（`../../manifest.webmanifest`）、`apple-mobile-web-app-capable`、`theme-color` 與 `apple-touch-icon`（`../../icons/icon-180.png`）。
 3. **更新目錄與首頁**：
    - 更新對應年級資料夾內的 `README.md`。
-   - 為新遊戲生成一張**統一「溫暖 3D 軟陶木頭玩具微縮模型風、無文字」**的橫向封面圖（建議裁切壓縮為 `640×320` JPEG，存於 `covers/<遊戲名稱>.jpg`），並將路徑加入 `sw.js` 的 `CORE_ASSETS`（同時遞增 `CACHE_NAME`）。
+   - 為新遊戲生成（或從遊戲內場景圖裁切）一張**「符合該遊戲本身美術風格、無文字」**的橫向封面圖（建議裁切壓縮為 `640×320` JPEG，存於 `covers/<遊戲名稱>.jpg`），並將路徑加入 `sw.js` 的 `CORE_ASSETS`（同時遞增 `CACHE_NAME`）。
    - 在根目錄 `index.html` 的 `GAMES` 陣列中新增該遊戲項目（填寫 `title`、`grade`、`topic`、`path`、`cover` 與 `addedAt` ISO 時間戳；若暫無封面圖可留空，首頁會自動使用無圖手帳備援樣式）。
 
 ## 線上遊玩
