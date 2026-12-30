@@ -1,0 +1,3890 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>逆轉方程式：少年大律師 | Ace Equation Attorney</title>
+  <meta name="description" content="香港中二（S2）一元一次方程文字題《逆轉裁判》風動漫視覺小說法庭遊戲：8大動態題型、先練後闖關、犯人錯解揪錯喊異議、積木拼方程與中英文即時切換。" />
+  <meta name="theme-color" content="#1A356B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="逆轉方程式" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
+  <style>
+    /* =========================================================================
+       ACE EQUATION ATTORNEY — ANIME VISUAL NOVEL COURTROOM EDITION
+       Bright Sunlit Oak Courtroom · Royal Navy Dialogue Box · Gold Trim
+       Zero external CDN dependencies — Offline PWA ready
+       ========================================================================= */
+    :root {
+      --bg-cream: #F5ECD9;
+      --bg-oak-light: #E8D7B8;
+      --wood-frame: #5B3820;
+      --wood-dark: #3B2313;
+
+      --navy: #142B5C;
+      --navy-mid: #1F418A;
+      --navy-bright: #2B59BA;
+      --navy-soft: #E9F0FE;
+
+      --burgundy: #7E1B2F;
+      --burgundy-mid: #A82640;
+      --burgundy-soft: #FCEBED;
+
+      --gold: #DFAA34;
+      --gold-bright: #FFD96B;
+      --gold-dark: #8F6412;
+
+      --crimson: #D92B2B;
+      --emerald: #177854;
+      --emerald-soft: #E2F6ED;
+
+      --paper: #FFFDF7;
+      --paper-warm: #F8F0DF;
+      --paper-border: #D9C6A0;
+
+      --ink-dark: #221A14;
+      --ink-muted: #5F5143;
+      --ink-light: #FDF8EC;
+
+      --highlight-bg: #FFF066;
+      --highlight-ink: #241905;
+
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Songti TC", "Noto Serif TC", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink-dark);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(43, 89, 186, 0.14), transparent 44%),
+        radial-gradient(ellipse at 88% 10%, rgba(223, 170, 52, 0.22), transparent 44%),
+        radial-gradient(ellipse at 50% 96%, rgba(126, 27, 47, 0.1), transparent 48%),
+        linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-oak-light) 100%);
+      padding: 14px 14px 30px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       OUTER TOPBAR (Unified Back to Home button OUTSIDE main game card)
+       ========================================================================= */
+    .page-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 2px solid var(--wood-dark);
+      color: var(--ink-dark);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--wood-dark);
+      transition: transform 0.13s ease, background 0.14s ease;
+    }
+
+    .back-home-btn:hover {
+      background: #FFF6DF;
+      transform: translateY(-1px);
+    }
+
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 2px solid var(--wood-dark);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 36px;
+      box-shadow: 0 3px 0 var(--wood-dark);
+      transition: transform 0.13s ease;
+    }
+
+    .util-btn:hover {
+      background: #FFF6DF;
+      transform: translateY(-1px);
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      background: var(--navy);
+      border: 2px solid var(--wood-dark);
+      border-radius: 999px;
+      padding: 2px;
+      box-shadow: 0 3px 0 var(--wood-dark);
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      color: #C7D6F5;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-opt.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #1D1206;
+    }
+
+    /* =========================================================================
+       MAIN GAME CARD (Warm Walnut + Gold Courtroom Trim)
+       ========================================================================= */
+    .game-card {
+      background: var(--paper);
+      border: 3px solid var(--wood-dark);
+      border-radius: 22px;
+      box-shadow: 0 8px 0 var(--wood-dark), 0 22px 48px rgba(59, 35, 19, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.26s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       SCREEN 1: ANIME VISUAL NOVEL COURTROOM LOBBY (PRACTICE FIRST!)
+       ========================================================================= */
+    .lobby-banner {
+      position: relative;
+      background-size: cover;
+      background-position: center 42%;
+      border-bottom: 3px solid var(--gold);
+      overflow: hidden;
+      padding: 20px 24px 0;
+      min-height: 235px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .lobby-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 43, 92, 0.45) 0%, rgba(28, 17, 10, 0.24) 48%, rgba(20, 43, 92, 0.82) 100%);
+      z-index: 1;
+    }
+
+    .lobby-sprite {
+      position: relative;
+      z-index: 2;
+      height: 215px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .lobby-banner-center {
+      position: relative;
+      z-index: 3;
+      flex: 1 1 320px;
+      text-align: center;
+      padding: 12px 14px 20px;
+      align-self: center;
+    }
+
+    .lobby-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(20, 43, 92, 0.92);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .lobby-banner-center h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 3.6vw, 2.45rem);
+      font-weight: 900;
+      color: #FFFDF5;
+      text-shadow: 0 3px 0 #142B5C, 0 6px 18px rgba(0, 0, 0, 0.65);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .lobby-banner-center p {
+      font-size: 0.92rem;
+      color: #F8EFE0;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      line-height: 1.58;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .lobby-content {
+      padding: 20px 24px 26px;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F7EFE0 100%);
+    }
+
+    .section-kicker {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+      margin: 14px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-kicker:first-child { margin-top: 0; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .select-card {
+      text-align: left;
+      background: var(--paper);
+      border: 2px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--ink-dark);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(91, 56, 32, 0.18);
+    }
+
+    .select-card:hover {
+      border-color: var(--navy-bright);
+      transform: translateY(-2px);
+    }
+
+    .select-card.selected {
+      background: linear-gradient(155deg, #EEF4FF 0%, #FFFDF8 75%);
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(43, 89, 186, 0.22), 0 4px 0 var(--navy);
+    }
+
+    .select-card-title {
+      font-size: 1.03rem;
+      font-weight: 900;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-card-desc {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .pill-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #FFF3D1;
+      border: 1.5px solid var(--gold);
+      color: #6B4806;
+      white-space: nowrap;
+    }
+
+    .select-card.selected .pill-tag {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--gold-bright);
+    }
+
+    /* Practice Category Multi-Select Drawer */
+    .practice-picker {
+      margin-top: 12px;
+      background: #F4ECDC;
+      border: 2px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .practice-picker.show {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--wood-dark);
+      font-weight: 800;
+    }
+
+    .picker-mini-btn {
+      border: 1.5px solid var(--wood-frame);
+      background: var(--paper);
+      color: var(--wood-dark);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .picker-mini-btn:hover { background: #FFF3D6; }
+
+    .cat-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cat-chip {
+      border: 1.5px solid var(--paper-border);
+      background: var(--paper);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.13s ease;
+    }
+
+    .cat-chip.on {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #0E4D35;
+      box-shadow: 0 2px 0 rgba(23, 120, 84, 0.25);
+    }
+
+    .diff-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .lobby-cta-wrap {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 36px;
+      border-radius: 999px;
+      border: 2.5px solid var(--gold-bright);
+      background: linear-gradient(135deg, var(--navy-bright) 0%, var(--navy) 100%);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #0B1938, 0 10px 22px rgba(20, 43, 92, 0.32);
+      transition: all 0.14s ease;
+      min-height: 52px;
+    }
+
+    .cta-btn:hover {
+      background: linear-gradient(135deg, #356AD6 0%, #1C3E82 100%);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================================
+       SCREEN 2: ANIME VISUAL NOVEL COURTROOM STAGE
+       ========================================================================= */
+    .court-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, var(--navy) 0%, #3E2514 52%, var(--burgundy) 100%);
+      border-bottom: 2.5px solid var(--gold);
+      color: var(--ink-light);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(15, 11, 8, 0.55);
+      border: 1.5px solid rgba(255, 217, 107, 0.6);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #FFFDF7;
+    }
+
+    .hud-pill.gold {
+      background: rgba(223, 170, 52, 0.25);
+      color: var(--gold-bright);
+    }
+
+    .badges-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 11, 8, 0.6);
+      border: 1.5px solid rgba(255, 217, 107, 0.6);
+    }
+
+    .cred-badge {
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+    }
+    .cred-badge.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    .hud-exit-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      background: rgba(0, 0, 0, 0.28);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-exit-btn:hover {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    /* VISUAL NOVEL STAGE (Sunlit Courtroom BG + Half-Body Anime Sprites + VN Dialogue Box) */
+    .vn-stage {
+      position: relative;
+      background-size: cover;
+      background-position: center 45%;
+      min-height: 315px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .vn-stage.shake {
+      animation: courtShake 0.4s ease;
+    }
+
+    @keyframes courtShake {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-8px, 3px); }
+      36% { transform: translate(8px, -3px); }
+      54% { transform: translate(-5px, 2px); }
+      72% { transform: translate(5px, -2px); }
+    }
+
+    .vn-sprites-layer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 14px 28px 0;
+      min-height: 238px;
+      pointer-events: none;
+    }
+
+    .vn-char {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, opacity 0.25s ease;
+      filter: brightness(0.84) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+      transform: scale(0.95);
+    }
+
+    .vn-char img {
+      height: 235px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .vn-char.active {
+      filter: brightness(1.04) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+      transform: scale(1.04) translateY(-4px);
+      z-index: 3;
+    }
+
+    .vn-char.sweat-recoil {
+      filter: brightness(0.92) saturate(0.85) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+      animation: charRecoil 0.45s ease;
+    }
+
+    .vn-char.busted {
+      animation: culpritBreakdown 0.55s ease-in-out 2;
+      filter: contrast(1.12) drop-shadow(0 0 18px rgba(217, 43, 43, 0.65));
+    }
+
+    @keyframes charRecoil {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(-10px) rotate(-2deg); }
+      65% { transform: translateX(4px); }
+    }
+
+    @keyframes culpritBreakdown {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 4px) rotate(-4deg); }
+      45% { transform: translate(10px, -3px) rotate(4deg); }
+      70% { transform: translate(-7px, 5px) rotate(-3deg); }
+    }
+
+    /* Animated Anime Sweatdrop & Shock FX overlaid on culprit/attorney when rattled */
+    .fx-sweat {
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      font-size: 2rem;
+      display: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      animation: sweatBounce 0.7s ease-in-out infinite;
+    }
+
+    .vn-char.busted .fx-sweat,
+    .vn-char.sweat-recoil .fx-sweat {
+      display: block;
+    }
+
+    @keyframes sweatBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(6px) scale(1.12); }
+    }
+
+    .vn-topic-badge {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(20, 43, 92, 0.9);
+      border: 2px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-size: 0.84rem;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    /* Visual Novel Classic Dialogue Box (Deep Royal Navy + Gold Border) */
+    .vn-dialogue-wrap {
+      position: relative;
+      z-index: 5;
+      padding: 0 14px 12px;
+      margin-top: -28px;
+    }
+
+    .vn-name-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 15px;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(180deg, var(--navy-bright) 0%, var(--navy) 100%);
+      border: 2px solid var(--gold-bright);
+      border-bottom: none;
+      color: var(--gold-bright);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-left: 12px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .vn-name-tab.culprit {
+      background: linear-gradient(180deg, var(--burgundy-mid) 0%, var(--burgundy) 100%);
+      color: #FFE7EC;
+    }
+
+    .vn-name-tab.judge {
+      background: linear-gradient(180deg, #5A3921 0%, #382112 100%);
+      color: var(--gold-bright);
+    }
+
+    .vn-dialogue-box {
+      background: linear-gradient(180deg, rgba(17, 36, 78, 0.96) 0%, rgba(11, 24, 54, 0.97) 100%);
+      border: 2.5px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: #FFFDF7;
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.56;
+      min-height: 58px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* =========================================================================
+       TRIAL WORKSPACE (TESTIMONY DOSSIER + STEP 1 / STEP 2 CULPRIT FLAW ARENA)
+       ========================================================================= */
+    .trial-body {
+      padding: 16px 18px 22px;
+      background: linear-gradient(180deg, #FAF3E4 0%, #F2E5CC 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dossier-card {
+      background: var(--paper);
+      color: var(--ink-dark);
+      border: 2px solid var(--wood-frame);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 0 rgba(59, 35, 19, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dossier-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-tracker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #EDE3CF;
+      color: var(--ink-muted);
+      border: 1.5px solid transparent;
+    }
+
+    .step-badge.active {
+      background: var(--navy);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .step-badge.done {
+      background: var(--emerald);
+      color: #FFF;
+    }
+
+    .highlighter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 2px solid #C59B27;
+      background: #FFFDF5;
+      color: #543C08;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.14s ease;
+    }
+
+    .highlighter-btn.on {
+      background: var(--highlight-bg);
+      border-color: #9C7308;
+      color: #1E1403;
+      box-shadow: 0 0 12px rgba(255, 232, 74, 0.7);
+    }
+
+    .testimony-text {
+      font-size: 1.07rem;
+      line-height: 1.78;
+      font-weight: 600;
+      color: #1F1711;
+    }
+
+    .clue-span {
+      border-radius: 5px;
+      padding: 0 2px;
+      transition: background-color 0.25s ease;
+    }
+
+    .dossier-card.clues-lit .clue-span {
+      background: var(--highlight-bg);
+      color: var(--highlight-ink);
+      padding: 1px 5px;
+      font-weight: 800;
+      box-shadow: 0 2px 0 rgba(181, 134, 12, 0.45);
+    }
+
+    .let-decl-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--navy-soft);
+      border-left: 4px solid var(--navy);
+      color: var(--navy);
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    /* Action Panel */
+    .action-panel {
+      background: linear-gradient(180deg, #1B3368 0%, #12244C 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--ink-light);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(20, 43, 92, 0.25);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eq-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .eq-choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 217, 107, 0.42);
+      background: rgba(255, 253, 247, 0.96);
+      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      min-height: 54px;
+      box-shadow: 0 3px 0 rgba(10, 20, 44, 0.45);
+      transition: all 0.14s ease;
+    }
+
+    .eq-choice-btn:hover {
+      border-color: var(--gold-bright);
+      background: #FFF7E0;
+      transform: translateY(-1px);
+    }
+
+    .eq-choice-btn.selected {
+      background: linear-gradient(135deg, #FFF0BA 0%, #FFD96B 100%);
+      border-color: #FFF;
+      color: #1B1206;
+      box-shadow: 0 0 0 2px var(--gold-bright), 0 4px 0 #7D560A;
+    }
+
+    .choice-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--navy);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    /* Hard Mode Algebra Tile Builder */
+    .tile-assembly {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(10, 21, 46, 0.85);
+      border: 2px dashed var(--gold-bright);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tile-placeholder {
+      color: #B4C6EA;
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    .placed-tile {
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #FFD96B 0%, #DFAA34 100%);
+      border: 1.5px solid #FFF;
+      color: #1D1206;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #755109;
+    }
+
+    .placed-tile:hover { background: #FF8C94; color: #FFF; }
+
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bank-tile {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 2px solid var(--gold);
+      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0B1733;
+      min-width: 44px;
+      min-height: 44px;
+      transition: all 0.12s ease;
+    }
+
+    .bank-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #FFF6D6;
+    }
+
+    .bank-tile:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .tile-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .small-ctrl-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 217, 107, 0.55);
+      background: rgba(12, 24, 52, 0.72);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .small-ctrl-btn.active {
+      background: var(--gold);
+      color: #1D1206;
+      border-color: #FFF;
+    }
+
+    .present-btn {
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: 2px solid #FFF;
+      background: linear-gradient(135deg, #FFD96B 0%, #DFAA34 100%);
+      color: #1D1206;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7C550B;
+      min-height: 48px;
+      transition: all 0.14s ease;
+    }
+
+    .present-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .objection-btn {
+      padding: 13px 32px;
+      border-radius: 999px;
+      border: 2.5px solid var(--gold-bright);
+      background: linear-gradient(135deg, #EA3333 0%, #A31420 100%);
+      color: #FFFDF5;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #5C0A10, 0 0 22px rgba(234, 51, 51, 0.42);
+      min-height: 52px;
+      transition: all 0.14s ease;
+    }
+
+    .objection-btn:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.07); }
+
+    /* =========================================================================
+       STEP 2: CULPRIT'S FLAWED 3-LINE PROOF BOARD + OBJECTION INPUT
+       ========================================================================= */
+    .culprit-board {
+      background: linear-gradient(180deg, #541422 0%, #3A0D17 100%);
+      border: 2px solid #F39CA9;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .culprit-board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #FFD9DF;
+    }
+
+    .culprit-tap-tip {
+      font-size: 0.78rem;
+      color: #FFE49E;
+      font-weight: 700;
+    }
+
+    .culprit-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .culprit-line-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 200, 208, 0.35);
+      background: rgba(20, 6, 10, 0.55);
+      color: #FFF7F8;
+      font-family: var(--font-mono);
+      font-size: 1.03rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .culprit-line-btn:hover {
+      border-color: var(--gold-bright);
+      background: rgba(48, 14, 24, 0.82);
+    }
+
+    .culprit-line-btn.selected-line {
+      border-color: var(--gold-bright);
+      background: rgba(242, 193, 78, 0.22);
+      box-shadow: 0 0 0 2px rgba(255, 217, 107, 0.5);
+    }
+
+    .culprit-line-btn.proven-flaw {
+      border-color: #FF6B7A;
+      background: rgba(217, 43, 43, 0.42);
+      box-shadow: 0 0 0 2px rgba(255, 107, 122, 0.45);
+      cursor: default;
+    }
+
+    .line-step-num {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFD9E0;
+      flex-shrink: 0;
+    }
+
+    .line-flag-tag {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .line-flag-tag.selected { background: var(--gold-bright); color: #2B1706; }
+    .line-flag-tag.proven   { background: #FF6B7A; color: #FFF; }
+
+    .explain-box {
+      background: rgba(11, 23, 52, 0.84);
+      border: 2px solid rgba(217, 162, 54, 0.75);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .explain-wait-tip {
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255, 217, 107, 0.55);
+      background: rgba(255, 217, 107, 0.08);
+      color: #FFE49E;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .reason-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .reason-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F4F7FF;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reason-btn:hover {
+      border-color: var(--gold-bright);
+      background: rgba(242, 193, 78, 0.14);
+    }
+
+    .reason-btn.selected {
+      border-color: var(--gold-bright);
+      background: rgba(242, 193, 78, 0.24);
+      box-shadow: 0 0 0 2px rgba(255, 217, 107, 0.4);
+    }
+
+    .reason-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.4;
+    }
+
+    .reason-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #FFE49E;
+    }
+
+    .reason-desc {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #E3ECFF;
+    }
+
+    .proven-plaque {
+      background: linear-gradient(180deg, rgba(16, 74, 52, 0.92), rgba(10, 48, 34, 0.95));
+      border: 2px solid #63D9A6;
+      border-radius: 14px;
+      padding: 12px 15px;
+      color: #E8FFF4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proven-plaque-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #9FF5CC;
+    }
+
+    .proven-eq-pill {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(159, 245, 204, 0.45);
+      color: #FFF;
+      padding: 4px 11px;
+      border-radius: 9px;
+    }
+
+    .solve-submit-btn {
+      padding: 13px 22px;
+      border-radius: 13px;
+      border: 2px solid #FFE49E;
+      background: linear-gradient(180deg, #1E9E63, #116D42);
+      color: #FFF;
+      font-size: 1.06rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(17, 109, 66, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .solve-submit-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .solve-submit-btn:active { transform: translateY(0); }
+
+    .culprit-claim-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #FFD26A;
+    }
+
+    .step2-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .ans-display-box {
+      background: rgba(10, 21, 46, 0.85);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ans-screen {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #0D1A38;
+      border: 1.5px solid rgba(255, 217, 107, 0.5);
+      min-height: 54px;
+    }
+
+    .ans-x-prefix { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; color: var(--gold-bright); }
+    .ans-typed { font-family: var(--font-mono); font-size: 1.85rem; font-weight: 900; color: #FFF; min-width: 40px; text-align: center; }
+    .ans-unit { font-size: 0.88rem; font-weight: 700; color: #C7D6F5; }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      padding: 11px 0;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 217, 107, 0.45);
+      background: var(--paper);
+      color: var(--navy);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0B1733;
+      min-height: 46px;
+    }
+
+    .key-btn:hover { background: #FFF6DC; }
+    .key-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0B1733; }
+    .key-btn.util { font-family: var(--font-sans); font-size: 0.9rem; background: #FCEBED; color: var(--burgundy); }
+
+    .mc-ans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       RED vs. GREEN FLAW COMPARISON & ASSISTANT WALKTHROUGH
+       ========================================================================= */
+    .assistant-box {
+      display: none;
+      border-radius: 14px;
+      padding: 15px 17px;
+      line-height: 1.62;
+      font-size: 0.92rem;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .assistant-box.show { display: block; }
+    .assistant-box.wrong {
+      background: var(--burgundy-soft);
+      border: 2px solid var(--burgundy-mid);
+      color: #4D0F1D;
+    }
+
+    .assistant-box.solved {
+      background: var(--paper);
+      border: 2.5px solid var(--emerald);
+      color: var(--ink-dark);
+      box-shadow: 0 4px 0 rgba(23, 120, 84, 0.2);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .compare-col {
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .compare-col.red {
+      background: #FFF1F2;
+      border: 2px solid #DC3545;
+      color: #5C1018;
+    }
+
+    .compare-col.green {
+      background: var(--emerald-soft);
+      border: 2px solid var(--emerald);
+      color: #0D442F;
+    }
+
+    .compare-head {
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .flaw-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #DC3545;
+      color: #FFF;
+    }
+
+    .mono-strike {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      background: rgba(220, 53, 69, 0.14);
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-decoration: line-through;
+      display: inline-block;
+    }
+
+    .steps-list {
+      margin: 2px 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .next-case-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================================
+       FULL-SCREEN ANIME CUT-IN OVERLAY ("⚡ 異議！ / OBJECTION!" & JUDGE GAVEL!)
+       ========================================================================= */
+    .cutin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cutin-overlay.show { display: flex; }
+
+    .speedlines-bg {
+      position: absolute;
+      inset: -40%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 217, 107, 0.28) 0deg 4deg,
+        rgba(15, 28, 60, 0.76) 4deg 10deg
+      );
+      animation: spinLines 0.85s linear infinite;
+    }
+
+    .cutin-overlay.theme-objection .speedlines-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 65, 65, 0.44) 0deg 5deg,
+        rgba(20, 8, 12, 0.8) 5deg 11deg
+      );
+    }
+
+    .cutin-overlay.theme-closed .speedlines-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(46, 189, 133, 0.36) 0deg 5deg,
+        rgba(12, 28, 22, 0.8) 5deg 11deg
+      );
+    }
+
+    @keyframes spinLines {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(22deg); }
+    }
+
+    .cutin-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 0 18px;
+    }
+
+    .cutin-char-img {
+      height: clamp(180px, 34vh, 290px);
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.7));
+      animation: slideCutin 0.28s cubic-bezier(0.18, 1.35, 0.38, 1) forwards;
+    }
+
+    @keyframes slideCutin {
+      from { transform: translateX(-60px) scale(0.8); opacity: 0; }
+      to { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    .cutin-burst {
+      padding: 20px 42px;
+      border-radius: 16px;
+      border: 4px solid var(--gold-bright);
+      background: linear-gradient(135deg, #E52D2D 0%, #8E0F1B 100%);
+      color: #FFFDF5;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8), 0 0 42px rgba(255, 217, 107, 0.55);
+      transform: skew(-8deg) scale(0.5);
+      animation: burstPop 0.3s cubic-bezier(0.18, 1.4, 0.38, 1) forwards;
+    }
+
+    .cutin-overlay.theme-present .cutin-burst {
+      background: linear-gradient(135deg, #2758B8 0%, #122C63 100%);
+    }
+
+    .cutin-overlay.theme-closed .cutin-burst {
+      background: linear-gradient(135deg, #1E8A60 0%, #104D36 100%);
+    }
+
+    @keyframes burstPop {
+      0% { transform: skew(-8deg) scale(0.45); opacity: 0; }
+      100% { transform: skew(-8deg) scale(1); opacity: 1; }
+    }
+
+    .cutin-main {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5.5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+      line-height: 1.15;
+    }
+
+    .cutin-sub {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-top: 4px;
+      letter-spacing: 0.14em;
+    }
+
+    /* =========================================================================
+       SCREEN 3: VERDICT SUMMARY SCREEN
+       ========================================================================= */
+    .verdict-wrap {
+      padding: 26px 22px 30px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .verdict-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 43, 92, 0.72);
+    }
+
+    .verdict-card {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+      color: var(--ink-dark);
+      border: 4px double var(--gold-dark);
+      border-radius: 18px;
+      padding: 24px 24px 26px;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+    }
+
+    .verdict-judge-img {
+      height: 138px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+      margin-bottom: 4px;
+    }
+
+    .verdict-stamp {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 10px;
+      border: 3px solid var(--emerald);
+      color: var(--emerald);
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      transform: rotate(-3deg);
+      margin-bottom: 10px;
+    }
+
+    .verdict-stamp.defeat { border-color: var(--crimson); color: var(--crimson); }
+
+    .verdict-rank {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--gold-bright);
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin: 6px 0 10px;
+    }
+
+    .verdict-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+
+    .v-stat {
+      background: #FFF;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 10px;
+      padding: 10px 8px;
+    }
+
+    .v-stat-lbl { font-size: 0.75rem; font-weight: 700; color: var(--ink-muted); }
+    .v-stat-val { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 900; color: var(--navy); margin-top: 3px; }
+
+    .verdict-log {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .v-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #FFF;
+      border: 1px solid var(--paper-border);
+      font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+
+    .v-log-eq { font-family: var(--font-mono); font-weight: 800; color: var(--navy); }
+
+    .verdict-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .v-sec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: var(--wood-dark);
+      border: 1.5px solid var(--gold);
+      color: var(--ink-light);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .v-sec-btn:hover { background: var(--wood-frame); color: var(--gold-bright); }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (iPad & Mobile)
+       ========================================================================= */
+    @media (max-width: 820px) {
+      .diff-grid-3 { grid-template-columns: 1fr; }
+      .cat-chips { grid-template-columns: repeat(2, 1fr); }
+      .step2-layout, .compare-grid { grid-template-columns: 1fr; }
+      .verdict-stats { grid-template-columns: repeat(2, 1fr); }
+      .lobby-sprite { height: 155px; }
+    }
+
+    @media (max-width: 620px) {
+      body { padding: 10px 10px 22px; }
+      .lobby-banner { flex-wrap: wrap; justify-content: space-around; padding: 14px 12px 0; gap: 8px; }
+      .lobby-banner-center { order: -1; flex: 1 0 100%; padding-bottom: 4px; }
+      .lobby-sprite { height: 135px; }
+      .lobby-content { padding: 16px 14px 20px; }
+      .mode-grid, .eq-choice-grid { grid-template-columns: 1fr; }
+      .vn-sprites-layer { padding: 10px 8px 0; min-height: 175px; }
+      .vn-char img { height: 170px; }
+      .trial-body { padding: 12px 12px 16px; }
+      .cutin-char-img { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== OUTER TOPBAR (Unified Back to Home) ==================== -->
+    <header class="page-topbar">
+      <div class="topbar-left">
+        <a href="../../" class="back-home-btn" id="btn-back-home">← 返回主頁</a>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="util-btn" id="btn-sound">🔊 <span id="lbl-sound">音效開</span></button>
+        <div class="lang-pill" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-opt active" id="btn-lang-zh">中文</button>
+          <button type="button" class="lang-opt" id="btn-lang-en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN GAME CARD ==================== -->
+    <main class="game-card">
+
+      <!-- ==================== SCREEN 1: COURTROOM LOBBY (PRACTICE FIRST!) ==================== -->
+      <section id="screen-lobby" class="screen active">
+        <div class="lobby-banner" id="lobby-banner">
+          <img class="lobby-sprite" id="lobby-img-attorney" alt="Defense Attorney" />
+          <div class="lobby-banner-center">
+            <div class="lobby-kicker" id="l-kicker">⚖️ 香港中二 S2 · 一元一次方程文字題法庭</div>
+            <h1 id="l-title">逆轉方程式：少年大律師</h1>
+            <p id="l-desc">
+              化身熱血少年大律師！先看證詞列出正確一元一次方程，再識破犯人狡辯算式中的中二常見破綻，大喊「⚡ 異議！」揭穿真相！
+            </p>
+          </div>
+          <img class="lobby-sprite" id="lobby-img-culprit" alt="Culprit" />
+        </div>
+
+        <div class="lobby-content">
+          <div class="section-kicker" id="l-mode-kicker">1️⃣ 選擇模式（推薦先從專題練習開始！）</div>
+          <div class="mode-grid">
+            <!-- PRACTICE MODE FIRST & DEFAULT -->
+            <button type="button" class="select-card selected" id="mode-practice" data-mode="practice">
+              <div class="select-card-title">
+                <span id="l-m-prac-t">📘 專題練習模式</span>
+                <span class="pill-tag" id="l-m-prac-b">推薦 · 不扣徽章</span>
+              </div>
+              <div class="select-card-desc" id="l-m-prac-d">
+                先挑題型輕鬆練習！可自由勾選 8 大類中二文字題中想針對訓練的項目，無限審訊不扣徽章。
+              </div>
+            </button>
+
+            <!-- TRIAL MODE SECOND -->
+            <button type="button" class="select-card" id="mode-trial" data-mode="trial">
+              <div class="select-card-title">
+                <span id="l-m-trial-t">⚖️ 法庭闖關模式</span>
+                <span class="pill-tag" id="l-m-trial-b">5 案 · 5 徽章</span>
+              </div>
+              <div class="select-card-desc" id="l-m-trial-d">
+                實戰挑戰！連續審理 5 宗隨機不同類型的奇案，守住 5 枚「律師信用徽章」即可勝訴封王！
+              </div>
+            </button>
+          </div>
+
+          <!-- Practice Topic Picker (Open by default since Practice Mode is default!) -->
+          <div class="practice-picker show" id="practice-picker">
+            <div class="picker-head">
+              <span id="l-pick-title">🎯 勾選專題練習題型（至少選 1 種）：</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="picker-mini-btn" id="btn-pick-all">全選</button>
+                <button type="button" class="picker-mini-btn" id="btn-pick-min">只選 1 項</button>
+              </div>
+            </div>
+            <div class="cat-chips" id="cat-chips"></div>
+          </div>
+
+          <div class="section-kicker" id="l-diff-kicker">2️⃣ 選擇律師難度分級</div>
+          <div class="diff-grid-3">
+            <button type="button" class="select-card" id="diff-easy" data-diff="easy">
+              <div class="select-card-title">
+                <span id="l-d-easy-t">🌱 見習律師</span>
+                <span class="pill-tag" id="l-d-easy-b">簡單</span>
+              </div>
+              <div class="select-card-desc" id="l-d-easy-d">
+                購物、連續數、基本周界與零用錢轉移；Step 1 四選一找出正確方程。
+              </div>
+            </button>
+
+            <button type="button" class="select-card selected" id="diff-normal" data-diff="normal">
+              <div class="select-card-title">
+                <span id="l-d-norm-t">⚖️ 正式律師</span>
+                <span class="pill-tag" id="l-d-norm-b">正常</span>
+              </div>
+              <div class="select-card-desc" id="l-d-norm-d">
+                涵蓋全部 8 大中二必考題型（含括號、年齡、門票與計分）；Step 1 四選一列方程。
+              </div>
+            </button>
+
+            <button type="button" class="select-card" id="diff-hard" data-diff="hard">
+              <div class="select-card-title">
+                <span id="l-d-hard-t">🏆 王牌大律師</span>
+                <span class="pill-tag" id="l-d-hard-b">困難 · 積木拼式</span>
+              </div>
+              <div class="select-card-desc" id="l-d-hard-d">
+                全 8 大題型，Step 1 改為點選代數積木自己拼出一元一次方程（支援等價寫法判對）！
+              </div>
+            </button>
+          </div>
+
+          <div class="lobby-cta-wrap">
+            <button type="button" class="cta-btn" id="btn-start-court">🔨 開庭審理！</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: ANIME VISUAL NOVEL COURTROOM ==================== -->
+      <section id="screen-trial" class="screen">
+        <!-- Court HUD -->
+        <div class="court-hud">
+          <div class="hud-group">
+            <span class="hud-pill gold" id="hud-case-num">專題第 1 案</span>
+            <span class="hud-pill" id="hud-cat-pill">🛍️ 購物與價錢</span>
+            <span class="hud-pill" id="hud-diff-pill">正式律師</span>
+          </div>
+          <div class="hud-group">
+            <div class="badges-row" id="hud-badges" aria-label="Attorney Credibility Badges"></div>
+            <button type="button" class="hud-exit-btn" id="btn-to-lobby">📋 返回大廳</button>
+          </div>
+        </div>
+
+        <!-- Anime Visual Novel Stage -->
+        <div class="vn-stage" id="vn-stage">
+          <div class="vn-topic-badge" id="vn-topic-badge">🛍️ 購物與價錢</div>
+          <div class="vn-sprites-layer">
+            <div class="vn-char" id="char-attorney">
+              <img id="img-attorney" alt="Defense Attorney" />
+              <span class="fx-sweat">💦</span>
+            </div>
+            <div class="vn-char" id="char-culprit">
+              <img id="img-culprit" alt="Culprit" />
+              <span class="fx-sweat">💦⚡</span>
+            </div>
+          </div>
+
+          <!-- Visual Novel Dialogue Box -->
+          <div class="vn-dialogue-wrap">
+            <div class="vn-name-tab" id="dlg-name-tab">狡猾犯人</div>
+            <div class="vn-dialogue-box" id="dlg-text"></div>
+          </div>
+        </div>
+
+        <!-- Testimony + Two-Step Interrogation -->
+        <div class="trial-body">
+          <div class="dossier-card" id="dossier-card">
+            <div class="dossier-top">
+              <div class="step-tracker">
+                <span class="step-badge active" id="st-badge-1">Step 1 · 列出方程</span>
+                <span style="color:#9E8663; font-weight:900;">→</span>
+                <span class="step-badge" id="st-badge-2">Step 2 · 揪錯並解釋</span>
+                <span style="color:#9E8663; font-weight:900;">→</span>
+                <span class="step-badge" id="st-badge-3">Step 3 · 算出真相</span>
+              </div>
+              <button type="button" class="highlighter-btn" id="btn-highlight">🔍 <span id="lbl-highlight">關鍵字螢光筆</span></button>
+            </div>
+            <div class="testimony-text" id="testimony-text"></div>
+            <div class="let-decl-bar" id="let-decl-bar"></div>
+          </div>
+
+          <!-- Interactive Action Panel (Step 1 or Step 2 Culprit Flaw Challenge) -->
+          <div class="action-panel" id="action-panel"></div>
+
+          <!-- Assistant Feedback / Red-vs-Green Flaw Comparison -->
+          <div class="assistant-box" id="assistant-box"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: FINAL VERDICT ==================== -->
+      <section id="screen-verdict" class="screen">
+        <div class="verdict-wrap" id="verdict-wrap">
+          <div class="verdict-card">
+            <img class="verdict-judge-img" id="img-verdict-judge" alt="Judge" />
+            <div><span class="verdict-stamp" id="v-stamp">案件成立 · 勝訴！</span></div>
+            <h2 id="v-title" style="font-family:var(--font-serif); font-size:1.6rem; margin-bottom:4px;"></h2>
+            <div class="verdict-rank" id="v-rank"></div>
+            <p id="v-msg" style="font-size:0.92rem; color:var(--ink-muted); line-height:1.6;"></p>
+
+            <div class="verdict-stats">
+              <div class="v-stat">
+                <div class="v-stat-lbl" id="v-lbl-cases">審結案件</div>
+                <div class="v-stat-val" id="v-val-cases">5 / 5</div>
+              </div>
+              <div class="v-stat">
+                <div class="v-stat-lbl" id="v-lbl-badges">剩餘徽章</div>
+                <div class="v-stat-val" id="v-val-badges">5 / 5</div>
+              </div>
+              <div class="v-stat">
+                <div class="v-stat-lbl" id="v-lbl-acc">一次答對率</div>
+                <div class="v-stat-val" id="v-val-acc">100%</div>
+              </div>
+              <div class="v-stat">
+                <div class="v-stat-lbl" id="v-lbl-time">總耗時</div>
+                <div class="v-stat-val" id="v-val-time">01:30</div>
+              </div>
+            </div>
+
+            <div class="verdict-log" id="v-log"></div>
+
+            <div class="verdict-actions">
+              <button type="button" class="cta-btn" id="btn-replay-trial" style="padding:11px 26px; font-size:0.96rem; min-height:46px;">🔨 再審 5 宗新案</button>
+              <button type="button" class="v-sec-btn" id="btn-verdict-lobby">📋 返回大廳</button>
+              <a href="../../" class="v-sec-btn" id="btn-verdict-home">← 返回主頁</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== FULL-SCREEN ANIME CUT-IN OVERLAY ==================== -->
+  <div class="cutin-overlay" id="cutin-overlay" aria-hidden="true">
+    <div class="speedlines-bg"></div>
+    <div class="cutin-inner">
+      <img class="cutin-char-img" id="cutin-char-img" alt="" />
+      <div class="cutin-burst" id="cutin-burst">
+        <div class="cutin-main" id="cutin-main">⚡ 異議！</div>
+        <div class="cutin-sub" id="cutin-sub">OBJECTION!</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         ANIME COURTROOM ASSETS
+         (Preview embeds optimized local assets; repo build loads ./assets/*)
+         ======================================================================= */
+      const ASSETS = {
+        bg: "./assets/courtroom-bg.jpg",
+        attorney: "./assets/attorney.png",
+        culprit: "./assets/culprit.png",
+        judge: "./assets/judge.png"
+      };
+
+      /* =======================================================================
+         WEB AUDIO API — PROCEDURAL ACE ATTORNEY COURTROOM SFX ENGINE
+         ======================================================================= */
+      const SFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensure() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur, type = "triangle", gainVal = 0.13, delay = 0, freqEnd = null) {
+          const c = ensure();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(gainVal, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        function noise(dur, freq = 1200, gainVal = 0.08, delay = 0) {
+          const c = ensure();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const flt = c.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(freq, t);
+          const g = c.createGain();
+          g.gain.setValueAtTime(gainVal, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(c.destination);
+          src.start(t);
+        }
+
+        return {
+          setMuted(m) { muted = m; },
+          isMuted() { return muted; },
+          click() { tone(560, 0.05, "triangle", 0.08, 0, 320); },
+          paper() { noise(0.15, 2200, 0.075, 0); noise(0.1, 2800, 0.045, 0.06); },
+          highlight() { tone(660, 0.08, "sine", 0.08, 0, 990); tone(990, 0.12, "sine", 0.07, 0.06, 1320); },
+          spotFlaw() { tone(740, 0.09, "triangle", 0.11, 0); tone(1108, 0.16, "triangle", 0.11, 0.07); },
+          gavel() {
+            tone(220, 0.09, "triangle", 0.18, 0, 90);
+            noise(0.08, 700, 0.16, 0);
+            tone(235, 0.1, "triangle", 0.18, 0.18, 95);
+            noise(0.09, 720, 0.16, 0.18);
+          },
+          present() {
+            tone(130, 0.15, "sawtooth", 0.12, 0, 55);
+            tone(440, 0.14, "square", 0.08, 0.04);
+            tone(554.37, 0.16, "square", 0.08, 0.12);
+            tone(659.25, 0.28, "triangle", 0.13, 0.2);
+          },
+          objection() {
+            tone(110, 0.2, "sawtooth", 0.16, 0, 50);
+            noise(0.16, 500, 0.14, 0);
+            tone(523.25, 0.14, "sawtooth", 0.1, 0.04);
+            tone(659.25, 0.14, "sawtooth", 0.1, 0.12);
+            tone(783.99, 0.16, "sawtooth", 0.11, 0.2);
+            tone(1046.5, 0.42, "triangle", 0.15, 0.28);
+          },
+          wrong() {
+            tone(220, 0.15, "sawtooth", 0.1, 0, 165);
+            tone(165, 0.25, "sawtooth", 0.11, 0.14, 115);
+          },
+          victory() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const times = [0, 0.11, 0.22, 0.34, 0.5, 0.62];
+            notes.forEach((n, i) => tone(n, i === 5 ? 0.55 : 0.18, "triangle", 0.13, times[i]));
+          }
+        };
+      })();
+
+      /* =======================================================================
+         SAFE LINEAR EQUATION PARSER & EQUIVALENCE CHECKER (Zero eval)
+         ======================================================================= */
+      function parseLinearExpr(raw) {
+        const s = String(raw)
+          .replace(/\s+/g, "")
+          .replace(/×/g, "*")
+          .replace(/−/g, "-")
+          .replace(/＋/g, "+")
+          .replace(/（/g, "(")
+          .replace(/）/g, ")");
+        let pos = 0;
+        const peek = () => s[pos] || "";
+        const consume = () => s[pos++] || "";
+        const add = (u, v) => ({ a: u.a + v.a, b: u.b + v.b });
+        const sub = (u, v) => ({ a: u.a - v.a, b: u.b - v.b });
+        const mul = (u, v) => {
+          if (Math.abs(u.a) > 1e-9 && Math.abs(v.a) > 1e-9) throw new Error("Non-linear");
+          return Math.abs(u.a) > 1e-9 ? { a: u.a * v.b, b: u.b * v.b } : { a: v.a * u.b, b: v.b * u.b };
+        };
+        function parseExpr() {
+          let left = parseTerm();
+          while (peek() === "+" || peek() === "-") {
+            const op = consume();
+            const right = parseTerm();
+            left = op === "+" ? add(left, right) : sub(left, right);
+          }
+          return left;
+        }
+        function parseTerm() {
+          let left = parseFactor();
+          while (true) {
+            if (peek() === "*") { consume(); left = mul(left, parseFactor()); }
+            else if (peek() === "x" || peek() === "X" || peek() === "(") { left = mul(left, parseFactor()); }
+            else break;
+          }
+          return left;
+        }
+        function parseFactor() {
+          if (peek() === "+") { consume(); return parseFactor(); }
+          if (peek() === "-") { consume(); const f = parseFactor(); return { a: -f.a, b: -f.b }; }
+          if (peek() === "(") {
+            consume();
+            const inner = parseExpr();
+            if (consume() !== ")") throw new Error("Unmatched )");
+            return inner;
+          }
+          if (peek() === "x" || peek() === "X") { consume(); return { a: 1, b: 0 }; }
+          let numStr = "";
+          while ((peek() >= "0" && peek() <= "9") || peek() === ".") numStr += consume();
+          if (!numStr) throw new Error("Bad token");
+          const val = Number(numStr);
+          if (!Number.isFinite(val)) throw new Error("NaN");
+          return { a: 0, b: val };
+        }
+        const res = parseExpr();
+        if (pos !== s.length) throw new Error("Trailing chars");
+        return res;
+      }
+
+      function solveLinearEq(eqStr) {
+        const parts = String(eqStr).split("=");
+        if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return null;
+        try {
+          const L = parseLinearExpr(parts[0]);
+          const R = parseLinearExpr(parts[1]);
+          const A = L.a - R.a, B = L.b - R.b;
+          if (Math.abs(A) < 1e-9) return null;
+          return { A, B, sol: -B / A };
+        } catch { return null; }
+      }
+
+      function isEquivalentEq(eqStr, expectedX) {
+        const s = solveLinearEq(eqStr);
+        return Boolean(s && Math.abs(s.sol - expectedX) < 1e-6);
+      }
+
+      function fmtClaim(num) {
+        if (Number.isInteger(num)) return String(num);
+        return Number(num.toFixed(1)).toString();
+      }
+
+      /* =======================================================================
+         8 CATEGORIES METADATA
+         ======================================================================= */
+      const CATEGORIES = [
+        { id: "shopping",    icon: "🛍️", easy: true,  zh: "購物與價錢",     en: "Shopping & Price" },
+        { id: "age",         icon: "🎂", easy: false, zh: "年齡問題",       en: "Age Problems" },
+        { id: "geometry",    icon: "📐", easy: true,  zh: "幾何周界與角度", en: "Perimeter & Angles" },
+        { id: "consecutive", icon: "🔢", easy: true,  zh: "連續整數／奇偶", en: "Consecutive Integers" },
+        { id: "speed",       icon: "🚗", easy: false, zh: "行程與距離速度", en: "Speed & Distance" },
+        { id: "transfer",    icon: "💰", easy: true,  zh: "零用錢與轉移",   en: "Money Transfer" },
+        { id: "tickets",     icon: "🎟️", easy: false, zh: "門票與人數",     en: "Tickets & Headcount" },
+        { id: "quiz",        icon: "📝", easy: false, zh: "測驗答題計分",   en: "Quiz Scoring" }
+      ];
+      const CAT_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+      /* =======================================================================
+         BILINGUAL UI DICTIONARY
+         ======================================================================= */
+      const UI = {
+        zh: {
+          backHome: "← 返回主頁",
+          soundOn: "音效開", soundOff: "靜音",
+          kicker: "⚖️ 香港中二 S2 · 一元一次方程文字題法庭",
+          title: "逆轉方程式：少年大律師",
+          desc: "化身熱血少年大律師！先看證詞列出正確一元一次方程，再識破犯人狡辯算式中的中二常見破綻，大喊「⚡ 異議！」揭穿真相！",
+          modeKicker: "1️⃣ 選擇模式（推薦先從專題練習開始！）",
+          mPracT: "📘 專題練習模式", mPracB: "推薦 · 不扣徽章",
+          mPracD: "先挑題型輕鬆練習！可自由勾選 8 大類中二文字題中想針對訓練的項目，無限審訊不扣徽章。",
+          mTrialT: "⚖️ 法庭闖關模式", mTrialB: "5 案 · 5 徽章",
+          mTrialD: "實戰挑戰！連續審理 5 宗隨機不同類型的奇案，守住 5 枚「律師信用徽章」即可勝訴封王！",
+          pickTitle: "🎯 勾選專題練習題型（至少選 1 種）：",
+          pickAll: "全選", pickMin: "只選 1 項",
+          diffKicker: "2️⃣ 選擇律師難度分級",
+          dEasyT: "🌱 見習律師", dEasyB: "簡單",
+          dEasyD: "購物、連續數、基本周界與零用錢轉移；Step 1 四選一找出正確方程。",
+          dNormT: "⚖️ 正式律師", dNormB: "正常",
+          dNormD: "涵蓋全部 8 大中二必考題型（含括號、年齡、門票與計分）；Step 1 四選一列方程。",
+          dHardT: "🏆 王牌大律師", dHardB: "困難 · 積木拼式",
+          dHardD: "全 8 大題型，Step 1 改為點選代數積木自己拼出一元一次方程（支援等價寫法判對）！",
+          startCourt: "🔨 開庭審理！",
+          diffNames: { easy: "見習律師（簡單）", normal: "正式律師（正常）", hard: "王牌大律師（困難）" },
+          caseTrial: (i, tot) => `第 ${i} / ${tot} 案`,
+          casePractice: (i) => `專題第 ${i} 案`,
+          toLobby: "📋 返回大廳",
+          attorneyName: "少年大律師",
+          culpritName: "狡猾犯人",
+          judgeName: "法官大人",
+          step1Tag: "Step 1 · 列出方程",
+          step2Tag: "Step 2 · 揪錯並解釋",
+          step3Tag: "Step 3 · 算出真相",
+          highlightOn: "已亮起關鍵字",
+          highlightOff: "關鍵字螢光筆",
+          step1PromptMC: "📄 第一步：根據證詞與所設未知數 x，選出正確的一元一次方程！",
+          step1PromptHard: "🧱 第一步（王牌模式）：點選下方代數積木，拼出正確的一元一次方程（支援等價寫法）！",
+          tilePlaceholder: "點選下方代數積木開始拼出方程（點擊已放積木可移除）…",
+          undoTile: "⌫ 退格", clearTile: "🗑️ 清空",
+          presentBtn: "📄 呈上方程！",
+          pickOneFirst: "請先點選一個方程選項再呈上法庭！",
+          buildOneFirst: "請先用代數積木拼出包含「=」的完整方程！",
+          culpritBoardHead: "😈 犯人的狡辯解題過程（暗藏破綻！）",
+          culpritTapTip: "👆 先點選有錯的步驟，再解釋錯在哪裡並喊異議！",
+          stepLbl: (i) => `第 ${i} 步`,
+          selectedLineTag: "👆 已選擇",
+          provenFlawTag: "🎯 破綻成立！",
+          culpritClaims: (v, u) => `犯人得意宣稱：所以 x = ${v} ${u} 😏`,
+          explainWaitTip: "👆 請先在上方點選你認為出錯的步驟（第 1 / 2 / 3 步），點選後即可選擇錯誤原因！",
+          explainPrompt: (stepNum) => `🧠 你已選擇【第 ${stepNum} 步】有問題——請選擇犯人這一步錯在哪裡：`,
+          pickStepFirst: "請先點選犯人寫錯的步驟（第 1、2 或 3 步）！",
+          pickReasonFirst: "請先選擇一個理由，解釋這一步有問題的地方！",
+          wrongFlawStepTitle: "❌ 犯人冷笑：我這一步根本沒算錯！",
+          wrongFlawStepHint: "你選的這一步其實沒有計算錯誤喔！請重新逐行對比犯人的 3 個步驟，找出真正寫錯的那一行。",
+          wrongFlawReasonTitle: "❌ 步驟選對了，但解釋不夠準確！",
+          wrongFlawReasonHint: "這一步確實暗藏破綻，但你選的錯誤原因不對喔！請仔細對比上一行與這一行做了什麼代數運算。",
+          provenBanner: (stepNum, tag) => `✅ 異議成立！已揪出【第 ${stepNum} 步】的破綻（${tag}）`,
+          step3Prompt: "🧮 第三步：破綻已揭穿！現在根據正確方程算出未知數 x 的真正答案：",
+          modeKeypad: "🔢 數字鍵盤",
+          modeMC: "📋 四選一",
+          objectionBtn: "⚡ 異議！",
+          solveSubmitBtn: "🔨 呈上正確答案！",
+          enterXFirst: "請先輸入或選擇真正的 x 值！",
+          clearKey: "清除", backKey: "⌫",
+          wrongEqTitle: "❌ 犯人得意冷笑：你列的方程跟證詞對不上吧！",
+          wrongXTitle: "❌ 犯人趁機反咬：你的 x 算錯了呀，再仔細算一次！",
+          solvedBanner: "🔨 案件成立！犯人的狡辯徹底崩潰！",
+          redColHead: "🔴 犯人錯在哪一步？",
+          greenColHead: "🟢 大律師正確解法",
+          nextCaseBtn: "下一宗案件 →",
+          finishTrialBtn: "🔨 宣讀最終判決！",
+          dlgStart: "「哼哼，大律師！就算你拿到全部證詞，你能列出正確的一元一次方程嗎？」",
+          dlgCulpritSmug: (v) => `「哈！方程列出來又怎樣？我三兩下就算出 x = ${v} 了！你敢指出我哪一步算錯、錯在哪裡嗎？」`,
+          dlgStepPicked: (n) => `「鎖定第 ${n} 步！現在我要清楚解釋犯人在這一步究竟犯了什麼錯，再大喊異議！」`,
+          dlgFlawProven: "「⚡ 異議成立！你的算式漏洞已被徹底揭穿——現在輪到我算出真正的 x 值！」",
+          dlgCulpritWrong: "「哈哈哈！連這點破綻都講不清楚嗎？再仔細看看吧！」",
+          dlgDefenseWin: "「🔨 真相大白！未知數 x 的精確答案無可辯駁——案件成立！」",
+          cutPresentMain: "證據成立！", cutPresentSub: "TAKE THAT!",
+          cutObjMain: "⚡ 異議！", cutObjSub: "OBJECTION!",
+          cutClosedMain: "🔨 案件成立！", cutClosedSub: "CASE CLOSED!",
+          vWinStamp: "案件成立 · 勝訴！", vLoseStamp: "徽章耗盡 · 休庭重審",
+          vWinTitle: "恭喜勝訴！少年大律師名震法庭！",
+          vLoseTitle: "別灰心！看懂犯人的陷阱後再戰法庭！",
+          vWinMsg: "你不但精準列出方程，更成功揪出並解釋犯人每一個中二常犯的計算破綻，算出真正答案！",
+          vLoseMsg: "記得先用「📘 專題練習模式」搭配「🔍 關鍵字螢光筆」熟練各類陷阱喔！",
+          vLblCases: "審結案件", vLblBadges: "剩餘徽章", vLblAcc: "一次答對率", vLblTime: "總耗時",
+          replayTrial: "🔨 再審 5 宗新案", replayPractice: "📘 繼續專題練習",
+          ranks: ["👑 傳奇王牌大律師 S+", "⚖️ 首席大律師 A", "📜 正式辯護律師 B", "🌱 見習律師 C"]
+        },
+        en: {
+          backHome: "← Back to Home",
+          soundOn: "Sound On", soundOff: "Muted",
+          kicker: "⚖️ HK S2 Math · Linear Equations Courtroom Visual Novel",
+          title: "Ace Equation Attorney",
+          desc: "Step into the courtroom as a rookie defense attorney! Form the linear equation from witness testimony, spot and explain the culprit's sneaky algebra error to shout \"⚡ OBJECTION!\", then solve for the true value of x!",
+          modeKicker: "1️⃣ Choose Mode (Practice Mode Recommended First!)",
+          mPracT: "📘 Topic Practice Mode", mPracB: "Recommended · No Penalty",
+          mPracD: "Pick any of the 8 S2 word-problem topics to train stress-free with zero badge penalties.",
+          mTrialT: "⚖️ Courtroom Trial Mode", mTrialB: "5 Cases · 5 Badges",
+          mTrialD: "Real courtroom challenge! Clear 5 random distinct cases while defending your 5 Credibility Badges!",
+          pickTitle: "🎯 Select Practice Topics (at least 1):",
+          pickAll: "Select All", pickMin: "Keep 1",
+          diffKicker: "2️⃣ Choose Attorney Difficulty",
+          dEasyT: "🌱 Rookie Attorney", dEasyB: "Easy",
+          dEasyD: "Shopping, Consecutive, Basic Perimeter & Money Transfer; Step 1 uses 4-choice equation selection.",
+          dNormT: "⚖️ Defense Attorney", dNormB: "Normal",
+          dNormD: "All 8 S2 exam topics (brackets, ages, tickets & quiz scoring); Step 1 uses 4-choice selection.",
+          dHardT: "🏆 Ace Attorney", dHardB: "Hard · Tile Builder",
+          dHardD: "All 8 topics, and Step 1 lets you build the linear equation with algebra tiles (accepts all equivalent forms)!",
+          startCourt: "🔨 Court Is In Session!",
+          diffNames: { easy: "Rookie (Easy)", normal: "Attorney (Normal)", hard: "Ace (Hard)" },
+          caseTrial: (i, tot) => `Case ${i} / ${tot}`,
+          casePractice: (i) => `Practice #${i}`,
+          toLobby: "📋 Lobby",
+          attorneyName: "Ace Defense",
+          culpritName: "Smug Culprit",
+          judgeName: "Your Honor",
+          step1Tag: "Step 1 · Form Equation",
+          step2Tag: "Step 2 · Spot & Explain Flaw",
+          step3Tag: "Step 3 · Solve for x",
+          highlightOn: "Clues Highlighted",
+          highlightOff: "Highlight Clues",
+          step1PromptMC: "📄 Step 1: Select the linear equation matching the witness testimony!",
+          step1PromptHard: "🧱 Step 1 (Ace Mode): Tap the algebra tiles to build the linear equation (any equivalent form works)!",
+          tilePlaceholder: "Tap tiles below to construct your equation (tap placed tile to remove)…",
+          undoTile: "⌫ Undo", clearTile: "🗑️ Clear",
+          presentBtn: "📄 PRESENT!",
+          pickOneFirst: "Select an equation option before presenting!",
+          buildOneFirst: "Build a complete equation containing '=' using the tiles!",
+          culpritBoardHead: "😈 Culprit's Smug Working (Contains a Hidden Flaw!)",
+          culpritTapTip: "👆 Pick the flawed line first, then explain the error and shout OBJECTION!",
+          stepLbl: (i) => `Line ${i}`,
+          selectedLineTag: "👆 Selected",
+          provenFlawTag: "🎯 FLAW PROVEN!",
+          culpritClaims: (v, u) => `Culprit smirks: "Therefore x = ${v} ${u}!" 😏`,
+          explainWaitTip: "👆 Select the line you believe is wrong above (Line 1, 2, or 3) to explain the mistake!",
+          explainPrompt: (stepNum) => `🧠 You selected [Line ${stepNum}]—explain what is wrong with this step:`,
+          pickStepFirst: "Select which line of the culprit's working is wrong first!",
+          pickReasonFirst: "Choose an explanation for why that step is wrong before shouting OBJECTION!",
+          wrongFlawStepTitle: "❌ Culprit smirks: That line has no error at all!",
+          wrongFlawStepHint: "The line you picked is actually valid! Re-check all 3 lines carefully to locate the real mistake.",
+          wrongFlawReasonTitle: "❌ Right line, but the explanation doesn't match!",
+          wrongFlawReasonHint: "You found the flawed line, but the reason isn't accurate! Compare this line closely with the line before it.",
+          provenBanner: (stepNum, tag) => `✅ OBJECTION SUSTAINED! Exposed flaw in [Line ${stepNum}] (${tag})`,
+          step3Prompt: "🧮 Step 3: Flaw exposed! Now solve the equation accurately for the true value of x:",
+          modeKeypad: "🔢 Keypad",
+          modeMC: "📋 4-Choice",
+          objectionBtn: "⚡ OBJECTION!",
+          solveSubmitBtn: "🔨 SUBMIT ANSWER!",
+          enterXFirst: "Enter or select the true value of x first!",
+          clearKey: "Clear", backKey: "⌫",
+          wrongEqTitle: "❌ Culprit laughs: That equation doesn't match the testimony!",
+          wrongXTitle: "❌ Culprit jeers: That's not the right x either—check the arithmetic!",
+          solvedBanner: "🔨 CASE CLOSED! The Culprit's Proof Crumbles!",
+          redColHead: "🔴 Where Did the Culprit Go Wrong?",
+          greenColHead: "🟢 Defense's Correct Solution",
+          nextCaseBtn: "Next Case →",
+          finishTrialBtn: "🔨 Hear Final Verdict!",
+          dlgStart: "\"Heh, Counsel! Even with all the testimony, can you even set up the right linear equation?\"",
+          dlgCulpritSmug: (v) => `"Ha! Big deal! I already solved it myself: x = ${v}! Go ahead—point out which step is wrong AND explain why!"`,
+          dlgStepPicked: (n) => `"Locking onto Line ${n}! Now let me explain the exact algebra mistake before shouting OBJECTION!"`,
+          dlgFlawProven: "\"⚡ OBJECTION SUSTAINED! Your algebra trick is exposed—now let me calculate the true value of x!\"",
+          dlgCulpritWrong: "\"Hahaha! Is that the best objection you've got? Look closer, Counsel!\"",
+          dlgDefenseWin: "\"🔨 The truth is undeniable! Here is the exact value of x—Case Closed!\"",
+          cutPresentMain: "TAKE THAT!", cutPresentSub: "EQUATION LOCKED",
+          cutObjMain: "⚡ OBJECTION!", cutObjSub: "FLAW EXPOSED",
+          cutClosedMain: "🔨 CASE CLOSED!", cutClosedSub: "VERDICT CONFIRMED",
+          vWinStamp: "NOT GUILTY · VICTORY!", vLoseStamp: "RECESS · TRY AGAIN",
+          vWinTitle: "Victory! You Dominated the Equation Courtroom!",
+          vLoseTitle: "Don't Give Up! Master the Traps & Return!",
+          vWinMsg: "You built spotless equations, explained every classic S2 algebra trap, and solved for the truth!",
+          vLoseMsg: "Try Topic Practice Mode with the Keyword Highlighter to sharpen your instincts!",
+          vLblCases: "Cases Closed", vLblBadges: "Badges Left", vLblAcc: "1st-Try Acc.", vLblTime: "Total Time",
+          replayTrial: "🔨 New 5-Case Trial", replayPractice: "📘 Keep Practicing",
+          ranks: ["👑 Legendary Ace Attorney S+", "⚖️ Chief Counsel A", "📜 Defense Attorney B", "🌱 Rookie Counsel C"]
+        }
+      };
+
+      /* =======================================================================
+         MUTUALLY-EXCLUSIVE S2 ALGEBRA FLAW REASON BANK (FOR STEP 2 EXPLANATION)
+         ======================================================================= */
+      const FLAW_REASONS = [
+        {
+          id: "distribute",
+          conflicts: [],
+          zh: { title: "去括號漏乘常數項", desc: "展開括號時，沒有把括號外的係數同時乘進括號內的常數" },
+          en: { title: "Forgot to Distribute Across Brackets", desc: "Failed to multiply the constant inside the brackets by the factor outside" }
+        },
+        {
+          id: "transpose_sign",
+          conflicts: ["transpose_drop"],
+          zh: { title: "移項忘記變號", desc: "把常數或未知數項移到等號另一邊時，沒有把正負號顛倒" },
+          en: { title: "Forgot to Flip Sign on Transposition", desc: "Moved a constant or x-term across '=' without reversing its + / − sign" }
+        },
+        {
+          id: "transpose_drop",
+          conflicts: ["transpose_sign"],
+          zh: { title: "移項漏計常數項", desc: "把左邊的負數項移到右邊時，沒有與右邊原有的常數合併相加" },
+          en: { title: "Dropped a Constant When Transposing", desc: "Failed to add the transposed negative constant to the constant already on the right side" }
+        },
+        {
+          id: "like_terms",
+          conflicts: [],
+          zh: { title: "合併同類項加減出錯", desc: "把含有 x 的同類項合併時，把加法誤算成減法（或把減法誤算成加法）" },
+          en: { title: "Error Combining Like x-Terms", desc: "Added instead of subtracting (or subtracted instead of adding) when combining x-terms" }
+        },
+        {
+          id: "double_neg",
+          conflicts: [],
+          zh: { title: "去括號負負得正錯誤", desc: "括號前是減號時，展開括號內的減項忘記「負負得正」變成加號" },
+          en: { title: "Double-Negative Bracket Error", desc: "Forgot that subtracting a negative term inside brackets becomes addition (+)" }
+        },
+        {
+          id: "div_reverse",
+          conflicts: [],
+          zh: { title: "最後求解乘除顛倒", desc: "把兩邊同除以 x 的係數時，誤改成相乘或把被除數與除數倒轉" },
+          en: { title: "Reversed Division When Isolating x", desc: "Multiplied instead of dividing (or flipped the division) in the final step" }
+        },
+        {
+          id: "copy_rhs",
+          conflicts: [],
+          zh: { title: "抄漏或誤改等號另一邊的常數", desc: "化簡過程中無故更改或漏寫了等號右邊原本的常數總值" },
+          en: { title: "Altered or Dropped the Constant Total", desc: "Changed or dropped the original constant total on the other side of '='" }
+        }
+      ];
+      const FLAW_REASON_MAP = Object.fromEntries(FLAW_REASONS.map((r) => [r.id, r]));
+
+      function makeFlawReasonChoices(correctId) {
+        const correct = FLAW_REASON_MAP[correctId];
+        const blocked = new Set([correctId, ...(correct.conflicts || [])]);
+        const pool = shuffle(FLAW_REASONS.filter((r) => !blocked.has(r.id)));
+        return shuffle([correct, ...pool.slice(0, 3)]);
+      }
+
+      /* =======================================================================
+         8 DYNAMIC HK S2 WORD-PROBLEM GENERATORS + AUTHENTIC CULPRIT FLAW ENGINE
+         ======================================================================= */
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function makeUniqueDistractors(canonicalEq, expectedX, candidates) {
+        const seen = new Set([canonicalEq.replace(/\s+/g, "")]);
+        const out = [];
+        for (const cand of candidates) {
+          const norm = cand.replace(/\s+/g, "");
+          if (seen.has(norm)) continue;
+          const s = solveLinearEq(cand);
+          if (s && Math.abs(s.sol - expectedX) > 1e-5) {
+            seen.add(norm);
+            out.push(cand);
+            if (out.length === 3) break;
+          }
+        }
+        return out;
+      }
+
+      function makeAnswerChoices(ans, claimedNum) {
+        const set = new Set([ans]);
+        // Include culprit's wrong claim if it's a clean positive integer different from ans!
+        if (Number.isInteger(claimedNum) && claimedNum > 0 && claimedNum !== ans) {
+          set.add(claimedNum);
+        }
+        const offsets = shuffle([-6, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10]);
+        for (const off of offsets) {
+          const cand = ans + off;
+          if (cand > 0 && !set.has(cand)) {
+            set.add(cand);
+            if (set.size === 4) break;
+          }
+        }
+        return shuffle(Array.from(set));
+      }
+
+      const GENERATORS = {
+        shopping(isEasy) {
+          const pairs = [
+            { aZh: "筆記簿", aEn: "notebook", bZh: "鋼筆", bEn: "fountain pen", uZh: "本", vZh: "支" },
+            { aZh: "蛋撻", aEn: "egg tart", bZh: "奶茶", bEn: "milk tea", uZh: "個", vZh: "杯" },
+            { aZh: "文件夾", aEn: "folder", bZh: "印章", bEn: "stamp", uZh: "個", vZh: "枚" }
+          ];
+          const item = pick(pairs);
+          const x = randInt(8, 30), n = randInt(2, 4), m = isEasy ? 1 : randInt(1, 3), d = randInt(4, 18);
+          const T = n * x + m * (x + d);
+          const eq = m === 1 ? `${n}x + (x + ${d}) = ${T}` : `${n}x + ${m}(x + ${d}) = ${T}`;
+          const tiles = m === 1
+            ? [`${n}x`, "+", "(", "x", "+", `${d}`, ")", "=", `${T}`, "-", `${d + 3}`]
+            : [`${n}x`, "+", `${m}`, "(", "x", "+", `${d}`, ")", "=", `${T}`, "-", `${m + 1}`];
+          const distractors = makeUniqueDistractors(eq, x, [
+            m === 1 ? `${n}x + (x - ${d}) = ${T}` : `${n}x + ${m}(x - ${d}) = ${T}`,
+            m === 1 ? `${n}x + ${d} = ${T}` : `${n}x + ${m}x + ${d} = ${T}`,
+            m === 1 ? `${n}(x + ${d}) + x = ${T}` : `${n}(x + ${d}) + ${m}x = ${T}`,
+            `${n}x - (x + ${d}) = ${T}`, `${n + m}x - ${m * d} = ${T}`, `${n + m}x = ${T + m * d}`
+          ]);
+          const coef = n + m, constTerm = m * d;
+
+          // Culprit authentic flaw: m>=2 -> forgot to distribute m to d; m===1 -> forgot to flip sign on transposition
+          let culprit;
+          if (m >= 2) {
+            const wrongRhs = T - d;
+            const wrongAns = wrongRhs / coef;
+            culprit = {
+              lines: [eq, `${coef}x + ${d} = ${T}`, `${coef}x = ${wrongRhs} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "distribute",
+              flawTag: { zh: "去括號漏乘常數項", en: "Forgot to Distribute Across Brackets" },
+              flawExplain: {
+                zh: `展開 ${m}(x + ${d}) 時，犯人漏把括號外的 ${m} 乘進 +${d}，寫成了 +${d} 而非 +${constTerm}！`,
+                en: `When expanding ${m}(x + ${d}), the culprit forgot to multiply ${d} by ${m} (should be +${constTerm}, not +${d})!`
+              }
+            };
+          } else {
+            const wrongRhs = T + d;
+            const wrongAns = wrongRhs / coef;
+            culprit = {
+              lines: [eq, `${coef}x + ${d} = ${T}`, `${coef}x = ${T} + ${d} = ${wrongRhs} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 2,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "transpose_sign",
+              flawTag: { zh: "移項忘記變號", en: "Forgot to Flip Sign on Transposition" },
+              flawExplain: {
+                zh: `把左邊的 +${d} 移到右邊時必須變成 −${d}（得 ${T - d}），犯人卻寫成 +${d}！`,
+                en: `Transposing +${d} to the right side must change its sign to −${d} (giving ${T - d}), not +${d}!`
+              }
+            };
+          }
+
+          return {
+            cat: "shopping", x, eq, distractors, tiles: shuffle(tiles), culprit,
+            unit: { zh: "元（$）", en: "dollars ($)" },
+            letDecl: { zh: `設 1 ${item.uZh}${item.aZh}的價錢為 $x`, en: `Let $x be the price of 1 ${item.aEn}` },
+            testimony: {
+              zh: `「證物收據顯示，客人買了 [[${n} ${item.uZh}${item.aZh}]] 和 [[${m} ${item.vZh}${item.bZh}]]。每${item.vZh}${item.bZh}比每${item.uZh}${item.aZh}[[貴 $${d}]]，結帳時[[合共支付 $${T}]]！」`,
+              en: `"The receipt shows the suspect bought [[${n} ${item.aEn}s]] and [[${m} ${item.bEn}${m > 1 ? "s" : ""}]] . Each ${item.bEn} costs [[$${d} more]] than a ${item.aEn}, [[totalling $${T}]]!"`
+            },
+            hintEq: {
+              zh: `每${item.vZh}${item.bZh}是 $(x + ${d})，將 ${n}x 與 ${m === 1 ? "(x + " + d + ")" : m + "(x + " + d + ")"} 相加等於 $${T}。`,
+              en: `Each ${item.bEn} costs $(x + ${d}). Add ${n}x and ${m === 1 ? "(x + " + d + ")" : m + "(x + " + d + ")"} to equal ${T}.`
+            },
+            steps: {
+              zh: [`列方程：${eq}`, `展開並合併同類項：${coef}x + ${constTerm} = ${T}`, `移項求解：${coef}x = ${T - constTerm} ⇒ x = ${x}`],
+              en: [`Equation: ${eq}`, `Expand & combine: ${coef}x + ${constTerm} = ${T}`, `Solve: ${coef}x = ${T - constTerm} ⇒ x = ${x}`]
+            }
+          };
+        },
+
+        age() {
+          if (Math.random() < 0.55) {
+            const k = pick([2, 3]), t = randInt(2, 8), x = k === 2 ? randInt(14, 22) : randInt(7, 14);
+            const P = k * (x + t) - t;
+            const eq = `${P} + ${t} = ${k}(x + ${t})`;
+            const tiles = [`${P}`, "+", `${t}`, "=", `${k}`, "(", "x", "+", `${t}`, ")", "-"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `${P} + ${t} = ${k}x + ${t}`, `${P} - ${t} = ${k}(x - ${t})`, `${P} = ${k}(x + ${t})`,
+              `${P} + ${t} = ${k}(x - ${t})`, `${k}(${P} + ${t}) = x + ${t}`, `${P} + ${t} = ${k}x - ${t}`
+            ]);
+            const wrongAns = P / k;
+            const culprit = {
+              lines: [eq, `${P + t} = ${k}x + ${t}`, `${k}x = ${P} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "distribute",
+              flawTag: { zh: "去括號漏乘常數項", en: "Forgot to Distribute Across Brackets" },
+              flawExplain: {
+                zh: `展開 ${k}(x + ${t}) 時，${k} 必須同時乘以 x 和 +${t}，正確應為 ${k}x + ${k * t}，犯人卻只寫了 +${t}！`,
+                en: `Expanding ${k}(x + ${t}) multiplies BOTH x and ${t} by ${k}, giving ${k}x + ${k * t}, not ${k}x + ${t}!`
+              }
+            };
+            return {
+              cat: "age", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "歲", en: "years old" },
+              letDecl: { zh: "設小明今年的年齡為 x 歲", en: "Let x be Ming's current age (years)" },
+              testimony: {
+                zh: `「戶籍檔案顯示，媽媽今年 [[${P} 歲]]，小明今年 x 歲。到了 [[${t} 年後]]，媽媽的年齡剛好會是小明的 [[${k} 倍]]！」`,
+                en: `"Records show Mother is [[${P} years old]] now and Ming is x. [[In ${t} years]], Mother will be [[${k} times]] as old as Ming!"`
+              },
+              hintEq: {
+                zh: `${t} 年後兩人都長大 ${t} 歲：(${P} + ${t}) = ${k}(x + ${t})。`,
+                en: `In ${t} years, both ages increase by ${t}: (${P} + ${t}) = ${k}(x + ${t}).`
+              },
+              steps: {
+                zh: [`列方程：${eq}`, `正確展開括號：${P + t} = ${k}x + ${k * t}`, `移項求解：${k}x = ${P + t - k * t} ⇒ x = ${x}（歲）`],
+                en: [`Equation: ${eq}`, `Distribute properly: ${P + t} = ${k}x + ${k * t}`, `Solve: ${k}x = ${P + t - k * t} ⇒ x = ${x}`]
+              }
+            };
+          } else {
+            const k = pick([3, 4]), t = randInt(2, 5), x = randInt(10, 16);
+            const P = k * (x - t) + t;
+            const eq = `${P} - ${t} = ${k}(x - ${t})`;
+            const tiles = [`${P}`, "-", `${t}`, "=", `${k}`, "(", "x", "-", `${t}`, ")", "+"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `${P} - ${t} = ${k}x - ${t}`, `${P} + ${t} = ${k}(x + ${t})`, `${P} = ${k}(x - ${t})`,
+              `${P} - ${t} = ${k}(x + ${t})`, `${k}(${P} - ${t}) = x - ${t}`, `${P} - ${t} = ${k}x + ${t}`
+            ]);
+            const wrongAns = P / k;
+            const culprit = {
+              lines: [eq, `${P - t} = ${k}x - ${t}`, `${k}x = ${P} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "distribute",
+              flawTag: { zh: "去括號漏乘常數項", en: "Forgot to Distribute Across Brackets" },
+              flawExplain: {
+                zh: `展開 ${k}(x − ${t}) 應得 ${k}x − ${k * t}，犯人漏把 ${k} 乘以 −${t}！`,
+                en: `Expanding ${k}(x − ${t}) gives ${k}x − ${k * t}; the culprit forgot to multiply −${t} by ${k}!`
+              }
+            };
+            return {
+              cat: "age", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "歲", en: "years old" },
+              letDecl: { zh: "設小美今年的年齡為 x 歲", en: "Let x be Mei's current age (years)" },
+              testimony: {
+                zh: `「證人指出，爸爸今年 [[${P} 歲]]，女兒小美今年 x 歲。在 [[${t} 年前]]，爸爸的年齡正好是小美的 [[${k} 倍]]！」`,
+                en: `"Witness testifies Father is [[${P} years old]] now and Mei is x. [[${t} years ago]], Father was [[${k} times]] as old as Mei!"`
+              },
+              hintEq: {
+                zh: `${t} 年前兩人都減 ${t} 歲：(${P} − ${t}) = ${k}(x − ${t})。`,
+                en: `${t} years ago, subtract ${t} from both ages: (${P} − ${t}) = ${k}(x − ${t}).`
+              },
+              steps: {
+                zh: [`列方程：${eq}`, `正確展開括號：${P - t} = ${k}x - ${k * t}`, `移項求解：${k}x = ${P - t + k * t} ⇒ x = ${x}（歲）`],
+                en: [`Equation: ${eq}`, `Distribute properly: ${P - t} = ${k}x - ${k * t}`, `Solve: ${k}x = ${P - t + k * t} ⇒ x = ${x}`]
+              }
+            };
+          }
+        },
+
+        geometry(isEasy) {
+          if (isEasy || Math.random() < 0.55) {
+            const x = randInt(6, 24), d = randInt(3, 14), P = 4 * x + 2 * d;
+            const eq = `2x + 2(x + ${d}) = ${P}`;
+            const tiles = ["2x", "+", "2", "(", "x", "+", `${d}`, ")", "=", `${P}`, "-"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `x + (x + ${d}) = ${P}`, `2x + 2(x - ${d}) = ${P}`, `2x + x + ${d} = ${P}`,
+              `4x + ${d} = ${P}`, `2x + 2(${d} - x) = ${P}`, `4x - 2(${d}) = ${P}`
+            ]);
+            const wrongRhs = P - d;
+            const wrongAns = wrongRhs / 4;
+            const culprit = {
+              lines: [eq, `4x + ${d} = ${P}`, `4x = ${wrongRhs} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "distribute",
+              flawTag: { zh: "去括號漏乘 2", en: "Forgot to Multiply Constant by 2" },
+              flawExplain: {
+                zh: `展開 2(x + ${d}) 應為 2x + ${2 * d}，犯人漏乘 2 寫成 +${d}，導致結果偏大！`,
+                en: `2(x + ${d}) expands to 2x + ${2 * d}, NOT 2x + ${d}!`
+              }
+            };
+            return {
+              cat: "geometry", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "cm", en: "cm" },
+              letDecl: { zh: "設長方形證物畫框的闊度為 x cm", en: "Let x cm be the width of the rectangular frame" },
+              testimony: {
+                zh: `「這幅長方形證物畫框的闊度是 x cm，[[長度比闊度多 ${d} cm]]，經量度它的[[周界剛好是 ${P} cm]]！」`,
+                en: `"This rectangular exhibit frame has width x cm, its [[length is ${d} cm longer]], and its [[perimeter is ${P} cm]]!"`
+              },
+              hintEq: {
+                zh: `長方形有兩條闊 (2x) 與兩條長 2(x + ${d})，總和等於周界 ${P}。`,
+                en: `Perimeter = 2x + 2(x + ${d}) = ${P}.`
+              },
+              steps: {
+                zh: [`周界方程：${eq}`, `正確展開並合併：4x + ${2 * d} = ${P}`, `移項求解：4x = ${P - 2 * d} ⇒ x = ${x}（cm）`],
+                en: [`Perimeter equation: ${eq}`, `Expand & combine: 4x + ${2 * d} = ${P}`, `Solve: 4x = ${P - 2 * d} ⇒ x = ${x} cm`]
+              }
+            };
+          } else {
+            const x = randInt(22, 48), a = randInt(8, 28), c = 180 - 2 * x - a;
+            const eq = `x + (x + ${a}) + ${c} = 180`;
+            const tiles = ["x", "+", "(", "x", "+", `${a}`, ")", "+", `${c}`, "=", "180", "-"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `x + (x - ${a}) + ${c} = 180`, `x + ${a} + ${c} = 180`, `x + (x + ${a}) + ${c} = 360`,
+              `2x + ${a} - ${c} = 180`, `x + (x + ${a}) = 180`
+            ]);
+            const sumAC = a + c;
+            const wrongAns = (180 + sumAC) / 2;
+            const culprit = {
+              lines: [eq, `2x + ${sumAC} = 180`, `2x = 180 + ${sumAC} = ${180 + sumAC} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 2,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "transpose_sign",
+              flawTag: { zh: "移項忘記變號", en: "Forgot to Flip Sign on Transposition" },
+              flawExplain: {
+                zh: `把 +${sumAC} 移到等號右邊時應變成 180 − ${sumAC} = ${180 - sumAC}，犯人卻寫成 180 + ${sumAC}！`,
+                en: `Moving +${sumAC} across '=' must become 180 − ${sumAC} = ${180 - sumAC}, not 180 + ${sumAC}!`
+              }
+            };
+            return {
+              cat: "geometry", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "°（度）", en: "°" },
+              letDecl: { zh: "設三角形證物徽章中未知角為 x°", en: "Let x° be the unknown angle in the triangular badge" },
+              testimony: {
+                zh: `「三角形徽章的三個內角分別是 x°、比它[[大 ${a}° 的角]]，以及 [[${c}°]]。別忘了[[三角形內角和必為 180°]]！」`,
+                en: `"The triangular badge has angles x°, an angle [[${a}° larger]], and [[${c}°]]. Recall the [[angle sum of a triangle is 180°]]!"`
+              },
+              hintEq: {
+                zh: `把三個內角 x、(x + ${a}) 與 ${c} 相加等於 180。`,
+                en: `Add all three angles: x + (x + ${a}) + ${c} = 180.`
+              },
+              steps: {
+                zh: [`內角和方程：${eq}`, `合併同類項：2x + ${sumAC} = 180`, `正確移項變號：2x = 180 − ${sumAC} = ${180 - sumAC} ⇒ x = ${x}°`],
+                en: [`Angle sum equation: ${eq}`, `Combine like terms: 2x + ${sumAC} = 180`, `Transpose & solve: 2x = ${180 - sumAC} ⇒ x = ${x}°`]
+              }
+            };
+          }
+        },
+
+        consecutive() {
+          const mode = pick(["int", "even", "odd"]);
+          const isInt = mode === "int";
+          const x = isInt ? randInt(6, 45) : (mode === "even" ? randInt(4, 22) * 2 : randInt(4, 22) * 2 + 1);
+          const stepDiff = isInt ? 1 : 2;
+          const K = isInt ? 3 : 6;
+          const S = 3 * x + K;
+          const eq = `x + (x + ${stepDiff}) + (x + ${stepDiff * 2}) = ${S}`;
+          const tiles = ["x", "+", "(", "x", "+", `${stepDiff}`, ")", "+", "(", "x", "+", `${stepDiff * 2}`, ")", "=", `${S}`];
+          const distractors = makeUniqueDistractors(eq, x, isInt
+            ? [`x + (x + 2) + (x + 4) = ${S}`, `3x + 2 = ${S}`, `x + (x - 1) + (x - 2) = ${S}`, `3x + 6 = ${S}`, `x + (x + 1) = ${S}`]
+            : [`x + (x + 1) + (x + 2) = ${S}`, `3x + 4 = ${S}`, `x + (x - 2) + (x - 4) = ${S}`, `3x + 2 = ${S}`, `3x + 8 = ${S}`]
+          );
+          const wrongAns = (S + K) / 3; // Exact integer (x + 2 or x + 4)! Super sneaky!
+          const culprit = {
+            lines: [eq, `3x + ${K} = ${S}`, `3x = ${S} + ${K} = ${S + K} ⇒ x = ${fmtClaim(wrongAns)}`],
+            flawIdx: 2,
+            claimedNum: wrongAns,
+            claimedStr: fmtClaim(wrongAns),
+            reasonId: "transpose_sign",
+              flawTag: { zh: "移項忘記變號", en: "Forgot to Flip Sign on Transposition" },
+            flawExplain: {
+              zh: `移項時 +${K} 移到等號右邊必須變成 −${K}（${S} − ${K} = ${S - K}），犯人卻寫成加 ${K}！`,
+              en: `When moving +${K} to the right side, it must become −${K} (${S} − ${K} = ${S - K}), not +${K}!`
+            }
+          };
+          const lblZh = isInt ? "整數" : (mode === "even" ? "偶數" : "奇數");
+          const lblEn = isInt ? "integers" : `${mode} integers`;
+          return {
+            cat: "consecutive", x, eq, distractors, tiles: shuffle(tiles), culprit,
+            unit: { zh: `（最小${lblZh}）`, en: `(smallest)` },
+            letDecl: { zh: `設三個連續${lblZh}中最小的數為 x`, en: `Let x be the smallest of the three consecutive ${lblEn}` },
+            testimony: {
+              zh: `「保險庫的啟動密碼由 [[三個連續${lblZh}]] 組成，把它們加起來的[[總和剛好等於 ${S}]]！」`,
+              en: `"The vault unlock code consists of [[three consecutive ${lblEn}]] whose [[sum is exactly ${S}]]!"`
+            },
+            hintEq: {
+              zh: `三個連續${lblZh}相鄰相差 ${stepDiff}：x、(x + ${stepDiff}) 和 (x + ${stepDiff * 2})。`,
+              en: `Consecutive ${lblEn} differ by ${stepDiff}: x, (x + ${stepDiff}), and (x + ${stepDiff * 2}).`
+            },
+            steps: {
+              zh: [`列方程：${eq}`, `合併同類項：3x + ${K} = ${S}`, `移項變號求解：3x = ${S} − ${K} = ${S - K} ⇒ x = ${x}`],
+              en: [`Equation: ${eq}`, `Combine like terms: 3x + ${K} = ${S}`, `Transpose & solve: 3x = ${S - K} ⇒ x = ${x}`]
+            }
+          };
+        },
+
+        speed() {
+          if (Math.random() < 0.55) {
+            const x = randInt(2, 6), v1 = randInt(8, 15) * 5;
+            let v2 = randInt(7, 14) * 5; if (v2 === v1) v2 += 5;
+            const D = (v1 + v2) * x;
+            const eq = `${v1}x + ${v2}x = ${D}`;
+            const tiles = [`${v1}x`, "+", `${v2}x`, "=", `${D}`, "-"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `${v1}x - ${v2}x = ${D}`, `${v1}x + ${v2} = ${D}`, `${v1} + ${v2}x = ${D}`,
+              `${v1}x + ${v2}(x + 1) = ${D}`, `${v1 + v2}x = ${D + v1}`
+            ]);
+            const diffV = Math.abs(v1 - v2);
+            const wrongAns = D / diffV;
+            const culprit = {
+              lines: [eq, `${diffV}x = ${D}`, `x = ${D} ÷ ${diffV} = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "like_terms",
+              flawTag: { zh: "合併同類項弄錯加減", en: "Wrong Operation Combining Like Terms" },
+              flawExplain: {
+                zh: `${v1}x + ${v2}x 應相加得 ${v1 + v2}x，犯人卻把兩車速率相減寫成了 ${diffV}x！`,
+                en: `${v1}x + ${v2}x should ADD to ${v1 + v2}x; the culprit subtracted to get ${diffV}x!`
+              }
+            };
+            return {
+              cat: "speed", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "小時", en: "hours" },
+              letDecl: { zh: "設兩車出發後經過 x 小時相遇", en: "Let x hours be the time until both vehicles meet" },
+              testimony: {
+                zh: `「甲、乙兩車從相距 [[${D} km]] 的兩站同時出發[[相向而行]]，時速分別是 [[${v1} km/h]] 與 [[${v2} km/h]]，行駛 x 小時後相遇！」`,
+                en: `"Car A (${v1} km/h) and Car B (${v2} km/h) start simultaneously [[${D} km apart]], travelling [[towards each other]] and meeting after x hours!"`
+              },
+              hintEq: {
+                zh: `相向相遇時兩車路程總和等於總距離：${v1}x + ${v2}x = ${D}。`,
+                en: `Travelling towards each other, distances add up: ${v1}x + ${v2}x = ${D}.`
+              },
+              steps: {
+                zh: [`路程總和方程：${eq}`, `正確合併同類項：${v1 + v2}x = ${D}`, `求解：x = ${D} ÷ ${v1 + v2} = ${x}（小時）`],
+                en: [`Distance sum: ${eq}`, `Add like terms: ${v1 + v2}x = ${D}`, `Solve: x = ${D} ÷ ${v1 + v2} = ${x} hours`]
+              }
+            };
+          } else {
+            const x = randInt(2, 5), t0 = randInt(1, 3), u = randInt(8, 14);
+            const v1 = u * x, v2 = u * (x + t0);
+            const eq = `${v2}x = ${v1}(x + ${t0})`;
+            const tiles = [`${v2}x`, "=", `${v1}`, "(", "x", "+", `${t0}`, ")", "-"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `${v2}x = ${v1}x + ${t0}`, `${v2}(x + ${t0}) = ${v1}x`, `${v2}x = ${v1}(x - ${t0})`,
+              `${v1}x + ${v2}x = ${v1 * t0}`, `${v2}x + ${v1}x = ${t0 * v2}`
+            ]);
+            const wrongCoef = v2 + v1;
+            const wrongAns = (v1 * t0) / wrongCoef;
+            const culprit = {
+              lines: [eq, `${v2}x = ${v1}x + ${v1 * t0}`, `${wrongCoef}x = ${v1 * t0} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 2,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "transpose_sign",
+              flawTag: { zh: "移項忘記變號", en: "Forgot to Flip Sign When Transposing x" },
+              flawExplain: {
+                zh: `把右邊的 +${v1}x 移到左邊時應相減得 (${v2} − ${v1})x = ${v2 - v1}x，犯人卻相加成了 ${wrongCoef}x！`,
+                en: `Moving +${v1}x to the left side gives (${v2} − ${v1})x = ${v2 - v1}x, not ${wrongCoef}x!`
+              }
+            };
+            return {
+              cat: "speed", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "小時", en: "hours" },
+              letDecl: { zh: "設警車出發後經過 x 小時追上嫌疑車", en: "Let x hours be the time the patrol car takes to catch up" },
+              testimony: {
+                zh: `「嫌疑車以 [[${v1} km/h]] 先駛離，[[${t0} 小時後]]警車以 [[${v2} km/h]] 從同地出發追截，經過 x 小時終於[[追上]]！」`,
+                en: `"The suspect car departs at [[${v1} km/h]]. [[${t0} hour${t0 > 1 ? "s" : ""} later]], a patrol car chases at [[${v2} km/h]], [[catching up]] after x hours!"`
+              },
+              hintEq: {
+                zh: `追上時兩車路程相等：${v2}x = ${v1}(x + ${t0})。`,
+                en: `Equal distances at catch-up: ${v2}x = ${v1}(x + ${t0}).`
+              },
+              steps: {
+                zh: [`距離相等方程：${eq}`, `展開右式：${v2}x = ${v1}x + ${v1 * t0}`, `正確移項求解：${v2 - v1}x = ${v1 * t0} ⇒ x = ${x}（小時）`],
+                en: [`Catch-up equation: ${eq}`, `Expand RHS: ${v2}x = ${v1}x + ${v1 * t0}`, `Transpose & solve: ${v2 - v1}x = ${v1 * t0} ⇒ x = ${x} hours`]
+              }
+            };
+          }
+        },
+
+        transfer() {
+          if (Math.random() < 0.55) {
+            const k = pick([2, 3, 4]);
+            let x = randInt(12, 48);
+            if (((k - 1) * x) % 2 !== 0) x += 1;
+            const m = ((k - 1) * x) / 2;
+            const eq = `${k}x - ${m} = x + ${m}`;
+            const tiles = [`${k}x`, "-", `${m}`, "=", "x", "+", `${m}`];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `${k}x - ${m} = x`, `${k}x + ${m} = x - ${m}`, `${k}x = x + ${m}`,
+              `${k}(x - ${m}) = x + ${m}`, `${k}x - ${m} = x - ${m}`
+            ]);
+            const wrongAns = m / (k - 1); // Half of true x!
+            const culprit = {
+              lines: [eq, `${k - 1}x = ${m}`, `x = ${m} ÷ ${k - 1} = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "transpose_drop",
+              flawTag: { zh: "移項漏加左邊的常數", en: "Missed Transposing −m to +m" },
+              flawExplain: {
+                zh: `把左邊的 −${m} 移到右邊應變成 +${m}，右邊會是 ${m} + ${m} = ${2 * m}，犯人卻只留了一個 ${m}！`,
+                en: `Moving −${m} to the right adds it to +${m}, giving ${2 * m}, NOT ${m}!`
+              }
+            };
+            return {
+              cat: "transfer", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "元（$）", en: "dollars ($)" },
+              letDecl: { zh: "設小偉原本有零用錢 $x", en: "Let $x be Wai's original pocket money" },
+              testimony: {
+                zh: `「原本家明有的零用錢是小偉的 [[${k} 倍]]。家明把 [[$${m} 轉給小偉]]後，兩人的金額變得[[完全相等]]！」`,
+                en: `"Originally Ming had [[${k} times]] Wai's money. After Ming [[gives $${m} to Wai]], both have the [[exact same amount]]!"`
+              },
+              hintEq: {
+                zh: `家明 (${k}x − ${m}) 等於小偉 (x + ${m})。`,
+                en: `Ming (${k}x − ${m}) equals Wai (x + ${m}).`
+              },
+              steps: {
+                zh: [`金額相等方程：${eq}`, `正確移項合併：${k - 1}x = ${m} + ${m} = ${2 * m}`, `求解：x = ${2 * m} ÷ ${k - 1} = ${x}`],
+                en: [`Equal amounts: ${eq}`, `Transpose both sides: ${k - 1}x = ${2 * m}`, `Solve: x = ${x}`]
+              }
+            };
+          } else {
+            const k = pick([2, 3]), m = randInt(5, 16);
+            const minX = k === 2 ? 3 * m + 4 : Math.ceil((4 * m + 4) / 2);
+            const x = randInt(minX, minX + 20);
+            const d = k * (x - m) - x - m;
+            const eq = `x + ${d} + ${m} = ${k}(x - ${m})`;
+            const tiles = ["x", "+", `${d}`, "+", `${m}`, "=", `${k}`, "(", "x", "-", `${m}`, ")"];
+            const distractors = makeUniqueDistractors(eq, x, [
+              `x + ${d} - ${m} = ${k}(x + ${m})`, `x + ${d} + ${m} = ${k}x - ${m}`,
+              `x + ${d} = ${k}(x - ${m})`, `${k}(x + ${d} + ${m}) = x - ${m}`, `x + ${d} + ${m} = ${k}(x + ${m})`
+            ]);
+            const wrongAns = (d + 2 * m) / (k - 1);
+            const culprit = {
+              lines: [eq, `x + ${d + m} = ${k}x - ${m}`, `${k - 1}x = ${d + 2 * m} ⇒ x = ${fmtClaim(wrongAns)}`],
+              flawIdx: 1,
+              claimedNum: wrongAns,
+              claimedStr: fmtClaim(wrongAns),
+              reasonId: "distribute",
+              flawTag: { zh: "去括號漏乘常數項", en: "Forgot to Distribute Across Brackets" },
+              flawExplain: {
+                zh: `展開 ${k}(x − ${m}) 應為 ${k}x − ${k * m}，犯人漏把 ${k} 乘進 −${m}！`,
+                en: `Expanding ${k}(x − ${m}) produces ${k}x − ${k * m}, NOT ${k}x − ${m}!`
+              }
+            };
+            return {
+              cat: "transfer", x, eq, distractors, tiles: shuffle(tiles), culprit,
+              unit: { zh: "元（$）", en: "dollars ($)" },
+              letDecl: { zh: "設乙同學原本有零用錢 $x", en: "Let $x be Student B's original amount" },
+              testimony: {
+                zh: `「原本甲比乙[[多 $${d}]]。當乙把 [[$${m} 交給甲]]後，甲的錢變成了乙剩餘金額的 [[${k} 倍]]！」`,
+                en: `"Originally A had [[$${d} more]] than B. After B [[gives $${m} to A]], A has [[${k} times]] what B has left!"`
+              },
+              hintEq: {
+                zh: `甲變為 (x + ${d} + ${m})，乙變為 (x − ${m})，前者是後者的 ${k} 倍。`,
+                en: `A becomes (x + ${d} + ${m}) and B becomes (x − ${m}); set A = ${k}(x − ${m}).`
+              },
+              steps: {
+                zh: [`列方程：${eq}`, `正確展開括號：x + ${d + m} = ${k}x - ${k * m}`, `移項求解：${k - 1}x = ${d + m + k * m} ⇒ x = ${x}`],
+                en: [`Equation: ${eq}`, `Distribute properly: x + ${d + m} = ${k}x - ${k * m}`, `Solve: ${k - 1}x = ${d + m + k * m} ⇒ x = ${x}`]
+              }
+            };
+          }
+        },
+
+        tickets() {
+          const N = randInt(18, 42);
+          let x = randInt(5, N - 5);
+          if (x * 2 === N) x += 1;
+          const pC = randInt(4, 9) * 5;
+          const pA = pC + randInt(3, 8) * 5;
+          const T = pA * x + pC * (N - x);
+          const eq = `${pA}x + ${pC}(${N} - x) = ${T}`;
+          const tiles = [`${pA}x`, "+", `${pC}`, "(", `${N}`, "-", "x", ")", "=", `${T}`];
+          const distractors = makeUniqueDistractors(eq, x, [
+            `${pC}x + ${pA}(${N} - x) = ${T}`, `${pA}x + ${pC}(x - ${N}) = ${T}`,
+            `${pA}x - ${pC}(${N} - x) = ${T}`, `${pA}x + ${pC}x = ${T}`,
+            `${pA}x + ${pC}(${N} + x) = ${T}`, `${pA}(${N} - x) + ${pC}x = ${T}`
+          ]);
+          const wrongCoef = pA + pC;
+          const rhs = T - pC * N;
+          const wrongAns = rhs / wrongCoef;
+          const culprit = {
+            lines: [eq, `${pA}x + ${pC * N} - ${pC}x = ${T}`, `${wrongCoef}x = ${rhs} ⇒ x = ${fmtClaim(wrongAns)}`],
+            flawIdx: 2,
+            claimedNum: wrongAns,
+            claimedStr: fmtClaim(wrongAns),
+            reasonId: "like_terms",
+              flawTag: { zh: "合併同類項正負號錯誤", en: "Sign Error Combining Like Terms" },
+            flawExplain: {
+              zh: `${pA}x − ${pC}x 應相減得 ${pA - pC}x，犯人卻無視減號相加成了 ${wrongCoef}x！`,
+              en: `${pA}x − ${pC}x simplifies to ${pA - pC}x, NOT ${wrongCoef}x (the culprit added instead of subtracting)!`
+            }
+          };
+          return {
+            cat: "tickets", x, eq, distractors, tiles: shuffle(tiles), culprit,
+            unit: { zh: "張成人票", en: "adult tickets" },
+            letDecl: { zh: `設售出成人票 x 張（則小童票為 ${N} − x 張）`, en: `Let x be the number of adult tickets (child = ${N} − x)` },
+            testimony: {
+              zh: `「當晚戲院[[合共售出 ${N} 張門票]]！成人票每張 [[$${pA}]]，小童票每張 [[$${pC}]]，票房[[總收入為 $${T}]]！」`,
+              en: `"The cinema sold [[${N} tickets in total]]! Adult tickets cost [[$${pA}]], child tickets cost [[$${pC}]], and [[total revenue was $${T}]]!"`
+            },
+            hintEq: {
+              zh: `成人票收入 ${pA}x 加小童票收入 ${pC}(${N} − x) 等於 $${T}。`,
+              en: `Adult revenue ${pA}x + child revenue ${pC}(${N} − x) = ${T}.`
+            },
+            steps: {
+              zh: [`票房方程：${eq}`, `正確合併同類項：${pA - pC}x + ${pC * N} = ${T}`, `移項求解：${pA - pC}x = ${rhs} ⇒ x = ${x}（張）`],
+              en: [`Revenue equation: ${eq}`, `Combine like terms: ${pA - pC}x + ${pC * N} = ${T}`, `Solve: ${pA - pC}x = ${rhs} ⇒ x = ${x} tickets`]
+            }
+          };
+        },
+
+        quiz() {
+          const N = randInt(16, 30), a = randInt(4, 6), b = randInt(1, 3);
+          const minX = Math.max(Math.ceil((b * N + 10) / (a + b)), Math.ceil(N * 0.5));
+          const x = randInt(minX, N - 2);
+          const S = a * x - b * (N - x);
+          const eq = `${a}x - ${b}(${N} - x) = ${S}`;
+          const tiles = [`${a}x`, "-", `${b}`, "(", `${N}`, "-", "x", ")", "=", `${S}`, "+"];
+          const distractors = makeUniqueDistractors(eq, x, [
+            `${a}x + ${b}(${N} - x) = ${S}`, `${a}x - ${b}(x - ${N}) = ${S}`,
+            `${a}x - ${b}x = ${S}`, `${a}(${N} - x) - ${b}x = ${S}`,
+            `${a}x - ${b}(${N} + x) = ${S}`, `${a}x - ${b}${N} = ${S}`
+          ]);
+          // Famous #1 HK S2 Trap: forgetting -b(-x) = +bx!
+          const rhs = S + b * N;
+          const wrongAns = rhs / (a - b);
+          const culprit = {
+            lines: [eq, `${a}x - ${b * N} - ${b}x = ${S}`, `${a - b}x = ${rhs} ⇒ x = ${fmtClaim(wrongAns)}`],
+            flawIdx: 1,
+            claimedNum: wrongAns,
+            claimedStr: fmtClaim(wrongAns),
+            reasonId: "double_neg",
+              flawTag: { zh: "去括號負負得正錯誤", en: "Double-Negative Bracket Error" },
+            flawExplain: {
+              zh: `展開 −${b}(${N} − x) 時，(−${b}) × (−x) 必須「負負得正」變 +${b}x（故得 ${a + b}x），犯人卻寫成 −${b}x！`,
+              en: `Expanding −${b}(${N} − x) gives −${b * N} + ${b}x (since negative × negative = positive), NOT −${b}x!`
+            }
+          };
+          return {
+            cat: "quiz", x, eq, distractors, tiles: shuffle(tiles), culprit,
+            unit: { zh: "題", en: "questions" },
+            letDecl: { zh: `設答對了 x 題（則答錯了 ${N} − x 題）`, en: `Let x be the number of correct answers (wrong = ${N} − x)` },
+            testimony: {
+              zh: `「數學問答賽共有 [[${N} 題]]且每題必答。答對一題[[加 ${a} 分]]，答錯一題[[扣 ${b} 分]]，參賽者最終[[獲得 ${S} 分]]！」`,
+              en: `"The math quiz has [[${N} questions]], all answered. Each correct answer awards [[+${a} marks]], each wrong answer deducts [[${b} mark${b > 1 ? "s" : ""}]], and the [[final score is ${S}]]!"`
+            },
+            hintEq: {
+              zh: `答對得分 ${a}x 減去答錯扣分 ${b}(${N} − x) 等於總分 ${S}。`,
+              en: `Marks gained (${a}x) minus marks deducted (${b}(${N} − x)) equals ${S}.`
+            },
+            steps: {
+              zh: [`計分方程：${eq}`, `注意負負得正展開：${a}x - ${b * N} + ${b}x = ${S} ⇒ ${a + b}x = ${rhs}`, `求解：x = ${rhs} ÷ ${a + b} = ${x}（題）`],
+              en: [`Scoring equation: ${eq}`, `Expand (− × − = +): ${a + b}x - ${b * N} = ${S}`, `Solve: ${a + b}x = ${rhs} ⇒ x = ${x} questions`]
+            }
+          };
+        }
+      };
+
+      /* =======================================================================
+         APPLICATION STATE (PRACTICE MODE FIRST & DEFAULT!)
+         ======================================================================= */
+      const state = {
+        lang: "zh",
+        mode: "practice",  // Default = Practice Mode (先放練習題!)
+        diff: "normal",
+        selectedCats: new Set(CATEGORIES.map((c) => c.id)),
+        screen: "lobby",
+        caseIdx: 0,
+        totalCases: 5,
+        caseQueue: [],
+        badges: 5,
+        currentProb: null,
+        step: 1,                  // 1 (eq) | 2 (pick flaw & explain) | 3 (solve x) | 4 (closed)
+        cluesLit: false,
+        eqOptions: [],
+        selectedEqIdx: null,
+        placedTiles: [],
+        selectedCulpritLine: null, // neutral selected step index (0|1|2), NO spoilers!
+        flawReasonOptions: [],     // 4 bilingual explanation options
+        selectedReasonId: null,
+        step3Mode: "keypad",
+        typedAns: "",
+        ansOptions: [],
+        selectedAnsVal: null,
+        wrongThisStep: false,
+        firstTrySteps: 0,
+        totalStepsDone: 0,
+        caseHistory: [],
+        startTime: 0,
+        activeSpeaker: "culprit", // "attorney" | "culprit" | "judge"
+        attorneyRecoil: false,
+        culpritBusted: false,
+        dlgText: { zh: "", en: "" },
+        assistantState: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function renderHighlightedHTML(raw) {
+        return raw.replace(/\[\[(.*?)\]\]/g, '<span class="clue-span">$1</span>');
+      }
+
+      /* =======================================================================
+         FULL-SCREEN ANIME CUT-IN OVERLAY (WITH ANIME PORTRAITS!)
+         ======================================================================= */
+      let cutinTimer = null;
+      function playCutin(theme, spriteKey, main, sub, durationMs = 950, onDone = null) {
+        const ov = $("cutin-overlay");
+        ov.className = `cutin-overlay show theme-${theme}`;
+        $("cutin-char-img").src = ASSETS[spriteKey];
+        $("cutin-main").textContent = main;
+        $("cutin-sub").textContent = sub;
+        const burst = $("cutin-burst");
+        burst.style.animation = "none";
+        void burst.offsetWidth;
+        burst.style.animation = "";
+
+        if (cutinTimer) clearTimeout(cutinTimer);
+        cutinTimer = setTimeout(() => {
+          ov.classList.remove("show");
+          if (onDone) onDone();
+        }, durationMs);
+      }
+
+      function shakeCourt() {
+        const st = $("vn-stage");
+        st.classList.remove("shake");
+        void st.offsetWidth;
+        st.classList.add("shake");
+      }
+
+      /* =======================================================================
+         GAME FLOW
+         ======================================================================= */
+      function getEligibleCats() {
+        if (state.mode === "practice") {
+          const picked = CATEGORIES.filter((c) => state.selectedCats.has(c.id)).map((c) => c.id);
+          return picked.length ? picked : ["shopping"];
+        }
+        if (state.diff === "easy") return CATEGORIES.filter((c) => c.easy).map((c) => c.id);
+        return CATEGORIES.map((c) => c.id);
+      }
+
+      function buildCaseQueue() {
+        const pool = shuffle(getEligibleCats());
+        const q = [];
+        const need = state.mode === "trial" ? 5 : 1;
+        while (q.length < need) {
+          for (const id of shuffle(pool)) {
+            q.push(id);
+            if (q.length === need) break;
+          }
+        }
+        return q;
+      }
+
+      function startSession() {
+        state.caseIdx = 0;
+        state.totalCases = 5;
+        state.badges = 5;
+        state.firstTrySteps = 0;
+        state.totalStepsDone = 0;
+        state.caseHistory = [];
+        state.startTime = Date.now();
+        state.caseQueue = buildCaseQueue();
+        SFX.gavel();
+        showScreen("trial");
+        loadCase(0);
+      }
+
+      function loadCase(idx) {
+        state.caseIdx = idx;
+        if (state.mode === "practice" && idx >= state.caseQueue.length) {
+          state.caseQueue.push(pick(getEligibleCats()));
+        }
+        const catId = state.caseQueue[idx];
+        const prob = GENERATORS[catId](state.diff === "easy");
+        state.currentProb = prob;
+        state.step = 1;
+        state.cluesLit = false;
+        state.eqOptions = shuffle([prob.eq, ...prob.distractors]);
+        state.selectedEqIdx = null;
+        state.placedTiles = [];
+        state.selectedCulpritLine = null;
+        state.flawReasonOptions = makeFlawReasonChoices(prob.culprit.reasonId);
+        state.selectedReasonId = null;
+        state.typedAns = "";
+        state.ansOptions = makeAnswerChoices(prob.x, prob.culprit.claimedNum);
+        state.selectedAnsVal = null;
+        state.wrongThisStep = false;
+        state.assistantState = null;
+
+        state.activeSpeaker = "culprit";
+        state.attorneyRecoil = false;
+        state.culpritBusted = false;
+        state.dlgText = { zh: UI.zh.dlgStart, en: UI.en.dlgStart };
+
+        SFX.paper();
+        renderTrial();
+      }
+
+      function showScreen(name) {
+        state.screen = name;
+        $("screen-lobby").classList.toggle("active", name === "lobby");
+        $("screen-trial").classList.toggle("active", name === "trial");
+        $("screen-verdict").classList.toggle("active", name === "verdict");
+        renderAll();
+      }
+
+      /* =======================================================================
+         STEP 1 (EQUATION) -> STEP 2 (SPOT & EXPLAIN FLAW) -> STEP 3 (SOLVE X)
+         ======================================================================= */
+      function handleStep1Submit() {
+        const prob = state.currentProb;
+        const t = UI[state.lang];
+        let userEq = "";
+
+        if (state.diff === "hard") {
+          if (state.placedTiles.length === 0) {
+            SFX.wrong();
+            state.activeSpeaker = "judge";
+            state.dlgText = { zh: UI.zh.buildOneFirst, en: UI.en.buildOneFirst };
+            renderTrial();
+            return;
+          }
+          userEq = state.placedTiles.map((idx) => prob.tiles[idx]).join(" ");
+        } else {
+          if (state.selectedEqIdx === null) {
+            SFX.wrong();
+            state.activeSpeaker = "judge";
+            state.dlgText = { zh: UI.zh.pickOneFirst, en: UI.en.pickOneFirst };
+            renderTrial();
+            return;
+          }
+          userEq = state.eqOptions[state.selectedEqIdx];
+        }
+
+        const isCorrect = state.diff === "hard"
+          ? isEquivalentEq(userEq, prob.x)
+          : userEq === prob.eq;
+
+        if (isCorrect) {
+          state.totalStepsDone += 1;
+          if (!state.wrongThisStep) state.firstTrySteps += 1;
+          state.wrongThisStep = false;
+          state.attorneyRecoil = false;
+          state.step = 2;
+          state.assistantState = null;
+          state.activeSpeaker = "culprit";
+          state.dlgText = {
+            zh: UI.zh.dlgCulpritSmug(prob.culprit.claimedStr),
+            en: UI.en.dlgCulpritSmug(prob.culprit.claimedStr)
+          };
+
+          SFX.present();
+          shakeCourt();
+          playCutin("present", "attorney", t.cutPresentMain, t.cutPresentSub, 850);
+          renderTrial();
+        } else {
+          handleMistake("wrongEq");
+        }
+      }
+
+      function handleCulpritLineTap(lineIdx) {
+        // Neutral selection ONLY — never reveals whether the step is right or wrong!
+        state.selectedCulpritLine = lineIdx;
+        state.activeSpeaker = "attorney";
+        state.attorneyRecoil = false;
+        state.assistantState = null;
+        state.dlgText = {
+          zh: UI.zh.dlgStepPicked(lineIdx + 1),
+          en: UI.en.dlgStepPicked(lineIdx + 1)
+        };
+        SFX.click();
+        renderTrial();
+      }
+
+      function handleStep2Objection() {
+        const prob = state.currentProb;
+        const t = UI[state.lang];
+
+        if (state.selectedCulpritLine === null) {
+          SFX.wrong();
+          state.activeSpeaker = "judge";
+          state.dlgText = { zh: UI.zh.pickStepFirst, en: UI.en.pickStepFirst };
+          renderTrial();
+          return;
+        }
+        if (!state.selectedReasonId) {
+          SFX.wrong();
+          state.activeSpeaker = "judge";
+          state.dlgText = { zh: UI.zh.pickReasonFirst, en: UI.en.pickReasonFirst };
+          renderTrial();
+          return;
+        }
+
+        const stepOk = state.selectedCulpritLine === prob.culprit.flawIdx;
+        const reasonOk = state.selectedReasonId === prob.culprit.reasonId;
+
+        if (stepOk && reasonOk) {
+          state.totalStepsDone += 1;
+          if (!state.wrongThisStep) state.firstTrySteps += 1;
+          state.wrongThisStep = false;
+          state.step = 3;
+          state.assistantState = null;
+          state.activeSpeaker = "attorney";
+          state.attorneyRecoil = false;
+          state.culpritBusted = true;
+          state.dlgText = { zh: UI.zh.dlgFlawProven, en: UI.en.dlgFlawProven };
+
+          SFX.objection();
+          shakeCourt();
+          playCutin("objection", "attorney", t.cutObjMain, t.cutObjSub, 950);
+          renderTrial();
+        } else if (!stepOk) {
+          handleMistake("wrongFlawStep");
+        } else {
+          handleMistake("wrongFlawReason");
+        }
+      }
+
+      function handleStep3Submit() {
+        const prob = state.currentProb;
+        const t = UI[state.lang];
+        const val = state.step3Mode === "keypad"
+          ? parseInt(state.typedAns, 10)
+          : state.selectedAnsVal;
+
+        if (!Number.isFinite(val)) {
+          SFX.wrong();
+          state.activeSpeaker = "judge";
+          state.dlgText = { zh: UI.zh.enterXFirst, en: UI.en.enterXFirst };
+          renderTrial();
+          return;
+        }
+
+        if (val === prob.x) {
+          state.totalStepsDone += 1;
+          if (!state.wrongThisStep) state.firstTrySteps += 1;
+          state.step = 4;
+          state.assistantState = { type: "solved" };
+          state.activeSpeaker = "attorney";
+          state.attorneyRecoil = false;
+          state.culpritBusted = true;
+          state.dlgText = { zh: UI.zh.dlgDefenseWin, en: UI.en.dlgDefenseWin };
+
+          state.caseHistory.push({
+            cat: prob.cat, eq: prob.eq, x: prob.x, flawTag: prob.culprit.flawTag
+          });
+
+          SFX.gavel();
+          shakeCourt();
+          playCutin("closed", "judge", t.cutClosedMain, t.cutClosedSub, 950);
+          renderTrial();
+        } else {
+          handleMistake("wrongX");
+        }
+      }
+
+      function handleMistake(type) {
+        state.wrongThisStep = true;
+        state.activeSpeaker = "culprit";
+        state.attorneyRecoil = true;
+        state.dlgText = { zh: UI.zh.dlgCulpritWrong, en: UI.en.dlgCulpritWrong };
+        state.assistantState = { type };
+
+        SFX.wrong();
+        shakeCourt();
+
+        if (state.mode === "trial") {
+          state.badges = Math.max(0, state.badges - 1);
+          if (state.badges === 0) {
+            renderTrial();
+            setTimeout(() => openVerdict(false), 1200);
+            return;
+          }
+        }
+        renderTrial();
+      }
+
+      function handleNextCase() {
+        if (state.mode === "trial" && state.caseIdx + 1 >= state.totalCases) {
+          openVerdict(true);
+        } else {
+          loadCase(state.caseIdx + 1);
+        }
+      }
+
+      function openVerdict(isWin) {
+        state.verdictWin = isWin;
+        state.totalElapsed = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
+        if (isWin) SFX.victory();
+        else SFX.gavel();
+        showScreen("verdict");
+      }
+
+      /* =======================================================================
+         RENDERING ENGINE
+         ======================================================================= */
+      function renderLobby() {
+        const t = UI[state.lang];
+        $("l-kicker").textContent = t.kicker;
+        $("l-title").textContent = t.title;
+        $("l-desc").textContent = t.desc;
+        $("l-mode-kicker").textContent = t.modeKicker;
+        $("l-m-prac-t").textContent = t.mPracT;   $("l-m-prac-b").textContent = t.mPracB;   $("l-m-prac-d").textContent = t.mPracD;
+        $("l-m-trial-t").textContent = t.mTrialT; $("l-m-trial-b").textContent = t.mTrialB; $("l-m-trial-d").textContent = t.mTrialD;
+        $("l-pick-title").textContent = t.pickTitle;
+        $("btn-pick-all").textContent = t.pickAll;
+        $("btn-pick-min").textContent = t.pickMin;
+        $("l-diff-kicker").textContent = t.diffKicker;
+        $("l-d-easy-t").textContent = t.dEasyT; $("l-d-easy-b").textContent = t.dEasyB; $("l-d-easy-d").textContent = t.dEasyD;
+        $("l-d-norm-t").textContent = t.dNormT; $("l-d-norm-b").textContent = t.dNormB; $("l-d-norm-d").textContent = t.dNormD;
+        $("l-d-hard-t").textContent = t.dHardT; $("l-d-hard-b").textContent = t.dHardB; $("l-d-hard-d").textContent = t.dHardD;
+        $("btn-start-court").textContent = t.startCourt;
+
+        $("mode-practice").classList.toggle("selected", state.mode === "practice");
+        $("mode-trial").classList.toggle("selected", state.mode === "trial");
+        $("practice-picker").classList.toggle("show", state.mode === "practice");
+
+        $("diff-easy").classList.toggle("selected", state.diff === "easy");
+        $("diff-normal").classList.toggle("selected", state.diff === "normal");
+        $("diff-hard").classList.toggle("selected", state.diff === "hard");
+
+        const chips = $("cat-chips");
+        chips.innerHTML = "";
+        CATEGORIES.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `cat-chip${state.selectedCats.has(c.id) ? " on" : ""}`;
+          btn.textContent = `${c.icon} ${c[state.lang]}`;
+          btn.addEventListener("click", () => {
+            SFX.click();
+            if (state.selectedCats.has(c.id)) {
+              if (state.selectedCats.size > 1) state.selectedCats.delete(c.id);
+            } else {
+              state.selectedCats.add(c.id);
+            }
+            renderLobby();
+          });
+          chips.appendChild(btn);
+        });
+      }
+
+      function renderTrial() {
+        const prob = state.currentProb;
+        if (!prob) return;
+        const lang = state.lang;
+        const t = UI[lang];
+        const cat = CAT_MAP[prob.cat];
+
+        // HUD
+        $("hud-case-num").textContent = state.mode === "trial"
+          ? t.caseTrial(state.caseIdx + 1, state.totalCases)
+          : t.casePractice(state.caseIdx + 1);
+        $("hud-cat-pill").textContent = `${cat.icon} ${cat[lang]}`;
+        $("hud-diff-pill").textContent = t.diffNames[state.diff];
+        $("btn-to-lobby").textContent = t.toLobby;
+        $("vn-topic-badge").textContent = `${cat.icon} ${cat[lang]}`;
+
+        const badgesEl = $("hud-badges");
+        if (state.mode === "trial") {
+          badgesEl.style.display = "inline-flex";
+          badgesEl.innerHTML = "";
+          for (let i = 0; i < 5; i++) {
+            const sp = document.createElement("span");
+            sp.className = `cred-badge${i >= state.badges ? " lost" : ""}`;
+            sp.textContent = "🛡️";
+            badgesEl.appendChild(sp);
+          }
+        } else {
+          badgesEl.style.display = "none";
+        }
+
+        // Anime Character Sprite States
+        const attEl = $("char-attorney");
+        const culEl = $("char-culprit");
+        attEl.className = `vn-char${state.activeSpeaker === "attorney" ? " active" : ""}${state.attorneyRecoil ? " sweat-recoil" : ""}`;
+        culEl.className = `vn-char${state.activeSpeaker === "culprit" ? " active" : ""}${state.culpritBusted ? " busted" : ""}`;
+
+        // Visual Novel Dialogue Box
+        const tab = $("dlg-name-tab");
+        tab.className = `vn-name-tab ${state.activeSpeaker}`;
+        tab.textContent = state.activeSpeaker === "attorney" ? t.attorneyName
+          : state.activeSpeaker === "judge" ? t.judgeName : t.culpritName;
+        $("dlg-text").textContent = state.dlgText[lang] || "";
+
+        // Testimony Dossier (3-Step Tracker)
+        $("st-badge-1").textContent = t.step1Tag;
+        $("st-badge-2").textContent = t.step2Tag;
+        $("st-badge-3").textContent = t.step3Tag;
+        $("st-badge-1").className = `step-badge${state.step === 1 ? " active" : " done"}`;
+        $("st-badge-2").className = `step-badge${state.step === 2 ? " active" : state.step >= 3 ? " done" : ""}`;
+        $("st-badge-3").className = `step-badge${state.step === 3 ? " active" : state.step === 4 ? " done" : ""}`;
+
+        $("btn-highlight").classList.toggle("on", state.cluesLit);
+        $("lbl-highlight").textContent = state.cluesLit ? t.highlightOn : t.highlightOff;
+        $("dossier-card").classList.toggle("clues-lit", state.cluesLit);
+        $("testimony-text").innerHTML = renderHighlightedHTML(prob.testimony[lang]);
+        $("let-decl-bar").textContent = `📌 ${prob.letDecl[lang]}`;
+
+        // Action Panel
+        const panel = $("action-panel");
+        panel.innerHTML = "";
+
+        if (state.step === 1) {
+          if (state.diff === "hard") {
+            panel.innerHTML = `<div class="panel-title"><span>${t.step1PromptHard}</span></div>`;
+            const assembly = document.createElement("div");
+            assembly.className = "tile-assembly";
+            assembly.id = "tile-assembly";
+            if (state.placedTiles.length === 0) {
+              assembly.innerHTML = `<span class="tile-placeholder">${t.tilePlaceholder}</span>`;
+            } else {
+              state.placedTiles.forEach((tileIdx, posIdx) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "placed-tile";
+                b.textContent = prob.tiles[tileIdx];
+                b.addEventListener("click", () => {
+                  SFX.click();
+                  state.placedTiles.splice(posIdx, 1);
+                  renderTrial();
+                });
+                assembly.appendChild(b);
+              });
+            }
+            panel.appendChild(assembly);
+
+            const bank = document.createElement("div");
+            bank.className = "tile-bank";
+            prob.tiles.forEach((tok, idx) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "bank-tile";
+              b.textContent = tok;
+              b.disabled = state.placedTiles.includes(idx);
+              b.addEventListener("click", () => {
+                SFX.click();
+                state.placedTiles.push(idx);
+                renderTrial();
+              });
+              bank.appendChild(b);
+            });
+            panel.appendChild(bank);
+
+            const ctrls = document.createElement("div");
+            ctrls.className = "tile-controls";
+            ctrls.innerHTML = `
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="small-ctrl-btn" id="btn-tile-undo">${t.undoTile}</button>
+                <button type="button" class="small-ctrl-btn" id="btn-tile-clear">${t.clearTile}</button>
+              </div>
+              <button type="button" class="present-btn" id="btn-present-eq">${t.presentBtn}</button>
+            `;
+            panel.appendChild(ctrls);
+
+            $("btn-tile-undo").addEventListener("click", () => {
+              if (state.placedTiles.length) { SFX.click(); state.placedTiles.pop(); renderTrial(); }
+            });
+            $("btn-tile-clear").addEventListener("click", () => {
+              if (state.placedTiles.length) { SFX.click(); state.placedTiles = []; renderTrial(); }
+            });
+            $("btn-present-eq").addEventListener("click", handleStep1Submit);
+          } else {
+            panel.innerHTML = `<div class="panel-title"><span>${t.step1PromptMC}</span></div>`;
+            const grid = document.createElement("div");
+            grid.className = "eq-choice-grid";
+            const letters = ["A", "B", "C", "D"];
+            state.eqOptions.forEach((eqStr, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = `eq-choice-btn${state.selectedEqIdx === idx ? " selected" : ""}`;
+              btn.dataset.eqIdx = String(idx);
+              btn.innerHTML = `<span class="choice-letter">${letters[idx]}</span><span>${eqStr}</span>`;
+              btn.addEventListener("click", () => {
+                SFX.click();
+                state.selectedEqIdx = idx;
+                renderTrial();
+              });
+              grid.appendChild(btn);
+            });
+            panel.appendChild(grid);
+
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex; justify-content:flex-end;";
+            row.innerHTML = `<button type="button" class="present-btn" id="btn-present-eq">${t.presentBtn}</button>`;
+            panel.appendChild(row);
+            $("btn-present-eq").addEventListener("click", handleStep1Submit);
+          }
+        } else if (state.step === 2) {
+          // STEP 2: CULPRIT'S 3-LINE WORKING (NO SPOILERS!) -> SELECT STEP -> EXPLAIN FLAW -> OBJECTION!
+          const board = document.createElement("div");
+          board.className = "culprit-board";
+          board.innerHTML = `
+            <div class="culprit-board-head">
+              <span>${t.culpritBoardHead}</span>
+              <span class="culprit-tap-tip">${t.culpritTapTip}</span>
+            </div>
+          `;
+          const linesWrap = document.createElement("div");
+          linesWrap.className = "culprit-lines";
+          prob.culprit.lines.forEach((lineStr, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isSel = state.selectedCulpritLine === idx;
+            btn.className = `culprit-line-btn${isSel ? " selected-line" : ""}`;
+            btn.dataset.culpritLine = String(idx);
+            const tagHtml = isSel
+              ? `<span class="line-flag-tag selected">${t.selectedLineTag}</span>`
+              : "";
+            btn.innerHTML = `
+              <span style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="line-step-num">${t.stepLbl(idx + 1)}</span>
+                <span>${lineStr}</span>
+              </span>
+              ${tagHtml}
+            `;
+            btn.addEventListener("click", () => handleCulpritLineTap(idx));
+            linesWrap.appendChild(btn);
+          });
+          board.appendChild(linesWrap);
+
+          const claimFoot = document.createElement("div");
+          claimFoot.className = "culprit-claim-footer";
+          claimFoot.innerHTML = `<span>${t.culpritClaims(prob.culprit.claimedStr, prob.unit[lang])}</span>`;
+          board.appendChild(claimFoot);
+          panel.appendChild(board);
+
+          // EXPLANATION SELECTION PANEL (Must pick step AND explain error before passing!)
+          const explainBox = document.createElement("div");
+          explainBox.className = "explain-box";
+
+          if (state.selectedCulpritLine === null) {
+            explainBox.innerHTML = `<div class="explain-wait-tip">${t.explainWaitTip}</div>`;
+          } else {
+            const pTitle = document.createElement("div");
+            pTitle.className = "panel-title";
+            pTitle.textContent = t.explainPrompt(state.selectedCulpritLine + 1);
+            explainBox.appendChild(pTitle);
+
+            const rGrid = document.createElement("div");
+            rGrid.className = "reason-grid";
+            const letters = ["A", "B", "C", "D"];
+            state.flawReasonOptions.forEach((opt, idx) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `reason-btn${state.selectedReasonId === opt.id ? " selected" : ""}`;
+              b.dataset.reasonId = opt.id;
+              b.innerHTML = `
+                <span class="choice-letter">${letters[idx]}</span>
+                <span class="reason-body">
+                  <span class="reason-title">${opt[lang].title}</span>
+                  <span class="reason-desc">${opt[lang].desc}</span>
+                </span>
+              `;
+              b.addEventListener("click", () => {
+                SFX.click();
+                state.selectedReasonId = opt.id;
+                renderTrial();
+              });
+              rGrid.appendChild(b);
+            });
+            explainBox.appendChild(rGrid);
+
+            const objRow = document.createElement("div");
+            objRow.style.cssText = "display:flex; justify-content:flex-end; margin-top:4px;";
+            objRow.innerHTML = `<button type="button" class="objection-btn" id="btn-objection" style="width:100%;">${t.objectionBtn}</button>`;
+            explainBox.appendChild(objRow);
+          }
+
+          panel.appendChild(explainBox);
+          if ($("btn-objection")) {
+            $("btn-objection").addEventListener("click", handleStep2Objection);
+          }
+        } else if (state.step === 3) {
+          // STEP 3: FLAW PROVEN -> NOW CALCULATE TRUE VALUE OF X!
+          const plaque = document.createElement("div");
+          plaque.className = "proven-plaque";
+          plaque.innerHTML = `
+            <div class="proven-plaque-top">
+              <span>${t.provenBanner(prob.culprit.flawIdx + 1, prob.culprit.flawTag[lang])}</span>
+              <span class="proven-eq-pill">${prob.eq}</span>
+            </div>
+            <div style="font-size:0.84rem; color:#D4FAEA; font-weight:600;">💡 ${prob.culprit.flawExplain[lang]}</div>
+          `;
+          panel.appendChild(plaque);
+
+          const headRow = document.createElement("div");
+          headRow.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;";
+          headRow.innerHTML = `
+            <div class="panel-title" style="margin:0;">${t.step3Prompt}</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="small-ctrl-btn${state.step3Mode === "keypad" ? " active" : ""}" id="btn-s3-kp">${t.modeKeypad}</button>
+              <button type="button" class="small-ctrl-btn${state.step3Mode === "mc" ? " active" : ""}" id="btn-s3-mc">${t.modeMC}</button>
+            </div>
+          `;
+          panel.appendChild(headRow);
+
+          if (state.step3Mode === "keypad") {
+            const layout = document.createElement("div");
+            layout.className = "step2-layout";
+
+            const leftBox = document.createElement("div");
+            leftBox.className = "ans-display-box";
+            leftBox.innerHTML = `
+              <div class="ans-screen">
+                <span class="ans-x-prefix">x =</span>
+                <span class="ans-typed" id="ans-typed-val">${state.typedAns || "?"}</span>
+                <span class="ans-unit">${prob.unit[lang]}</span>
+              </div>
+              <button type="button" class="solve-submit-btn" id="btn-solve-x" style="width:100%;">${t.solveSubmitBtn}</button>
+            `;
+            layout.appendChild(leftBox);
+
+            const kp = document.createElement("div");
+            kp.className = "keypad-grid";
+            ["7","8","9","4","5","6","1","2","3","CLR","0","DEL"].forEach((k) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `key-btn${k === "CLR" || k === "DEL" ? " util" : ""}`;
+              b.textContent = k === "CLR" ? t.clearKey : k === "DEL" ? t.backKey : k;
+              b.addEventListener("click", () => {
+                SFX.click();
+                if (k === "CLR") state.typedAns = "";
+                else if (k === "DEL") state.typedAns = state.typedAns.slice(0, -1);
+                else if (state.typedAns.length < 4) state.typedAns += k;
+                $("ans-typed-val").textContent = state.typedAns || "?";
+              });
+              kp.appendChild(b);
+            });
+            layout.appendChild(kp);
+            panel.appendChild(layout);
+          } else {
+            const mcGrid = document.createElement("div");
+            mcGrid.className = "mc-ans-grid";
+            const letters = ["A", "B", "C", "D"];
+            state.ansOptions.forEach((num, idx) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `eq-choice-btn${state.selectedAnsVal === num ? " selected" : ""}`;
+              b.innerHTML = `<span class="choice-letter">${letters[idx]}</span><span>x = ${num} ${prob.unit[lang]}</span>`;
+              b.addEventListener("click", () => {
+                SFX.click();
+                state.selectedAnsVal = num;
+                renderTrial();
+              });
+              mcGrid.appendChild(b);
+            });
+            panel.appendChild(mcGrid);
+
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex; justify-content:flex-end;";
+            row.innerHTML = `<button type="button" class="solve-submit-btn" id="btn-solve-x">${t.solveSubmitBtn}</button>`;
+            panel.appendChild(row);
+          }
+
+          $("btn-s3-kp").addEventListener("click", () => { SFX.click(); state.step3Mode = "keypad"; renderTrial(); });
+          $("btn-s3-mc").addEventListener("click", () => { SFX.click(); state.step3Mode = "mc"; renderTrial(); });
+          $("btn-solve-x").addEventListener("click", handleStep3Submit);
+        } else {
+          // Step 4: Compact Victory Plaque
+          panel.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <span style="font-weight:900; color:var(--gold-bright); font-size:1.05rem;">${t.solvedBanner}</span>
+              <span style="font-family:var(--font-mono); font-size:1.15rem; font-weight:900; color:#FFF;">${prob.eq}  ⇒  x = ${prob.x} ${prob.unit[lang]}</span>
+            </div>
+          `;
+        }
+
+        // Assistant Box: Wrong Hint OR Red-vs-Green Flaw Breakdown!
+        const ab = $("assistant-box");
+        ab.className = "assistant-box";
+        ab.innerHTML = "";
+        if (state.assistantState) {
+          const st = state.assistantState.type;
+          if (st === "wrongEq") {
+            ab.classList.add("show", "wrong");
+            ab.innerHTML = `
+              <div style="font-weight:900; margin-bottom:4px;">${t.wrongEqTitle}</div>
+              <div>💡 ${prob.hintEq[lang]}</div>
+            `;
+          } else if (st === "wrongFlawStep") {
+            ab.classList.add("show", "wrong");
+            ab.innerHTML = `
+              <div style="font-weight:900; margin-bottom:4px;">${t.wrongFlawStepTitle}</div>
+              <div>💡 ${t.wrongFlawStepHint}</div>
+            `;
+          } else if (st === "wrongFlawReason") {
+            ab.classList.add("show", "wrong");
+            ab.innerHTML = `
+              <div style="font-weight:900; margin-bottom:4px;">${t.wrongFlawReasonTitle}</div>
+              <div>💡 ${t.wrongFlawReasonHint}</div>
+            `;
+          } else if (st === "wrongX") {
+            ab.classList.add("show", "wrong");
+            ab.innerHTML = `
+              <div style="font-weight:900; margin-bottom:4px;">${t.wrongXTitle}</div>
+              <div>💡 ${prob.steps[lang][1] || prob.culprit.flawExplain[lang]}</div>
+            `;
+          } else if (st === "solved") {
+            ab.classList.add("show", "solved");
+            const isLast = state.mode === "trial" && state.caseIdx + 1 >= state.totalCases;
+            ab.innerHTML = `
+              <div class="compare-grid">
+                <div class="compare-col red">
+                  <div class="compare-head">
+                    <span>${t.redColHead}</span>
+                    <span class="flaw-pill">${prob.culprit.flawTag[lang]}</span>
+                  </div>
+                  <div style="font-size:0.82rem; font-weight:700;">${t.stepLbl(prob.culprit.flawIdx + 1)}：</div>
+                  <div><span class="mono-strike">${prob.culprit.lines[prob.culprit.flawIdx]}</span></div>
+                  <div style="font-size:0.86rem; font-weight:600;">${prob.culprit.flawExplain[lang]}</div>
+                </div>
+                <div class="compare-col green">
+                  <div class="compare-head">${t.greenColHead}</div>
+                  <ol class="steps-list">
+                    ${prob.steps[lang].map((s) => `<li>${s}</li>`).join("")}
+                  </ol>
+                </div>
+              </div>
+              <div class="next-case-row">
+                <button type="button" class="cta-btn" id="btn-next-case" style="padding:10px 26px; font-size:0.95rem; min-height:44px;">${isLast ? t.finishTrialBtn : t.nextCaseBtn}</button>
+              </div>
+            `;
+            $("btn-next-case").addEventListener("click", handleNextCase);
+          }
+        }
+      }
+
+      function renderVerdict() {
+        const lang = state.lang;
+        const t = UI[lang];
+        const win = state.verdictWin;
+
+        const stamp = $("v-stamp");
+        stamp.textContent = win ? t.vWinStamp : t.vLoseStamp;
+        stamp.classList.toggle("defeat", !win);
+
+        $("v-title").textContent = win ? t.vWinTitle : t.vLoseTitle;
+        $("v-msg").textContent = win ? t.vWinMsg : t.vLoseMsg;
+
+        const acc = state.totalStepsDone > 0 ? Math.round((state.firstTrySteps / state.totalStepsDone) * 100) : 0;
+        const rankIdx = !win ? 3 : (state.badges === 5 && acc >= 90 ? 0 : state.badges >= 4 ? 1 : 2);
+        $("v-rank").textContent = t.ranks[rankIdx];
+
+        $("v-lbl-cases").textContent = t.vLblCases;
+        $("v-lbl-badges").textContent = t.vLblBadges;
+        $("v-lbl-acc").textContent = t.vLblAcc;
+        $("v-lbl-time").textContent = t.vLblTime;
+
+        $("v-val-cases").textContent = `${state.caseHistory.length} / ${state.totalCases}`;
+        $("v-val-badges").textContent = `${state.badges} / 5`;
+        $("v-val-acc").textContent = `${acc}%`;
+        $("v-val-time").textContent = formatTime(state.totalElapsed || 0);
+
+        const logEl = $("v-log");
+        logEl.innerHTML = "";
+        state.caseHistory.forEach((h, i) => {
+          const cat = CAT_MAP[h.cat];
+          const row = document.createElement("div");
+          row.className = "v-log-row";
+          row.innerHTML = `
+            <span><strong>#${i + 1}</strong> ${cat.icon} ${cat[lang]} · <span style="color:var(--burgundy); font-weight:700;">${h.flawTag[lang]}</span></span>
+            <span class="v-log-eq">${h.eq} ⇒ x = ${h.x}</span>
+          `;
+          logEl.appendChild(row);
+        });
+
+        $("btn-replay-trial").textContent = state.mode === "trial" ? t.replayTrial : t.replayPractice;
+        $("btn-verdict-lobby").textContent = t.toLobby;
+        $("btn-verdict-home").textContent = t.backHome;
+      }
+
+      function renderAll() {
+        const t = UI[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        $("btn-back-home").textContent = t.backHome;
+        $("btn-sound").innerHTML = `${SFX.isMuted() ? "🔇" : "🔊"} <span id="lbl-sound">${SFX.isMuted() ? t.soundOff : t.soundOn}</span>`;
+        $("btn-lang-zh").classList.toggle("active", state.lang === "zh");
+        $("btn-lang-en").classList.toggle("active", state.lang === "en");
+
+        renderLobby();
+        if (state.screen === "trial") renderTrial();
+        if (state.screen === "verdict") renderVerdict();
+      }
+
+      /* =======================================================================
+         INIT & ASSET BINDING
+         ======================================================================= */
+      function init() {
+        $("lobby-banner").style.backgroundImage = `url("${ASSETS.bg}")`;
+        $("vn-stage").style.backgroundImage = `url("${ASSETS.bg}")`;
+        $("verdict-wrap").style.backgroundImage = `url("${ASSETS.bg}")`;
+        $("lobby-img-attorney").src = ASSETS.attorney;
+        $("lobby-img-culprit").src = ASSETS.culprit;
+        $("img-attorney").src = ASSETS.attorney;
+        $("img-culprit").src = ASSETS.culprit;
+        $("img-verdict-judge").src = ASSETS.judge;
+
+        $("btn-lang-zh").addEventListener("click", () => {
+          if (state.lang !== "zh") { state.lang = "zh"; SFX.click(); renderAll(); }
+        });
+        $("btn-lang-en").addEventListener("click", () => {
+          if (state.lang !== "en") { state.lang = "en"; SFX.click(); renderAll(); }
+        });
+        $("btn-sound").addEventListener("click", () => {
+          SFX.setMuted(!SFX.isMuted());
+          if (!SFX.isMuted()) SFX.click();
+          renderAll();
+        });
+
+        document.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            SFX.click();
+            state.mode = btn.dataset.mode;
+            renderLobby();
+          });
+        });
+
+        document.querySelectorAll("[data-diff]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            SFX.click();
+            state.diff = btn.dataset.diff;
+            renderLobby();
+          });
+        });
+
+        $("btn-pick-all").addEventListener("click", () => {
+          SFX.click();
+          state.selectedCats = new Set(CATEGORIES.map((c) => c.id));
+          renderLobby();
+        });
+        $("btn-pick-min").addEventListener("click", () => {
+          SFX.click();
+          state.selectedCats = new Set(["shopping"]);
+          renderLobby();
+        });
+
+        $("btn-start-court").addEventListener("click", startSession);
+        $("btn-to-lobby").addEventListener("click", () => { SFX.paper(); showScreen("lobby"); });
+        $("btn-verdict-lobby").addEventListener("click", () => { SFX.paper(); showScreen("lobby"); });
+        $("btn-replay-trial").addEventListener("click", startSession);
+
+        $("btn-highlight").addEventListener("click", () => {
+          state.cluesLit = !state.cluesLit;
+          if (state.cluesLit) SFX.highlight();
+          else SFX.click();
+          renderTrial();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (state.screen !== "trial" || state.step !== 3 || state.step3Mode !== "keypad") return;
+          if (e.key >= "0" && e.key <= "9") {
+            if (state.typedAns.length < 4) {
+              SFX.click();
+              state.typedAns += e.key;
+              const el = $("ans-typed-val");
+              if (el) el.textContent = state.typedAns;
+            }
+          } else if (e.key === "Backspace") {
+            SFX.click();
+            state.typedAns = state.typedAns.slice(0, -1);
+            const el = $("ans-typed-val");
+            if (el) el.textContent = state.typedAns || "?";
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            handleStep3Submit();
+          }
+        });
+
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
