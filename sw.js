@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v20";
+const CACHE_NAME = "math-games-v21";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -92,11 +92,11 @@ const CORE_ASSETS = [
   "./S4/atlantis-mensuration-escape/assets/victory-surface.jpg",
   "./S5/locus-dalgona/",
   "./S5/locus-dalgona/index.html",
-  "./Cross-Grade/math-escape-room/",
-  "./Cross-Grade/math-escape-room/index.html",
-  "./Cross-Grade/math-escape-room/assets/room1-library.jpg",
-  "./Cross-Grade/math-escape-room/assets/room2-lab.jpg",
-  "./Cross-Grade/math-escape-room/assets/room3-clocktower.jpg"
+  "./S3/math-escape-room/",
+  "./S3/math-escape-room/index.html",
+  "./S3/math-escape-room/assets/room1-library.jpg",
+  "./S3/math-escape-room/assets/room2-lab.jpg",
+  "./S3/math-escape-room/assets/room3-clocktower.jpg"
 ];
 
 self.addEventListener("install", (event) => {
