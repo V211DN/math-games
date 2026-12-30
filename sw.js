@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-games-v18";
+const CACHE_NAME = "math-games-v19";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   "./covers/directed-numbers.jpg",
   "./covers/equation-tower-defense.jpg",
   "./covers/equation-attorney.jpg",
+  "./covers/atlantis-mensuration-escape.jpg",
   "./covers/locus-dalgona.jpg",
   "./covers/math-escape-room.jpg",
   "./P1/ten-frame-math/",
@@ -83,6 +84,12 @@ const CORE_ASSETS = [
   "./S2/equation-attorney/assets/attorney.png",
   "./S2/equation-attorney/assets/culprit.png",
   "./S2/equation-attorney/assets/judge.png",
+  "./S4/atlantis-mensuration-escape/",
+  "./S4/atlantis-mensuration-escape/index.html",
+  "./S4/atlantis-mensuration-escape/assets/room1-airlock.jpg",
+  "./S4/atlantis-mensuration-escape/assets/room2-crystalhall.jpg",
+  "./S4/atlantis-mensuration-escape/assets/room3-escapevault.jpg",
+  "./S4/atlantis-mensuration-escape/assets/victory-surface.jpg",
   "./S5/locus-dalgona/",
   "./S5/locus-dalgona/index.html",
   "./Cross-Grade/math-escape-room/",
